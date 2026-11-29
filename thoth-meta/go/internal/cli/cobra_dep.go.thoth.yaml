@@ -1,8 +1,0 @@
-locator: internal/cli/cobra_dep.go
-meta:
-  function_list:
-    - newDepCommand
-  import_files_list:
-    - github.com/spf13/cobra
-    - io
-  language: go

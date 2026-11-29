@@ -303,53 +303,6 @@ release: {
 }
 ```
 
-### Dependency assessment
-
-Check a named package from a local Git repository, without requiring a package
-manifest, lockfile or installed language toolchain:
-
-```sh
-gh flarebyte dep check npm lodash --json
-gh flarebyte dep check cargo serde --explain
-gh flarebyte dep check pub http --json
-```
-
-Selectors are `npm`, `cargo`, `pypi`, `go`, `maven`, `pub` and `swift`.
-Checks assess direct advisories, release age/lifecycle and repository reputation.
-They do not resolve dependencies or certify a complete installation. Text uses
-`RECOMMEND`, `REVIEW` and `AVOID`; JSON keeps `allow`, `unknown` and `deny`.
-Descriptions are included when available. `--explain` adds sources and evidence.
-
-Configure the release waiting period at the local Git repository root:
-
-```cue
-dependencies: {
-  minAgeDays: 14
-}
-```
-
-The default is 14 days; explicit zero removes only the waiting period. Configuration
-is discovered from subdirectories too. At most four candidate versions are assessed.
-Missing required evidence stays review; a `candidate_version` is not a recommendation.
-Self-declared source links cannot borrow a popular repository's reputation. In
-particular, current Dart metadata cannot satisfy the source-identity gate, so Dart
-returns review/candidate output and blocks installation.
-
-```sh
-gh flarebyte dep install npm lodash
-```
-
-After a successful check, npm/Cargo/Python/Go/Dart adapters pass the exact selected
-version to the native package manager from the caller's directory. The manager owns
-resolution, hooks and file changes. Native stdout and stderr stream to stdout;
-stdin/environment and native exit status are preserved. `--json` and `--explain`
-are check-only. Review/avoid starts no tool. Maven and Swift print exact manifest
-instructions after a recommendation; they execute nothing and edit no files.
-
-See the [dependency command guide](doc/dependencies.md) for ecosystem APIs, version
-limits, JSON fields, installation commands and exit codes. Contributors maintaining
-the older inspection code can use the [retained-component notes](doc/dependency-legacy.md).
-
 ### Dart
 
 Library validation:
