@@ -11,3 +11,4 @@ gh flarebyte repo audit,compare local config with remote GitHub state,read,.gh-f
 gh flarebyte repos mine,list repositories the user contributes to within an org,read,none,relevant repo list
 gh flarebyte e2e,run an independent Bun or Python e2e suite,write,e2e.*,Bun JUnit or Python unittest discovery; empty suites fail.
 gh flarebyte script,execute a Bun TypeScript or Python file with forwarded arguments,write,script.*,Child output and exit status; no shell interpolation.
+gh flarebyte complex,rank files by complexity within each language,read,build.language and script.root and e2e.root and complex.*,Markdown or JSON or YAML complexity report

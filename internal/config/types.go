@@ -11,7 +11,15 @@ type CCConfig struct {
 	MinLines int `json:"minLines"`
 }
 
+type ComplexConfig struct {
+	MaxFiles     map[string]int `json:"maxFiles"`
+	MinCodeLines int            `json:"minCodeLines"`
+}
+
+const DefaultComplexMaxFiles = 10
+
 type Config struct {
+	Complex    ComplexConfig    `json:"complex"`
 	CC         CCConfig         `json:"cc"`
 	E2E        *ToolingConfig   `json:"e2e,omitempty"`
 	Script     *ToolingConfig   `json:"script,omitempty"`

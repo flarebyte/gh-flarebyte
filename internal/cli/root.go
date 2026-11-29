@@ -155,6 +155,7 @@ Usage:
   gh flarebyte format
   gh flarebyte lint
   gh flarebyte cc
+  gh flarebyte complex [--format markdown|json|yaml]
   gh flarebyte meta
   gh flarebyte diff [--against main|head] [--format markdown|json|yaml] [--context lines]
   gh flarebyte cov [--min percent]

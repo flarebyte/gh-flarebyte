@@ -15,6 +15,15 @@ describe('gh-flarebyte smoke', () => {
     expect(result.stdout).toContain('gh flarebyte --version [--json]');
   });
 
+  test('complex help lists the supported formats without project config', async () => {
+    const repoRoot = cwd();
+    const tempDir = await makeTempDir(repoRoot);
+    const result = await runCLI(['complex', '--help'], tempDir, repoRoot);
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe('');
+    expect(result.stdout).toContain('Output format: markdown, json, or yaml');
+  });
+
   test('--version --json returns documented shape', async () => {
     const repoRoot = cwd();
     const result = await runCLI(['--version', '--json'], repoRoot);

@@ -41,7 +41,8 @@ complex: {
   and report a language only once if it also serves as the main language.
 - Select source extensions for the supported languages. Group `.ts`, `.tsx`,
   `.mts`, and `.cts` as TypeScript. Honor normal `scc` ignore files, including
-  `.gitignore` and `.sccignore`. Keep the scoring and output flags under the
+  `.gitignore` and, where supported by the installed version, `.sccignore`. Keep
+  the scoring and output flags under the
   command's control.
 - Apply the line filter first. Within each language, sort by descending
   complexity and break ties by ascending repository-relative path. Show up to

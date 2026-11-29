@@ -1,0 +1,29 @@
+locator: internal/cli/complex.go
+meta:
+  function_list:
+    - collectComplex
+    - complexInstallMessage
+    - complexLanguageOrder
+    - complexRelativePath
+    - complexToolingRoot
+    - complexWithin
+    - newComplexCobraCommand
+    - renderComplex
+    - runComplex
+    - scanComplex
+    - writeComplexReport
+  import_files_list:
+    - encoding/json
+    - errors
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - github.com/spf13/cobra
+    - gopkg.in/yaml.v3
+    - io
+    - os
+    - os/exec
+    - path/filepath
+    - runtime
+    - sort
+    - strings
+  language: go

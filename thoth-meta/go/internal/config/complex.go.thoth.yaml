@@ -1,0 +1,14 @@
+locator: internal/config/complex.go
+meta:
+  function_list:
+    - complexInt
+    - isComplexLabel
+    - parseComplex
+    - parseComplexCaps
+    - parseComplexFields
+  import_files_list:
+    - fmt
+    - strconv
+    - strings
+    - text/scanner
+  language: go

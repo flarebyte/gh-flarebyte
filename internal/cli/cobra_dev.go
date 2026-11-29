@@ -100,6 +100,7 @@ func newCobraRoot(stdout, stderr io.Writer) *cobra.Command {
 		newLintCobraCommand(stdout, stderr),
 		newCovCobraCommand(stdout, stderr),
 		newCCCobraCommand(stdout, stderr),
+		newComplexCobraCommand(stdout, stderr),
 		newMetaCobraCommand(stdout, stderr),
 		newDiffCobraCommand(stdout, stderr),
 		newReleaseCobraCommand(stdout, stderr),

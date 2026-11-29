@@ -52,3 +52,5 @@ script.runtime,string,.gh-flarebyte.cue,local-only,Optional independent script r
 script.root,string,.gh-flarebyte.cue,local-only,Repository-relative script folder; defaults to script.
 script.dependencies.manager,string,.gh-flarebyte.cue,local-only,Optional dependency preparation: bun or npm for Bun; uv for Python.
 script.dependencies.root,string,.gh-flarebyte.cue,local-only,Dependency root defaults to .; matching JavaScript roots share one manager.
+complex.maxFiles,object,local config,read-only,Positive file cap per language. Defaults to 10 for each omitted key.
+complex.minCodeLines,integer,local config,read-only,Inclusive minimum code lines per file. Defaults to 100. A value of 0 disables the filter.
