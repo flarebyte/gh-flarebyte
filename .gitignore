@@ -107,3 +107,4 @@ target/
 .gradle/
 .gradle-cache/
 .kotlin/
+/.gh-corkboard/
