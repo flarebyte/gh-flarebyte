@@ -22,3 +22,6 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify repository command behavior and predictable usage errors for missing required arguments.
+  responsibilities: Check exit codes, diagnostics, and output for the repository init, audit, update, and discovery commands.
+  architecture_notes: Tests call the command entry point with stubs for GitHub calls and repository setup.
