@@ -45,6 +45,7 @@ func Load(path string) (Config, error) {
 func parseCueConfig(raw string) (Config, error) {
 	var cfg Config
 	var err error
+	// Accept the retired dependencies block so existing config files still load.
 	if err := assertOnlyAllowedFields("top-level", raw, map[string]struct{}{
 		"dependencies": {},
 		"cc":           {},
@@ -59,10 +60,6 @@ func parseCueConfig(raw string) (Config, error) {
 		"build":        {},
 		"release":      {},
 	}); err != nil {
-		return cfg, err
-	}
-	cfg.Dependencies, err = ParseDependencies(raw)
-	if err != nil {
 		return cfg, err
 	}
 	cfg.CC, err = parseCC(raw)
