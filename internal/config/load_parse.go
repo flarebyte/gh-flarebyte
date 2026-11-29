@@ -49,6 +49,7 @@ func parseCueConfig(raw string) (Config, error) {
 	if err := assertOnlyAllowedFields("top-level", raw, map[string]struct{}{
 		"dependencies": {},
 		"cc":           {},
+		"complex":      {},
 		"e2e":          {},
 		"script":       {},
 		"project":      {},
@@ -63,6 +64,10 @@ func parseCueConfig(raw string) (Config, error) {
 		return cfg, err
 	}
 	cfg.CC, err = parseCC(raw)
+	if err != nil {
+		return cfg, err
+	}
+	cfg.Complex, err = parseComplex(raw)
 	if err != nil {
 		return cfg, err
 	}

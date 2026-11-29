@@ -178,6 +178,8 @@ How config fields map onto GitHub sync targets and extension-local automation se
 | script.root | string | .gh-flarebyte.cue | Repository-relative script folder; defaults to script. | local-only |
 | script.dependencies.manager | string | .gh-flarebyte.cue | Optional dependency preparation: bun or npm for Bun; uv for Python. | local-only |
 | script.dependencies.root | string | .gh-flarebyte.cue | Dependency root defaults to .; matching JavaScript roots share one manager. | local-only |
+| complex.maxFiles | object | local config | Positive file cap per language. Defaults to 10 for each omitted key. | read-only |
+| complex.minCodeLines | integer | local config | Inclusive minimum code lines per file. Defaults to 100. A value of 0 disables the filter. | read-only |
 
 ### 03 Topics
 
@@ -397,6 +399,7 @@ User-facing extension actions and their purpose.
 | gh flarebyte repos mine | none | relevant repo list | list repositories the user contributes to within an org | read |
 | gh flarebyte e2e | e2e.* | Bun JUnit or Python unittest discovery; empty suites fail. | run an independent Bun or Python e2e suite | write |
 | gh flarebyte script | script.* | Child output and exit status; no shell interpolation. | execute a Bun TypeScript or Python file with forwarded arguments | write |
+| gh flarebyte complex | build.language and script.root and e2e.root and complex.* | Markdown or JSON or YAML complexity report | rank files by complexity within each language | read |
 
 ### 02 Command Flows
 
@@ -486,6 +489,7 @@ CLI flags supported by the current command surface.
 | script-friendly | gh flarebyte repo audit | --repo | string | Override the GitHub repository compared with the local config. | optional; defaults to project.org/project.repo |
 | script-friendly | gh flarebyte repos mine | --org | string | Organization queried for contributor repositories. | always |
 | script-friendly | gh flarebyte config validate | --config | string | Validate another file; other commands continue to read .gh-flarebyte.cue in the working directory. | optional |
+| script-friendly | gh flarebyte complex | --format | enum | Output format: markdown, json, or yaml. Defaults to markdown. | optional |
 
 ### 04 Automation
 

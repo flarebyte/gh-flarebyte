@@ -10,6 +10,7 @@ meta:
   testcase_titles_list:
     - --help returns usage text
     - --version --json returns documented shape
+    - complex help lists the supported formats without project config
     - gh-flarebyte smoke
     - repo audit --json returns stable report shape
     - repo init blocks overwrite unless --overwrite is passed

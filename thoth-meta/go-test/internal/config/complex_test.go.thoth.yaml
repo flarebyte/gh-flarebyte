@@ -1,0 +1,8 @@
+locator: internal/config/complex_test.go
+meta:
+  function_list:
+    - TestParseComplex
+    - TestParseComplexRejectsInvalidSettings
+  import_files_list:
+    - testing
+  language: go

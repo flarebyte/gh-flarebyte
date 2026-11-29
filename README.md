@@ -83,6 +83,7 @@ and [license](LICENSE).
 - `gh flarebyte format` formats source files for the configured build language.
 - `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs lint/static checks for the configured build language.
 - `gh flarebyte cc` finds duplicate source and test code using an installed jscpd, showing at most 10 pairs.
+- `gh flarebyte complex [--format markdown|json|yaml]` ranks files by complexity within each language.
 - `gh flarebyte meta` runs root-level Thoth/Maat pipelines and summarizes metadata changes.
 - `gh flarebyte diff [--against main|head] [--format markdown|json|yaml] [--context <lines>]` reports code changes with existing Thoth metadata.
 - `gh flarebyte cov [--min <percent>] [--color auto|true|false] [--failed-only]` computes coverage and can fail below a threshold.
@@ -874,6 +875,31 @@ with stable ordering and a total/remaining count. Fix those pairs and rerun to
 see the rest. Source snippets and raw tool output are omitted. Temporary JSON
 reports are cleaned up after each run. A clean scan exits 0; duplicates, missing
 tooling, unsupported versions, or scan/report failures exit 1 with diagnostics.
+
+## File complexity report
+
+Run `gh flarebyte complex` from the repository root with `scc` on PATH.
+On macOS, run `brew install scc`. See the [scc documentation](https://github.com/boyter/scc).
+
+The report covers the configured build language across the repository and
+Python and TypeScript under the configured script and E2E roots. When a tooling
+block is absent, the command checks the corresponding `script/` or `e2e/`
+directory. Ignore files follow the installed `scc` version. For example, local
+`scc` 3.1.0 honors `.gitignore`, while newer versions also support `.sccignore`.
+
+Set optional per-language caps and a shared minimum in `.gh-flarebyte.cue`:
+
+```cue
+complex: {
+    maxFiles: { go: 15, python: 5 }
+    minCodeLines: 100
+}
+```
+
+Omitted caps default to 10 files per language. The minimum defaults to 100
+code lines, excluding blanks and comments. Use 0 to disable the filter.
+Markdown is the default. Use `--format json` or `--format yaml` for structured
+output. An empty report succeeds.
 
 ## CI coverage budget
 

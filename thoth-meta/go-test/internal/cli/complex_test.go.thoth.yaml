@@ -1,0 +1,18 @@
+locator: internal/cli/complex_test.go
+meta:
+  function_list:
+    - TestComplexCommand
+    - TestComplexCustomScopeAndMainLanguage
+    - TestComplexScannerErrorsAndEmptyReport
+  import_files_list:
+    - bytes
+    - encoding/json
+    - errors
+    - gopkg.in/yaml.v3
+    - os
+    - os/exec
+    - reflect
+    - slices
+    - strings
+    - testing
+  language: go
