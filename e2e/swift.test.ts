@@ -10,15 +10,33 @@ import {
 import { join } from 'node:path';
 import { makeTempDir, runCLI } from './helpers';
 
+async function timedCLI(
+  scenario: string,
+  args: string[],
+  cwd: string,
+  repoRoot: string,
+  env?: Record<string, string>,
+) {
+  const start = performance.now();
+  try {
+    return await runCLI(args, cwd, repoRoot, env);
+  } finally {
+    const seconds = ((performance.now() - start) / 1000).toFixed(2);
+    console.info(`SwiftPM ${scenario}: ${args.join(' ')} took ${seconds}s`);
+  }
+}
+
 describe.skipIf(process.env.GH_FLAREBYTE_SWIFT_E2E !== '1')(
   'gh-flarebyte SwiftPM',
   () => {
-    test.each(['direct', 'transitive'])(
+    test.concurrent.each(['direct', 'transitive'])(
       '%s source-control dependencies fail without changing a stale lockfile',
       async (dependencyKind) => {
         const repoRoot = process.cwd();
         const dir = await makeTempDir(repoRoot);
         const dependency = await makeTempDir(repoRoot);
+        const run = (args: string[]) =>
+          timedCLI(dependencyKind, args, dir, repoRoot);
         await cp(join(repoRoot, 'e2e/fixtures/swift'), dir, {
           recursive: true,
         });
@@ -98,11 +116,11 @@ let package = Package(name: "Bridge", products: [.library(name: "Bridge", target
         await command(['swift', 'package', 'resolve'], dir);
         const lockPath = join(dir, 'Package.resolved');
         const lock = await readFile(lockPath, 'utf8');
-        const passing = await runCLI(['test'], dir, repoRoot);
+        const passing = await run(['test']);
         expect(passing.code, passing.stderr).toBe(0);
         expect(await readFile(lockPath, 'utf8')).toBe(lock);
         await unlink(lockPath);
-        const missing = await runCLI(['test'], dir, repoRoot);
+        const missing = await run(['test']);
         expect(missing.code).toBe(1);
         expect(missing.stderr).toContain('resolved');
         expect(await Bun.file(lockPath).exists()).toBe(false);
@@ -115,7 +133,7 @@ let package = Package(name: "Bridge", products: [.library(name: "Bridge", target
           dependencyManifestPath,
           dependencyManifest.replace('exact: "1.0.0"', 'exact: "1.1.0"'),
         );
-        const stale = await runCLI(['test'], dir, repoRoot);
+        const stale = await run(['test']);
         expect(stale.code).toBe(1);
         expect(stale.stderr).toContain('resolved');
         expect(await readFile(lockPath, 'utf8')).toBe(lock);
@@ -128,7 +146,8 @@ let package = Package(name: "Bridge", products: [.library(name: "Bridge", target
       const repoRoot = process.cwd();
       const dir = await makeTempDir(repoRoot);
       await cp(join(repoRoot, 'e2e/fixtures/swift'), dir, { recursive: true });
-      const run = (args: string[]) => runCLI(args, dir, repoRoot);
+      const run = (args: string[], env?: Record<string, string>) =>
+        timedCLI('developer commands', args, dir, repoRoot, env);
       const configPath = join(dir, '.gh-flarebyte.cue');
       const config = await readFile(configPath, 'utf8');
       for (const command of ['format', 'lint', 'test', 'build']) {
@@ -158,12 +177,9 @@ let package = Package(name: "Bridge", products: [.library(name: "Bridge", target
       expect(passingCov.stdout).toContain('Sources/FixtureMath/Math.swift');
       expect(passingCov.stdout).not.toContain('Tests/');
       await writeFile(configPath, config);
-      const libraryRelease = await runCLI(
-        ['release', '--draft'],
-        dir,
-        repoRoot,
-        { GH_FLAREBYTE_FAKE_RELEASE: '1' },
-      );
+      const libraryRelease = await run(['release', '--draft'], {
+        GH_FLAREBYTE_FAKE_RELEASE: '1',
+      });
       expect(libraryRelease.code, libraryRelease.stderr).toBe(0);
       expect(libraryRelease.stdout).toContain('v1.2.3');
       expect(libraryRelease.stdout).toContain('without artifacts');
@@ -189,7 +205,7 @@ let package = Package(name: "Bridge", products: [.library(name: "Bridge", target
       expect(cross.code).toBe(2);
       await mkdir(join(dir, 'build'), { recursive: true });
       await writeFile(join(dir, 'build', 'stale.tar.gz'), 'stale');
-      const release = await runCLI(['release', '--draft'], dir, repoRoot, {
+      const release = await run(['release', '--draft'], {
         GH_FLAREBYTE_FAKE_RELEASE: '1',
       });
       expect(release.code, release.stderr).toBe(0);
