@@ -207,6 +207,9 @@ repository: {
 	homepage:      %q
 	visibility:    %q
 	template:      %v
+	branchProtection: {
+		enabled: true
+	}
 	topics: [
 		"gh-extension",
 		"github-cli",

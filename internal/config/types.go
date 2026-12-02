@@ -114,6 +114,7 @@ type BuildConfig struct {
 }
 
 type ReleaseConfigRaw struct {
+	Version              string `json:"version,omitempty"`
 	VersionSource        string `json:"versionSource"`
 	TagPrefix            string `json:"tagPrefix"`
 	NotesMode            string `json:"notesMode"`

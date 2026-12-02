@@ -12,6 +12,7 @@ meta:
   import_files_list:
     - encoding/json
     - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/config
     - github.com/pelletier/go-toml/v2
     - os
     - path/filepath

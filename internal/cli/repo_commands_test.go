@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/flarebyte/gh-flarebyte/internal/config"
 )
 
 func TestRunRepoInitRequiresRepo(t *testing.T) {
@@ -60,6 +62,9 @@ func TestRunRepoInitWritesDefaultsWhenImportFails(t *testing.T) {
 	if !strings.Contains(out.String(), "from defaults") {
 		t.Fatalf("expected defaults success message, got: %s", out.String())
 	}
+	if !strings.Contains(out.String(), "'CI passed' on a pull request before running gh flarebyte repo update") {
+		t.Fatalf("expected required CI setup guidance, got: %s", out.String())
+	}
 	contentPath := filepath.Join(tmpDir, ".gh-flarebyte.cue")
 	content, err := os.ReadFile(contentPath)
 	if err != nil {
@@ -69,6 +74,7 @@ func TestRunRepoInitWritesDefaultsWhenImportFails(t *testing.T) {
 	if !strings.Contains(text, "org:  \"flarebyte\"") || !strings.Contains(text, "repo: \"gh-flarebyte\"") {
 		t.Fatalf("expected owner/repo in config, got: %s", text)
 	}
+	assertInitBranchProtection(t, contentPath)
 }
 
 func TestRunRepoInitOverwriteWritesImportedMetadata(t *testing.T) {
@@ -95,6 +101,19 @@ func TestRunRepoInitOverwriteWritesImportedMetadata(t *testing.T) {
 	text := string(content)
 	if !strings.Contains(text, "defaultBranch: \"trunk\"") {
 		t.Fatalf("expected imported branch, got: %s", text)
+	}
+	assertInitBranchProtection(t, filepath.Join(tmpDir, config.DefaultPath))
+}
+
+func assertInitBranchProtection(t *testing.T, path string) {
+	t.Helper()
+	cfg, err := config.Load(path)
+	if err != nil {
+		t.Fatalf("load generated config: %v", err)
+	}
+	policy := cfg.Repository.BranchProtection
+	if policy == nil || !policy.Enabled || !policy.AllowAdminCIBypass {
+		t.Fatalf("expected enabled branch protection with the default admin CI bypass, got %+v", policy)
 	}
 }
 

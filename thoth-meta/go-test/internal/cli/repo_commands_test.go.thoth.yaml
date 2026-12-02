@@ -1,5 +1,6 @@
 locator: internal/cli/repo_commands_test.go
 meta:
+  architecture_notes: Tests call the command entry point with stubs for GitHub calls and repository setup.
   function_list:
     - TestRunRepoAuditJSONNoDrift
     - TestRunRepoAuditTextWithDrift
@@ -13,10 +14,12 @@ meta:
     - TestRunRepoUpdateSuccessSummary
     - TestRunReposMineJSON
     - TestRunReposMineRequiresOrg
+    - assertInitBranchProtection
   import_files_list:
     - bytes
     - encoding/json
     - errors
+    - github.com/flarebyte/gh-flarebyte/internal/config
     - os
     - path/filepath
     - strings
@@ -24,4 +27,3 @@ meta:
   language: go
   purpose: Verify repository command behavior and predictable usage errors for missing required arguments.
   responsibilities: Check exit codes, diagnostics, and output for the repository init, audit, update, and discovery commands.
-  architecture_notes: Tests call the command entry point with stubs for GitHub calls and repository setup.

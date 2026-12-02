@@ -45,10 +45,11 @@ func runRepoInit(repo string, overwrite bool, stdout, stderr io.Writer) Result {
 	}
 	absPath := mustAbs(config.DefaultPath)
 	if imported {
-		_, _ = fmt.Fprintf(stdout, "created %s from current GitHub state. Next: review the config, then run gh flarebyte repo update.\n", absPath)
+		_, _ = fmt.Fprintf(stdout, "created %s from current GitHub state.\n", absPath)
 	} else {
-		_, _ = fmt.Fprintf(stdout, "created %s from defaults. Next: review the config, then run gh flarebyte repo update.\n", absPath)
+		_, _ = fmt.Fprintf(stdout, "created %s from defaults.\n", absPath)
 	}
+	_, _ = fmt.Fprintln(stdout, "Review the config and verify the required GitHub Actions check 'CI passed' on a pull request before running gh flarebyte repo update.")
 	return Result{ExitCode: ExitOK}
 }
 

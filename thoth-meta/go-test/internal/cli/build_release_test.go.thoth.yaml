@@ -4,6 +4,7 @@ meta:
   function_list:
     - TestHydrateBuildInfoKeepsExistingWhenVersionAndGitUnavailable
     - TestHydrateBuildInfoPopulatesAllFields
+    - TestHydrateBuildInfoUsesLiteralVersion
     - TestPackageBinaryArchiveTarGzAndZip
     - TestResolveVersionFromSourceYAMLAndJSON
     - TestRunBuildDartLibraryModeFailure
@@ -23,6 +24,7 @@ meta:
     - TestRunReleaseRejectsDartArtifactsEnabled
     - TestRunReleaseSuccess
     - TestRunReleaseSupportsNoSuffixModeWithMultipleTargets
+    - TestRunReleaseUsesLiteralVersion
     - noSuffixBuildConfig
     - setupBuildTargetAndPackagingStubs
     - setupHydrateBuildInfoTestEnv

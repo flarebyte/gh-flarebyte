@@ -15,7 +15,16 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/flarebyte/gh-flarebyte/internal/config"
 )
+
+func resolveReleaseVersion(release config.ReleaseConfigRaw, readSource func(string) (string, error)) (string, error) {
+	if release.Version != "" {
+		return release.Version, nil
+	}
+	return readSource(release.VersionSource)
+}
 
 func resolveVersionFromSource(sourcePath string) (string, error) {
 	data, err := os.ReadFile(sourcePath)
@@ -38,7 +47,7 @@ func resolveVersionFromSource(sourcePath string) (string, error) {
 		if !ok || strings.TrimSpace(v) == "" {
 			return "", errors.New("invalid release.versionSource: top-level string field version is required")
 		}
-		if !isSemver(v) {
+		if !config.IsSemver(v) {
 			return "", fmt.Errorf("invalid version %q: semantic version required", v)
 		}
 		return v, nil
@@ -52,7 +61,7 @@ func resolveVersionFromSource(sourcePath string) (string, error) {
 				if v == "" {
 					return "", errors.New("invalid release.versionSource: top-level string field version is required")
 				}
-				if !isSemver(v) {
+				if !config.IsSemver(v) {
 					return "", fmt.Errorf("invalid version %q: semantic version required", v)
 				}
 				return v, nil
@@ -62,11 +71,6 @@ func resolveVersionFromSource(sourcePath string) (string, error) {
 	default:
 		return "", fmt.Errorf("unsupported release.versionSource format %q: expected YAML, JSON, or TOML file", ext)
 	}
-}
-
-func isSemver(v string) bool {
-	re := `^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$`
-	return regexp.MustCompile(re).MatchString(v)
 }
 
 func listReleaseArtifacts(artifactDir string, includeChecksums bool, repoName string, artifactTargetSuffix bool) ([]string, error) {

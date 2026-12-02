@@ -146,8 +146,11 @@ func Validate(cfg Config) error {
 	default:
 		return fmt.Errorf("invalid release.notesMode %q: expected generate-notes, notes-from-tag, or notes-file", cfg.Release.NotesMode)
 	}
-	if cfg.Release.VersionSource == "" {
-		return errors.New("invalid release.versionSource: value is required")
+	if (cfg.Release.Version == "") == (cfg.Release.VersionSource == "") {
+		return errors.New("set exactly one of release.version or release.versionSource")
+	}
+	if cfg.Release.Version != "" && !IsSemver(cfg.Release.Version) {
+		return fmt.Errorf("invalid release.version %q: semantic version required", cfg.Release.Version)
 	}
 	if cfg.Release.TagPrefix == "" {
 		return errors.New("invalid release.tagPrefix: value is required")

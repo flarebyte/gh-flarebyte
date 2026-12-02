@@ -350,6 +350,26 @@ func TestRunReleaseSuccess(t *testing.T) {
 	}
 }
 
+func TestRunReleaseUsesLiteralVersion(t *testing.T) {
+	cue := strings.Replace(testConfigCue(), `versionSource:    "main.project.yaml"`, `version: "1.2.3-rc.1"`, 1)
+	setupTempWorkdirWithConfig(t, cue)
+	stubReleaseFlow(t, "9.9.9", false)
+	findVersion = func(path string) (string, error) {
+		t.Fatalf("unexpected version source read: %q", path)
+		return "", nil
+	}
+	var capturedTag string
+	createRelease = func(tag string, _ []string, _, _ string, _ bool) error {
+		capturedTag = tag
+		return nil
+	}
+	var stderr bytes.Buffer
+	result := Run([]string{"release"}, io.Discard, &stderr)
+	if result.ExitCode != ExitOK || capturedTag != "v1.2.3-rc.1" {
+		t.Fatalf("expected release of literal version, got tag %q, exit code %d: %s", capturedTag, result.ExitCode, stderr.String())
+	}
+}
+
 func TestRunReleaseDartLibraryNoArtifactsSuccess(t *testing.T) {
 	cfg := strings.Replace(testConfigCue(), `language:     "go"`, `language:     "dart"`, 1)
 	cfg = strings.Replace(cfg, "build: {\n\tlanguage:     \"dart\"", "build: {\n\tlanguage:     \"dart\"\n\tmode:         \"library\"\n\tpackages: [\n\t\t\"./...\",\n\t]\n\trunTests:     true", 1)
@@ -411,7 +431,7 @@ func TestHydrateBuildInfoPopulatesAllFields(t *testing.T) {
 		func() string { return "go1.24.1" },
 	)
 
-	hydrateBuildInfo("main.project.yaml")
+	hydrateBuildInfo(config.ReleaseConfigRaw{VersionSource: "main.project.yaml"})
 
 	if buildinfo.Version != "1.2.3" {
 		t.Fatalf("unexpected version: %s", buildinfo.Version)
@@ -438,7 +458,7 @@ func TestHydrateBuildInfoKeepsExistingWhenVersionAndGitUnavailable(t *testing.T)
 	buildinfo.Version = "dev"
 	buildinfo.CommitID = "unknown"
 
-	hydrateBuildInfo("main.project.yaml")
+	hydrateBuildInfo(config.ReleaseConfigRaw{VersionSource: "main.project.yaml"})
 
 	if buildinfo.Version != "dev" {
 		t.Fatalf("expected existing version to remain, got: %s", buildinfo.Version)
@@ -451,6 +471,24 @@ func TestHydrateBuildInfoKeepsExistingWhenVersionAndGitUnavailable(t *testing.T)
 	}
 	if buildinfo.GoVersion != "go1.24.2" {
 		t.Fatalf("unexpected go version: %s", buildinfo.GoVersion)
+	}
+}
+
+func TestHydrateBuildInfoUsesLiteralVersion(t *testing.T) {
+	setupHydrateBuildInfoTestEnv(
+		t,
+		func(sourcePath string) (string, error) {
+			t.Fatalf("unexpected version source read: %q", sourcePath)
+			return "", nil
+		},
+		func(args ...string) (string, error) { return "", os.ErrNotExist },
+		time.Now,
+		func() string { return "go1.24.1" },
+	)
+
+	hydrateBuildInfo(config.ReleaseConfigRaw{Version: "1.2.3-rc.1"})
+	if buildinfo.Version != "1.2.3-rc.1" {
+		t.Fatalf("unexpected version: %s", buildinfo.Version)
 	}
 }
 

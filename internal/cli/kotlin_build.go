@@ -61,7 +61,7 @@ func buildKotlin(cfg config.Config, target, outputOverride string, stderr io.Wri
 	if err := validateKotlinDistribution(source); err != nil {
 		return nil, err
 	}
-	version, err := findVersion(cfg.Release.VersionSource)
+	version, err := resolveReleaseVersion(cfg.Release, findVersion)
 	if err != nil {
 		return nil, err
 	}

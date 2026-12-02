@@ -163,7 +163,8 @@ How config fields map onto GitHub sync targets and extension-local automation se
 | go.cgo.enabled | boolean | .gh-flarebyte.cue | Explicit CGO mode for Go builds. When true build sets `CGO_ENABLED=1`; when false build sets `CGO_ENABLED=0`. | local-only |
 | go.cgo.cc | string | .gh-flarebyte.cue | Optional C compiler override for CGO builds. Requires `go.cgo.enabled: true`. | local-only |
 | go.cgo.cxx | string | .gh-flarebyte.cue | Optional C++ compiler override for CGO builds. Requires `go.cgo.enabled: true`. | local-only |
-| release.versionSource | string | .gh-flarebyte.cue | YAML/JSON version or Python project.version in TOML or a Rust package Cargo.toml including workspace-inherited versions. Virtual Rust workspaces require a member manifest. Swift uses the existing YAML/JSON top-level version. TypeScript can use the existing top-level package.json version. | local-only |
+| release.version | string | .gh-flarebyte.cue | Literal semantic version. Set exactly one of release.version or release.versionSource. | local-only |
+| release.versionSource | string | .gh-flarebyte.cue | File path used in place of release.version. Supports a YAML/JSON version or Python project.version in TOML or a Rust package Cargo.toml including workspace-inherited versions. Virtual Rust workspaces require a member manifest. TypeScript can use the top-level package.json version. | local-only |
 | release.tagPrefix | string | .gh-flarebyte.cue | Prefix used for release tags. | local-only |
 | release.notesMode | enum | .gh-flarebyte.cue | Release note strategy, such as generate-notes or notes-file. | local-only |
 | release.releaseNotesFilePath | string | .gh-flarebyte.cue | Path required when notesMode is `notes-file`. | local-only |
@@ -211,7 +212,7 @@ Release publication settings for gh flarebyte release.
 
 #### Release Config
 
-Release publication uses the shared top-level `release` block for tag prefix, version source, artifact policy, and notes. YAML reads a version line and JSON reads a top-level version; TOML reads Python static [project].version or Rust Cargo package.version including workspace inheritance under the same semantic-version rule. Virtual Rust workspaces require a member manifest as versionSource. Dynamic Python versions are rejected. Python, Rust, Swift, TypeScript, and Kotlin releases stage only artifacts and optional checksums returned by the fresh build into artifactDir, preserving relative paths and avoiding stale assets. Dart releases require includeArtifacts=false. No PyPI or crates.io publishing or native Python wheel matrix is included.
+Release publication uses the shared top-level `release` block for tag prefix, version, artifact policy, and notes. Set exactly one of release.version or release.versionSource. A literal version must be a semantic version. YAML reads a version line and JSON reads a top-level version; TOML reads Python static [project].version or Rust Cargo package.version including workspace inheritance under the same semantic-version rule. Virtual Rust workspaces require a member manifest as versionSource. Dynamic Python versions are rejected. Python, Rust, Swift, TypeScript, and Kotlin releases stage only artifacts and optional checksums returned by the fresh build into artifactDir, preserving relative paths and avoiding stale assets. Dart releases require includeArtifacts=false. No PyPI or crates.io publishing or native Python wheel matrix is included.
 
 ### 07 Sync Types
 
@@ -298,12 +299,14 @@ export type GoConfig = {
 };
 
 export type ReleaseConfigBase = {
-  versionSource: string;
   tagPrefix: string;
   includeArtifacts?: boolean; // Defaults to true; libraries require false.
   artifactDir?: string;
   includeChecksums?: boolean;
-};
+} & (
+  | { version: string; versionSource?: never }
+  | { version?: never; versionSource: string }
+);
 
 export type ReleaseConfig =
   | (ReleaseConfigBase & {
@@ -529,7 +532,7 @@ Current success messages and output policies.
 | `Build complete: Dart library validation passed.` | Successful commands emit command-specific results; --failed-only and devOutput.showPassed can suppress developer success output. | general success |
 | `gh-flarebyte v1.2.3 commitId=a1b2c3d4 date=2026-04-30T09:15:00Z os=darwin arch=arm64 goVersion=go1.25.0` | The root `--version` flag prints structured build metadata rather than only a semantic version string. | version success |
 | `{"version":"v1.2.3","commitId":"a1b2c3d4","date":"2026-04-30T09:15:00Z","os":"darwin","arch":"arm64","goVersion":"go1.25.0"}` | When `--version --json` is requested the CLI emits machine-readable version metadata using the documented shape. | version json success |
-| `created /path/to/repo/.gh-flarebyte.cue from current GitHub state. Next: review the config, then run gh flarebyte repo update.` | Init reports where the config file was created or updated, whether current GitHub state was imported, and what the next command is. | init success |
+| `created /path/to/repo/.gh-flarebyte.cue from current GitHub state.` followed by `Review the config and verify the required GitHub Actions check 'CI passed' on a pull request before running gh flarebyte repo update.` | Init reports where the config file was created or updated, whether current GitHub state was imported, and what the next command is. | init success |
 | `Update complete: 3 repo settings updated, 4 topics synced, 8 labels reconciled.` | Update summarizes what changed, including counts for topics, labels, and repo settings when relevant. | update success |
 | `No drift found. GitHub matches .gh-flarebyte.cue.` | Audit summarizes whether drift exists and what the user should do next. | audit success |
 | `Build complete: 3 targets written to build/ with checksums in build/checksums.txt.` | Build summarizes the targets produced and where artifacts were written. | build success |
@@ -692,12 +695,13 @@ How release publication is driven from config.
 
 #### Release Command
 
-Build first, then publish a GitHub release using the shared release policy. Resolve a YAML version line or JSON top-level version or TOML Python project.version or Rust Cargo package.version with workspace inheritance, derive tagPrefix + version, and fail if the tag exists. includeArtifacts controls uploads; includeChecksums controls the manifest. Python, Rust, Swift, TypeScript, and Kotlin assets come only from the current build and are staged into artifactDir without scanning for stale distributions. notes-file requires releaseNotesFilePath during config validation; --notes-file overrides that configured path. --draft creates a draft release. Failures distinguish build, version/tag, and publication steps.
+Build first, then publish a GitHub release using the shared release policy. Use the configured literal version or resolve a YAML version line or JSON top-level version or TOML Python project.version or Rust Cargo package.version with workspace inheritance, derive tagPrefix + version, and fail if the tag exists. includeArtifacts controls uploads; includeChecksums controls the manifest. Python, Rust, Swift, TypeScript, and Kotlin assets come only from the current build and are staged into artifactDir without scanning for stale distributions. notes-file requires releaseNotesFilePath during config validation; --notes-file overrides that configured path. --draft creates a draft release. Failures distinguish build, version/tag, and publication steps.
 
 #### Release Version Resolution
 
 | behavior | on_failure | source_rule |
 | --- | --- | --- |
+| Use the configured semantic version. Set exactly one of release.version or release.versionSource. | Configuration validation fails when both or neither are set or the literal is invalid. | `release.version` is a literal |
 | Read the configured file path without executing a command or evaluating an expression. Relative paths use the working directory. | Version-resolution failures return `2`; a version-source error during a build returns `6`. | `release.versionSource` is a file path |
 | Read a YAML version line or JSON top-level version or Python project.version or Rust package.version from Cargo metadata. | Unsupported formats fail version resolution with `2`; build-stage errors return `6`. | Supported formats are YAML JSON and TOML |
 | Python rejects dynamic versions; Rust resolves workspace inheritance from a package Cargo.toml; YAML reads the first version line (including tags.version); JSON requires a top-level version. | Missing or invalid versions fail resolution with `2`; build-stage errors return `6`. Virtual Rust workspaces require a member manifest. | Static version field is required |
@@ -711,7 +715,7 @@ What repo bootstrap does.
 
 #### Init Command
 
-Create .gh-flarebyte.cue in the working directory with imported GitHub repository metadata when available and Go build/release defaults. If metadata cannot be read, print a warning and use defaults. An existing file is rejected unless --overwrite is passed. Init writes local configuration only; repo update performs remote mutations. Success reports the created path, whether metadata was imported, and the next review/update step.
+Create .gh-flarebyte.cue in the working directory with imported GitHub repository metadata when available and Go build/release defaults. Generated configs enable default-branch protection. If metadata cannot be read, print a warning and use defaults. An existing file is rejected unless --overwrite is passed. Init writes local configuration only; repo update performs remote mutations. Success reports the created path, whether metadata was imported, and asks the maintainer to verify CI passed on a pull request before running repo update.
 
 ### 13 Update
 
@@ -719,7 +723,7 @@ What reconciliation from cue config means.
 
 #### Update Command
 
-Load local configuration and GitHub state, compute the settings/topics/labels update plan, and check visibility and deletion gates before applying changes. Visibility changes require --accept-visibility-change-consequences; topic, label, or managed branch-ruleset deletions require --confirm-deletions. Settings, topics, labels, and configured branch rulesets are applied sequentially. Two reserved rulesets require PRs with zero approvals and CI passed from GitHub Actions while blocking force pushes/deletion. Admin CI bypass is PR-only and defaults true. Omitted branchProtection leaves rules unmanaged; enabled false removes only managed rulesets. Init does not import protection. Commit and verify the aggregate workflow before enabling; the CLI does not inspect workflows. Ruleset writes are reread to verify convergence. The command stops on the first remote error without rollback. Success reports settings changes and configured topic/label counts; failures report the cause and available partial-progress context.
+Load local configuration and GitHub state, compute the settings/topics/labels update plan, and check visibility and deletion gates before applying changes. Visibility changes require --accept-visibility-change-consequences; topic, label, or managed branch-ruleset deletions require --confirm-deletions. Settings, topics, labels, and configured branch rulesets are applied sequentially. Two reserved rulesets require PRs with zero approvals and CI passed from GitHub Actions while blocking force pushes/deletion. Admin CI bypass is PR-only and defaults true. Omitted branchProtection leaves rules unmanaged; enabled false removes only managed rulesets. Commit and verify the aggregate workflow before applying protection; the CLI does not inspect workflows. Ruleset writes are reread to verify convergence. The command stops on the first remote error without rollback. Success reports settings changes and configured topic/label counts; failures report the cause and available partial-progress context.
 
 ### 14 Audit
 

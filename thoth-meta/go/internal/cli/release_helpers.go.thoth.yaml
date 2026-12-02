@@ -5,8 +5,8 @@ meta:
     - ensureUniqueArtifactBasenames
     - ghCreateRelease
     - ghTagExists
-    - isSemver
     - listReleaseArtifacts
+    - resolveReleaseVersion
     - resolveVersionFromSource
     - ternary
   import_files_list:
@@ -14,6 +14,7 @@ meta:
     - encoding/json
     - errors
     - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/config
     - os
     - os/exec
     - path

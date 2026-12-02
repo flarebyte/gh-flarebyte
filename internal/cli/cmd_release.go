@@ -45,7 +45,7 @@ func runRelease(draft bool, notesFileOverride string, stdout, stderr io.Writer) 
 			return Result{ExitCode: ExitReleaseFailure, Err: buildRes.Err}
 		}
 	}
-	version, err := findVersion(cfg.Release.VersionSource)
+	version, err := resolveReleaseVersion(cfg.Release, findVersion)
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, err.Error())
 		return Result{ExitCode: ExitUsage, Err: err}

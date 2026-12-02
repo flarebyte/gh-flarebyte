@@ -37,7 +37,8 @@ build.targets,list,.gh-flarebyte.cue,local-only,Go/Rust target matrix using os-a
 go.cgo.enabled,boolean,.gh-flarebyte.cue,local-only,Explicit CGO mode for Go builds. When true build sets `CGO_ENABLED=1`; when false build sets `CGO_ENABLED=0`.
 go.cgo.cc,string,.gh-flarebyte.cue,local-only,Optional C compiler override for CGO builds. Requires `go.cgo.enabled: true`.
 go.cgo.cxx,string,.gh-flarebyte.cue,local-only,Optional C++ compiler override for CGO builds. Requires `go.cgo.enabled: true`.
-release.versionSource,string,.gh-flarebyte.cue,local-only,YAML/JSON version or Python project.version in TOML or a Rust package Cargo.toml including workspace-inherited versions. Virtual Rust workspaces require a member manifest. Swift uses the existing YAML/JSON top-level version. TypeScript can use the existing top-level package.json version.
+release.version,string,.gh-flarebyte.cue,local-only,Literal semantic version. Set exactly one of release.version or release.versionSource.
+release.versionSource,string,.gh-flarebyte.cue,local-only,File path used in place of release.version. Supports a YAML/JSON version or Python project.version in TOML or a Rust package Cargo.toml including workspace-inherited versions. Virtual Rust workspaces require a member manifest. TypeScript can use the top-level package.json version.
 release.tagPrefix,string,.gh-flarebyte.cue,local-only,Prefix used for release tags.
 release.notesMode,enum,.gh-flarebyte.cue,local-only,"Release note strategy, such as generate-notes or notes-file."
 release.releaseNotesFilePath,string,.gh-flarebyte.cue,local-only,Path required when notesMode is `notes-file`.

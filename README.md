@@ -41,8 +41,8 @@ gh flarebyte repo init --repo OWNER/REPO
 ```
 
 This writes `.gh-flarebyte.cue` using existing GitHub metadata when available, with
-Go binary build defaults. Review the file and choose the appropriate language and
-mode before validating it:
+Go binary build defaults and default-branch protection enabled in the config.
+Review the file and choose the appropriate language and mode before validating it:
 
 ```sh
 gh flarebyte config validate
@@ -51,7 +51,9 @@ gh flarebyte repo audit
 
 Successful validation prints `config is valid:` followed by the absolute config
 path. Audit reports differences without updating GitHub and exits with code `3`
-when drift exists. Use `gh flarebyte repo update` when ready to apply the config.
+when drift exists. If branch protection is enabled, verify the required
+[`CI passed` check](#default-branch-protection) on a pull request before applying
+the config with `gh flarebyte repo update`.
 
 Run commands from the directory containing `.gh-flarebyte.cue`; the CLI does not
 search parent directories. `config validate --config <path>` validates another file
@@ -226,15 +228,21 @@ release: {
 }
 ```
 
-This example expects `main.project.yaml` to contain a top-level `version`, such as
-`version: 1.2.3`. Run `gh flarebyte config validate` after editing the configuration.
+Set exactly one of `release.version` and `release.versionSource`. Use
+`version: "1.2.3"` in the `release` block to set the version directly, or use
+`versionSource` to read it from a file. This example reads `version: 1.2.3` from
+`main.project.yaml`. Run `gh flarebyte config validate` after editing the configuration.
+GitHub release tags combine `release.tagPrefix` with the resolved version. Python
+and Rust build tools still take package versions from `pyproject.toml` and
+`Cargo.toml`. If you set `release.version` directly, keep it in sync with the
+package version so the tag and uploaded packages agree.
 Configuration validation checks fields and combinations; builds and developer commands
 also check the installed toolchain and project files.
 
 ### Default-branch protection
 
-For a solo maintainer working with AI agents and Renovate, add this inside the
-existing `repository` block:
+`repo init` sets `repository.branchProtection.enabled` to `true` in the generated
+config. To enable protection in an existing config, add this inside `repository`:
 
 ```cue
 branchProtection: {
@@ -250,7 +258,7 @@ explicitly bypass CI when merging a PR; direct pushes remain blocked. Set
 Bots receive no special bypass. Tools using admin credentials share that admin's
 permissions. Feature and patch branches remain unrestricted by this policy.
 
-Before enabling, commit a PR workflow with a final `CI passed` job that depends
+Before applying protection with `repo update`, commit a PR workflow with a final `CI passed` job that depends
 on every CI job, runs even after dependency failures, and succeeds only when all
 dependencies succeed. Verify the check appears and behaves correctly on a PR.
 This repository's [workflow](.github/workflows/languages.yml) provides an example;
@@ -274,8 +282,8 @@ policies remain in effect and may still block an admin merge.
 
 Omitting `branchProtection` leaves existing rules unmanaged. To remove only the
 managed rulesets, set `enabled: false` and run
-`gh flarebyte repo update --confirm-deletions`. `repo init` leaves this block
-omitted. Updates stop on error without rollback; review reported partial progress
+`gh flarebyte repo update --confirm-deletions`. Updates stop on error without
+rollback. Review reported partial progress
 and rerun audit/update after resolving the error.
 
 ## Language workflows
@@ -569,8 +577,8 @@ Developer commands:
   and generated sources. Totals are weighted by line counts and honor `coverage.min`,
   `coverage.enforceMin`, `devOutput.style`, `--min`, and `--failed-only`.
 
-Release versions come from the existing YAML/JSON top-level `version` field, because
-`Package.swift` does not carry the root package's release version. Releases stage only
+Set `release.version` directly or point `release.versionSource` to a YAML or JSON
+file with a `version` field, such as `main.project.yaml`. Swift releases stage only
 fresh executable assets and optional checksums, or publish library tags and notes without
 assets. Package archives, registry publication, XCFrameworks, Xcode app projects,
 signing, and notarization are unsupported.
@@ -631,10 +639,11 @@ build: {
 
 Set `release.includeArtifacts: true`, `release.artifactDir: "dist"`, and
 `release.includeChecksums: true` to attach the CLI distribution to GitHub releases.
-Keep the library example's `versionSource`, `tagPrefix`, and `notesMode` fields when
-changing its release block for a CLI. Both examples use the shared project and
-repository configuration above.
-Use existing YAML/JSON version sources; `build.gradle.kts` is not a version source.
+Keep the library example's version setting, `tagPrefix`, and `notesMode` when
+changing its release block for a CLI. Set `release.version` directly or point
+`release.versionSource` to a YAML or JSON file with a `version` field, such as
+`main.project.yaml`. Both examples use the shared project and repository
+configuration above.
 
 - `test` runs the root Gradle `test` task and validates fresh JUnit XML totals.
   It supports the same summary, per-test, color, skipped-test, and failure-only policies.
@@ -752,8 +761,9 @@ script/e2e folders, declaration files, dependencies, generated sources, and buil
 c8's `--all` includes unimported production sources at zero coverage. Totals are weighted
 by executable line counts. Coverage fails if selected sources are absent from its report.
 
-Both library and CLI releases read the configured `release.versionSource`; the examples
-use `package.json`'s existing top-level `version`. YAML version sources also work.
+Both library and CLI releases accept a literal `release.version` or a
+`release.versionSource` file. The examples use `package.json`'s top-level
+`version`. YAML version sources also work.
 Library releases contain tags and notes without assets; CLI releases stage only fresh
 executables, archives, and optional checksums. No npm publishing occurs.
 
@@ -914,7 +924,7 @@ Maintainers can follow the [manual release workflow](CONTRIBUTING.md#manual-gith
 1. Run `gh flarebyte repo init --repo <owner/name>` in a repo that should be managed.
 2. Edit `.gh-flarebyte.cue` to match the desired repository state.
 3. Run `gh flarebyte config validate` to check the configuration.
-4. Run `gh flarebyte repo update` to sync the repo, then `gh flarebyte repo audit` to check for drift.
+4. If branch protection is enabled, verify the [`CI passed` check](#default-branch-protection) on a pull request. Run `gh flarebyte repo update` to sync the repo, then `gh flarebyte repo audit` to check for drift.
 5. Run `gh flarebyte test`, `gh flarebyte format`, `gh flarebyte lint`, and `gh flarebyte cov` for local quality checks.
 6. Run `gh flarebyte build` and `gh flarebyte release` when you are ready to ship.
 

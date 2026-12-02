@@ -184,8 +184,8 @@ func goBuildTargetBinary(target string, outputPath string, mainPackage string, c
 	return nil
 }
 
-func hydrateBuildInfo(versionSource string) {
-	if version, err := resolveBuildVersion(versionSource); err == nil && version != "" {
+func hydrateBuildInfo(release config.ReleaseConfigRaw) {
+	if version, err := resolveReleaseVersion(release, resolveBuildVersion); err == nil && version != "" {
 		buildinfo.Version = version
 	}
 	if commitID, err := readGitOutput("rev-parse", "--short=12", "HEAD"); err == nil && commitID != "" {

@@ -147,6 +147,15 @@ release: {
                 (root / 'version.json').write_text(json.dumps({'version': '1.2.3'}))
                 self.assertEqual(release_metadata(root)['version'], '1.2.3')
 
+                literal_config = config.replace('versionSource: "version.yaml"', 'version: "1.2.4-rc.1"')
+                (root / '.gh-flarebyte.cue').write_text(literal_config)
+                self.assertEqual(release_metadata(root)['tag'], 'v1.2.4-rc.1')
+                (root / '.gh-flarebyte.cue').write_text(
+                    literal_config.replace('release: {', 'release: { versionSource: "version.yaml",')
+                )
+                with self.assertRaisesRegex(PreflightError, 'exactly one'):
+                    release_metadata(root)
+
     def test_preflight_resolves_version_without_input_and_exports_it_for_publish(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

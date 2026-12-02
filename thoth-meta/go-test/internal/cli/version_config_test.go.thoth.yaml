@@ -1,5 +1,6 @@
 locator: internal/cli/version_config_test.go
 meta:
+  architecture_notes: Tests exercise the command entry point and use fixture files for config validation.
   function_list:
     - TestRunConfigValidateInvalid
     - TestRunConfigValidateValid
@@ -15,4 +16,3 @@ meta:
   language: go
   purpose: Verify CLI help, version output, and config validation.
   responsibilities: Check valid invocation output and usage errors for invalid flag combinations or configuration.
-  architecture_notes: Tests exercise the command entry point and use fixture files for config validation.
