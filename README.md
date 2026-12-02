@@ -41,8 +41,8 @@ gh flarebyte repo init --repo OWNER/REPO
 ```
 
 This writes `.gh-flarebyte.cue` using existing GitHub metadata when available, with
-Go binary build defaults. Review the file and choose the appropriate language and
-mode before validating it:
+Go binary build defaults and default-branch protection enabled in the config.
+Review the file and choose the appropriate language and mode before validating it:
 
 ```sh
 gh flarebyte config validate
@@ -233,8 +233,8 @@ also check the installed toolchain and project files.
 
 ### Default-branch protection
 
-For a solo maintainer working with AI agents and Renovate, add this inside the
-existing `repository` block:
+`repo init` sets `repository.branchProtection.enabled` to `true` in the generated
+config. To enable protection in an existing config, add this inside `repository`:
 
 ```cue
 branchProtection: {
@@ -250,7 +250,7 @@ explicitly bypass CI when merging a PR; direct pushes remain blocked. Set
 Bots receive no special bypass. Tools using admin credentials share that admin's
 permissions. Feature and patch branches remain unrestricted by this policy.
 
-Before enabling, commit a PR workflow with a final `CI passed` job that depends
+Before applying protection with `repo update`, commit a PR workflow with a final `CI passed` job that depends
 on every CI job, runs even after dependency failures, and succeeds only when all
 dependencies succeed. Verify the check appears and behaves correctly on a PR.
 This repository's [workflow](.github/workflows/languages.yml) provides an example;
@@ -274,8 +274,8 @@ policies remain in effect and may still block an admin merge.
 
 Omitting `branchProtection` leaves existing rules unmanaged. To remove only the
 managed rulesets, set `enabled: false` and run
-`gh flarebyte repo update --confirm-deletions`. `repo init` leaves this block
-omitted. Updates stop on error without rollback; review reported partial progress
+`gh flarebyte repo update --confirm-deletions`. Updates stop on error without
+rollback. Review reported partial progress
 and rerun audit/update after resolving the error.
 
 ## Language workflows
@@ -914,7 +914,7 @@ Maintainers can follow the [manual release workflow](CONTRIBUTING.md#manual-gith
 1. Run `gh flarebyte repo init --repo <owner/name>` in a repo that should be managed.
 2. Edit `.gh-flarebyte.cue` to match the desired repository state.
 3. Run `gh flarebyte config validate` to check the configuration.
-4. Run `gh flarebyte repo update` to sync the repo, then `gh flarebyte repo audit` to check for drift.
+4. If branch protection is enabled, verify the [`CI passed` check](#default-branch-protection) on a pull request. Run `gh flarebyte repo update` to sync the repo, then `gh flarebyte repo audit` to check for drift.
 5. Run `gh flarebyte test`, `gh flarebyte format`, `gh flarebyte lint`, and `gh flarebyte cov` for local quality checks.
 6. Run `gh flarebyte build` and `gh flarebyte release` when you are ready to ship.
 

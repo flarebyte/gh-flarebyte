@@ -529,7 +529,7 @@ Current success messages and output policies.
 | `Build complete: Dart library validation passed.` | Successful commands emit command-specific results; --failed-only and devOutput.showPassed can suppress developer success output. | general success |
 | `gh-flarebyte v1.2.3 commitId=a1b2c3d4 date=2026-04-30T09:15:00Z os=darwin arch=arm64 goVersion=go1.25.0` | The root `--version` flag prints structured build metadata rather than only a semantic version string. | version success |
 | `{"version":"v1.2.3","commitId":"a1b2c3d4","date":"2026-04-30T09:15:00Z","os":"darwin","arch":"arm64","goVersion":"go1.25.0"}` | When `--version --json` is requested the CLI emits machine-readable version metadata using the documented shape. | version json success |
-| `created /path/to/repo/.gh-flarebyte.cue from current GitHub state. Next: review the config, then run gh flarebyte repo update.` | Init reports where the config file was created or updated, whether current GitHub state was imported, and what the next command is. | init success |
+| `created /path/to/repo/.gh-flarebyte.cue from current GitHub state.` followed by `Review the config and verify the required GitHub Actions check 'CI passed' on a pull request before running gh flarebyte repo update.` | Init reports where the config file was created or updated, whether current GitHub state was imported, and what the next command is. | init success |
 | `Update complete: 3 repo settings updated, 4 topics synced, 8 labels reconciled.` | Update summarizes what changed, including counts for topics, labels, and repo settings when relevant. | update success |
 | `No drift found. GitHub matches .gh-flarebyte.cue.` | Audit summarizes whether drift exists and what the user should do next. | audit success |
 | `Build complete: 3 targets written to build/ with checksums in build/checksums.txt.` | Build summarizes the targets produced and where artifacts were written. | build success |
@@ -711,7 +711,7 @@ What repo bootstrap does.
 
 #### Init Command
 
-Create .gh-flarebyte.cue in the working directory with imported GitHub repository metadata when available and Go build/release defaults. If metadata cannot be read, print a warning and use defaults. An existing file is rejected unless --overwrite is passed. Init writes local configuration only; repo update performs remote mutations. Success reports the created path, whether metadata was imported, and the next review/update step.
+Create .gh-flarebyte.cue in the working directory with imported GitHub repository metadata when available and Go build/release defaults. Generated configs enable default-branch protection. If metadata cannot be read, print a warning and use defaults. An existing file is rejected unless --overwrite is passed. Init writes local configuration only; repo update performs remote mutations. Success reports the created path, whether metadata was imported, and asks the maintainer to verify CI passed on a pull request before running repo update.
 
 ### 13 Update
 
@@ -719,7 +719,7 @@ What reconciliation from cue config means.
 
 #### Update Command
 
-Load local configuration and GitHub state, compute the settings/topics/labels update plan, and check visibility and deletion gates before applying changes. Visibility changes require --accept-visibility-change-consequences; topic, label, or managed branch-ruleset deletions require --confirm-deletions. Settings, topics, labels, and configured branch rulesets are applied sequentially. Two reserved rulesets require PRs with zero approvals and CI passed from GitHub Actions while blocking force pushes/deletion. Admin CI bypass is PR-only and defaults true. Omitted branchProtection leaves rules unmanaged; enabled false removes only managed rulesets. Init does not import protection. Commit and verify the aggregate workflow before enabling; the CLI does not inspect workflows. Ruleset writes are reread to verify convergence. The command stops on the first remote error without rollback. Success reports settings changes and configured topic/label counts; failures report the cause and available partial-progress context.
+Load local configuration and GitHub state, compute the settings/topics/labels update plan, and check visibility and deletion gates before applying changes. Visibility changes require --accept-visibility-change-consequences; topic, label, or managed branch-ruleset deletions require --confirm-deletions. Settings, topics, labels, and configured branch rulesets are applied sequentially. Two reserved rulesets require PRs with zero approvals and CI passed from GitHub Actions while blocking force pushes/deletion. Admin CI bypass is PR-only and defaults true. Omitted branchProtection leaves rules unmanaged; enabled false removes only managed rulesets. Commit and verify the aggregate workflow before applying protection; the CLI does not inspect workflows. Ruleset writes are reread to verify convergence. The command stops on the first remote error without rollback. Success reports settings changes and configured topic/label counts; failures report the cause and available partial-progress context.
 
 ### 14 Audit
 
