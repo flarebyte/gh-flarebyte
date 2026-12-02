@@ -51,7 +51,9 @@ gh flarebyte repo audit
 
 Successful validation prints `config is valid:` followed by the absolute config
 path. Audit reports differences without updating GitHub and exits with code `3`
-when drift exists. Use `gh flarebyte repo update` when ready to apply the config.
+when drift exists. If branch protection is enabled, verify the required
+[`CI passed` check](#default-branch-protection) on a pull request before applying
+the config with `gh flarebyte repo update`.
 
 Run commands from the directory containing `.gh-flarebyte.cue`; the CLI does not
 search parent directories. `config validate --config <path>` validates another file
@@ -230,6 +232,10 @@ Set exactly one of `release.version` and `release.versionSource`. Use
 `version: "1.2.3"` in the `release` block to set the version directly, or use
 `versionSource` to read it from a file. This example reads `version: 1.2.3` from
 `main.project.yaml`. Run `gh flarebyte config validate` after editing the configuration.
+GitHub release tags combine `release.tagPrefix` with the resolved version. Python
+and Rust build tools still take package versions from `pyproject.toml` and
+`Cargo.toml`. If you set `release.version` directly, keep it in sync with the
+package version so the tag and uploaded packages agree.
 Configuration validation checks fields and combinations; builds and developer commands
 also check the installed toolchain and project files.
 
@@ -571,8 +577,8 @@ Developer commands:
   and generated sources. Totals are weighted by line counts and honor `coverage.min`,
   `coverage.enforceMin`, `devOutput.style`, `--min`, and `--failed-only`.
 
-Release versions come from the existing YAML/JSON top-level `version` field, because
-`Package.swift` does not carry the root package's release version. Releases stage only
+Set `release.version` directly or point `release.versionSource` to a YAML or JSON
+file with a `version` field, such as `main.project.yaml`. Swift releases stage only
 fresh executable assets and optional checksums, or publish library tags and notes without
 assets. Package archives, registry publication, XCFrameworks, Xcode app projects,
 signing, and notarization are unsupported.
@@ -633,10 +639,11 @@ build: {
 
 Set `release.includeArtifacts: true`, `release.artifactDir: "dist"`, and
 `release.includeChecksums: true` to attach the CLI distribution to GitHub releases.
-Keep the library example's `versionSource`, `tagPrefix`, and `notesMode` fields when
-changing its release block for a CLI. Both examples use the shared project and
-repository configuration above.
-Use existing YAML/JSON version sources; `build.gradle.kts` is not a version source.
+Keep the library example's version setting, `tagPrefix`, and `notesMode` when
+changing its release block for a CLI. Set `release.version` directly or point
+`release.versionSource` to a YAML or JSON file with a `version` field, such as
+`main.project.yaml`. Both examples use the shared project and repository
+configuration above.
 
 - `test` runs the root Gradle `test` task and validates fresh JUnit XML totals.
   It supports the same summary, per-test, color, skipped-test, and failure-only policies.
