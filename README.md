@@ -584,7 +584,7 @@ assets. Package archives, registry publication, XCFrameworks, Xcode app projects
 signing, and notarization are unsupported.
 
 Swift compatibility checks run through `.github/workflows/languages.yml`. They prioritize
-macOS arm64 development with Xcode 16.2 (Swift 6.0.3) and Xcode 26.2, plus one GNU/Linux
+macOS arm64 development with Xcode 16.2 (Swift 6.0.3) and Xcode 27.2, plus one GNU/Linux
 amd64 pipeline check using the official Swift 6.2.4 container. Each job reports its
 actual toolchain and host and runs `make test-swift-e2e`. Hosted matrix results are
 available after the workflow is pushed and run; a local pass validates only the local host.

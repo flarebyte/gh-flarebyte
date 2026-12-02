@@ -92,14 +92,14 @@ hand-edit generated Markdown. `make thoth-meta` refreshes code metadata with `th
 
 ## CI coverage budget
 
-Both compatibility workflows run on pull requests, pushes to `main`, and manual dispatch.
+The compatibility workflow runs on pull requests, pushes to `main`, and manual dispatch.
 There are **8 jobs per PR/push: 6 macOS and 2 Linux**, within the budget of at most 8.
 Go tests run once in the core job, including the shared contracts for all seven languages.
 The core job also runs the Python release-preflight unit tests.
 
 | Checks | macOS arm64 | Linux amd64 | Jobs |
 |---|---|---|---|
-| Swift integration | Xcode 16.2 and 26.2 | Swift 6.2.4 | 3 |
+| Swift integration | Xcode 16.2 (`macos-15`) and 27.2 (`xcode-27`) | Swift 6.2.4 | 3 |
 | Rust and Kotlin integration | Stable Rust; JDK 21 / Gradle JVM | Stable Rust; JDK 21 / Gradle JVM | 2 |
 | Python integration | Python 3.12 with uv | — | 1 |
 | TypeScript integration | npm/tsx library and native Bun CLI | — | 1 |
@@ -111,6 +111,9 @@ existing Makefile fixture with simulated releases. Dart currently has stub cover
 this matrix does not claim real Dart SDK integration. Swift Intel macOS, Linux arm64,
 and a full OS/toolchain cross-product are outside this routine CI selection.
 The count measures platform/toolchain jobs; each job contains multiple assertions.
+The Kotlin jobs cache Gradle downloads by platform and fixture build inputs.
+The Swift fixture reports CLI command timings and runs its direct and transitive
+dependency checks concurrently in separate fixture directories.
 A final `CI passed` job depends on every CI job and fails unless all dependencies
 succeed, including matrix jobs. When adding a CI job, also add its job ID to
 `ci-passed.needs`. Keep manual release jobs outside this workflow.

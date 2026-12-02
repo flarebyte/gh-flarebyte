@@ -140,6 +140,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            e2e/fixtures/kotlin/*.gradle.kts
+            e2e/fixtures/kotlin/gradle.lockfile
+            e2e/fixtures/kotlin/gradle/wrapper/gradle-wrapper.properties
       - name: Report Kotlin JVM toolchain
         run: java -version
       - name: Real Kotlin library and CLI integration
@@ -176,13 +181,17 @@ jobs:
 
   swift-macos:
     name: macOS arm64 / Xcode ${{ matrix.xcode }}
-    runs-on: macos-15
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # Xcode 16.2 supplies Swift 6.0.3; 26.2 exercises a newer Swift 6 toolchain.
-        xcode: ['16.2', '26.2']
+        include:
+          # Keep coverage for Swift 6.0.3 and the current stable Xcode.
+          - xcode: '16.2'
+            runner: macos-15
+          - xcode: '27.2'
+            runner: xcode-27
     env:
       DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
     steps:
