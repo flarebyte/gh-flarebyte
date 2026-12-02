@@ -8,6 +8,7 @@ meta:
     - encoding/json
     - encoding/xml
     - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/config
     - github.com/pelletier/go-toml/v2
     - io
     - math

@@ -86,7 +86,7 @@ func runBuild(targetFilter, outputDirOverride string, stdout, stderr io.Writer) 
 			_, _ = fmt.Fprintln(stderr, err.Error())
 			return Result{ExitCode: ExitUsage, Err: err}
 		}
-		hydrateBuildInfo(cfg.Release.VersionSource)
+		hydrateBuildInfo(cfg.Release)
 		if err := dartBuildPackages(cfg.Build.RunTests); err != nil {
 			_, _ = fmt.Fprintf(stderr, "Build failed in library mode during dart pub/analyze/test.\n%s\n", err.Error())
 			return Result{ExitCode: ExitBuildFailure, Err: err}
@@ -99,7 +99,7 @@ func runBuild(targetFilter, outputDirOverride string, stdout, stderr io.Writer) 
 		_, _ = fmt.Fprintln(stderr, err.Error())
 		return Result{ExitCode: ExitUsage, Err: err}
 	}
-	hydrateBuildInfo(cfg.Release.VersionSource)
+	hydrateBuildInfo(cfg.Release)
 	if cfg.Build.Mode == "library" {
 		var goos string
 		var goarch string

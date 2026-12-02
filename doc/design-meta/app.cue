@@ -260,7 +260,7 @@ notes: [
 	{
 		name:     "repo.release.config"
 		title:    "Release Config"
-		markdown: "Release publication uses the shared top-level `release` block for tag prefix, version source, artifact policy, and notes. YAML reads a version line and JSON reads a top-level version; TOML reads Python static [project].version or Rust Cargo package.version including workspace inheritance under the same semantic-version rule. Virtual Rust workspaces require a member manifest as versionSource. Dynamic Python versions are rejected. Python, Rust, Swift, TypeScript, and Kotlin releases stage only artifacts and optional checksums returned by the fresh build into artifactDir, preserving relative paths and avoiding stale assets. Dart releases require includeArtifacts=false. No PyPI or crates.io publishing or native Python wheel matrix is included."
+		markdown: "Release publication uses the shared top-level `release` block for tag prefix, version, artifact policy, and notes. Set exactly one of release.version or release.versionSource. A literal version must be a semantic version. YAML reads a version line and JSON reads a top-level version; TOML reads Python static [project].version or Rust Cargo package.version including workspace inheritance under the same semantic-version rule. Virtual Rust workspaces require a member manifest as versionSource. Dynamic Python versions are rejected. Python, Rust, Swift, TypeScript, and Kotlin releases stage only artifacts and optional checksums returned by the fresh build into artifactDir, preserving relative paths and avoiding stale assets. Dart releases require includeArtifacts=false. No PyPI or crates.io publishing or native Python wheel matrix is included."
 		labels:   ["configuration", "release", "spec"]
 	},
 	{
@@ -381,7 +381,7 @@ notes: [
 	{
 		name:     "command.release"
 		title:    "Release Command"
-		markdown: "Build first, then publish a GitHub release using the shared release policy. Resolve a YAML version line or JSON top-level version or TOML Python project.version or Rust Cargo package.version with workspace inheritance, derive tagPrefix + version, and fail if the tag exists. includeArtifacts controls uploads; includeChecksums controls the manifest. Python, Rust, Swift, TypeScript, and Kotlin assets come only from the current build and are staged into artifactDir without scanning for stale distributions. notes-file requires releaseNotesFilePath during config validation; --notes-file overrides that configured path. --draft creates a draft release. Failures distinguish build, version/tag, and publication steps."
+		markdown: "Build first, then publish a GitHub release using the shared release policy. Use the configured literal version or resolve a YAML version line or JSON top-level version or TOML Python project.version or Rust Cargo package.version with workspace inheritance, derive tagPrefix + version, and fail if the tag exists. includeArtifacts controls uploads; includeChecksums controls the manifest. Python, Rust, Swift, TypeScript, and Kotlin assets come only from the current build and are staged into artifactDir without scanning for stale distributions. notes-file requires releaseNotesFilePath during config validation; --notes-file overrides that configured path. --draft creates a draft release. Failures distinguish build, version/tag, and publication steps."
 		labels:   ["commands", "release", "spec"]
 	},
 	{

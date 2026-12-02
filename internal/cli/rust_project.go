@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 
 	"github.com/pelletier/go-toml/v2"
+
+	"github.com/flarebyte/gh-flarebyte/internal/config"
 )
 
 type cargoTarget struct {
@@ -182,7 +184,7 @@ func rustProjectVersion(manifest string) (string, error) {
 			return "", err
 		}
 		if packageManifest == abs {
-			if !isSemver(p.Version) {
+			if !config.IsSemver(p.Version) {
 				return "", fmt.Errorf("invalid Rust package version %q: semantic version required", p.Version)
 			}
 			return p.Version, nil

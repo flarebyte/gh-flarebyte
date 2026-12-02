@@ -35,12 +35,8 @@ def config_block(source, name):
     return match[1]
 
 
-def release_metadata(root, expected_version=None):
-    """Use the same literal CUE release fields and version syntax as the CLI."""
-    source = (root / '.gh-flarebyte.cue').read_text()
-    release = config_block(source, 'release')
-    build = config_block(source, 'build')
-    version_path = root / literal(release, 'versionSource')
+def read_version_source(root, source_path):
+    version_path = root / source_path
     text = version_path.read_text()
     if version_path.suffix == '.json':
         version = json.loads(text).get('version')
@@ -53,6 +49,21 @@ def release_metadata(root, expected_version=None):
         version = matches[0].strip().strip('"\'')
     else:
         raise PreflightError('This Go release workflow requires a YAML or JSON version source')
+    return version
+
+
+def release_metadata(root, expected_version=None):
+    """Use the same literal CUE release fields and version syntax as the CLI."""
+    source = (root / '.gh-flarebyte.cue').read_text()
+    release = config_block(source, 'release')
+    build = config_block(source, 'build')
+    fields = list(re.finditer(r'(?m)(?:^|,)\s*(version|versionSource)\s*:', release))
+    if len(fields) != 1:
+        raise PreflightError('Set exactly one of release.version or release.versionSource')
+    field = fields[0]
+    version = literal(release[field.start(1):], field[1])
+    if field[1] == 'versionSource':
+        version = read_version_source(root, version)
     if not isinstance(version, str) or not re.fullmatch(
         r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?', version
     ):

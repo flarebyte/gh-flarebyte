@@ -226,8 +226,10 @@ release: {
 }
 ```
 
-This example expects `main.project.yaml` to contain a top-level `version`, such as
-`version: 1.2.3`. Run `gh flarebyte config validate` after editing the configuration.
+Set exactly one of `release.version` and `release.versionSource`. Use
+`version: "1.2.3"` in the `release` block to set the version directly, or use
+`versionSource` to read it from a file. This example reads `version: 1.2.3` from
+`main.project.yaml`. Run `gh flarebyte config validate` after editing the configuration.
 Configuration validation checks fields and combinations; builds and developer commands
 also check the installed toolchain and project files.
 
@@ -752,8 +754,9 @@ script/e2e folders, declaration files, dependencies, generated sources, and buil
 c8's `--all` includes unimported production sources at zero coverage. Totals are weighted
 by executable line counts. Coverage fails if selected sources are absent from its report.
 
-Both library and CLI releases read the configured `release.versionSource`; the examples
-use `package.json`'s existing top-level `version`. YAML version sources also work.
+Both library and CLI releases accept a literal `release.version` or a
+`release.versionSource` file. The examples use `package.json`'s top-level
+`version`. YAML version sources also work.
 Library releases contain tags and notes without assets; CLI releases stage only fresh
 executables, archives, and optional checksums. No npm publishing occurs.
 

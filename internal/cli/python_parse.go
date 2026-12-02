@@ -11,6 +11,8 @@ import (
 	"strings"
 
 	"github.com/pelletier/go-toml/v2"
+
+	"github.com/flarebyte/gh-flarebyte/internal/config"
 )
 
 func parsePythonTests(data []byte) (goTestReport, error) {
@@ -115,7 +117,7 @@ func pythonProjectVersion(data []byte) (string, error) {
 		}
 	}
 	version := project.Project.Version
-	if !isSemver(version) {
+	if !config.IsSemver(version) {
 		return "", fmt.Errorf("invalid [project].version %q: static semantic version required", version)
 	}
 	return version, nil

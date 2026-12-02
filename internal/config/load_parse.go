@@ -141,6 +141,7 @@ func parseCueConfig(raw string) (Config, error) {
 		return cfg, err
 	}
 	if err := assertOnlyAllowedFields("release", releaseBlock, map[string]struct{}{
+		"version":              {},
 		"versionSource":        {},
 		"tagPrefix":            {},
 		"notesMode":            {},
@@ -289,7 +290,7 @@ func parseCueConfig(raw string) (Config, error) {
 		cfg.Repository.Features.SquashMerge, cfg.Repository.Features.SquashMergeSet = extractOptionalBoolFieldWithPresence(featuresBlock, "squashMerge")
 		cfg.Repository.Features.DeleteBranchOnMerge, cfg.Repository.Features.DeleteBranchOnMergeSet = extractOptionalBoolFieldWithPresence(featuresBlock, "deleteBranchOnMerge")
 	}
-	cfg.Release.VersionSource, err = extractStringField(raw, "versionSource")
+	err = parseReleaseVersion(releaseBlock, &cfg.Release)
 	if err != nil {
 		return cfg, err
 	}

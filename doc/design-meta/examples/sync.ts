@@ -76,12 +76,14 @@ export type GoConfig = {
 };
 
 export type ReleaseConfigBase = {
-  versionSource: string;
   tagPrefix: string;
   includeArtifacts?: boolean; // Defaults to true; libraries require false.
   artifactDir?: string;
   includeChecksums?: boolean;
-};
+} & (
+  | { version: string; versionSource?: never }
+  | { version?: never; versionSource: string }
+);
 
 export type ReleaseConfig =
   | (ReleaseConfigBase & {

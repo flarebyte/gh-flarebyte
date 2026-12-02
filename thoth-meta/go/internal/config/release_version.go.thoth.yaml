@@ -1,0 +1,11 @@
+locator: internal/config/release_version.go
+meta:
+  function_list:
+    - IsSemver
+    - parseReleaseVersion
+  import_files_list:
+    - fmt
+    - regexp
+    - strings
+    - text/scanner
+  language: go
