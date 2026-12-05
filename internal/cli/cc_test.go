@@ -36,10 +36,11 @@ func TestCCReport(t *testing.T) {
 }
 
 func TestCCCommand(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
 	original := runCommandCapture
 	t.Cleanup(func() { runCommandCapture = original })
 	t.Chdir(t.TempDir())
-	if err := os.WriteFile(".gh-flarebyte.cue", []byte(testConfigCue()+"\ncc: {minLines: 12}\n"), 0o600); err != nil {
+	if err := os.WriteFile(".gh-flarebyte.cue", []byte(testConfigCue()+"\ncc: {minLines: 12}\ndevOutput: {color: true}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
@@ -102,6 +103,12 @@ func TestCCCommand(t *testing.T) {
 			if result.ExitCode != tc.code {
 				t.Fatalf("result %+v stderr %s", result, stderr.String())
 			}
+			if tc.code == ExitOK && !strings.Contains(out.String(), "CC \x1b[32mPASS\x1b[0m duration=") {
+				t.Fatalf("missing passing summary: %s", &out)
+			}
+			if tc.code != ExitOK && !strings.Contains(stderr.String(), "CC \x1b[31mFAIL\x1b[0m duration=") {
+				t.Fatalf("missing failure summary: %s", &stderr)
+			}
 			if strings.Contains(out.String(), "noisy") || stderr.Len() > 2500 {
 				t.Fatalf("unbounded output: %s", out.String())
 			}
@@ -139,7 +146,7 @@ printf 'tool chatter that should be hidden\n'
 	t.Setenv("PATH", root)
 	var out, stderr bytes.Buffer
 	result := Run([]string{"cc"}, &out, &stderr)
-	if result.ExitCode != ExitOK || out.String() != "cc: 0 duplicate pairs; showing 0, 0 more.\n" || stderr.Len() != 0 {
+	if result.ExitCode != ExitOK || !strings.HasPrefix(out.String(), "cc: 0 duplicate pairs; showing 0, 0 more.\n") || stderr.Len() != 0 {
 		t.Fatalf("result=%+v stdout=%s stderr=%s", result, out.String(), stderr.String())
 	}
 	out.Reset()

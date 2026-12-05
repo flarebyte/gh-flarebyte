@@ -65,6 +65,7 @@ func TestMetaNoPipelines(t *testing.T) {
 }
 
 func TestMetaRunPartialFailure(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
 	metaFixture(t, `
 [ "$1" = run ] && [ "$2" = --config ] || exit 9
 printf '%s\n' "$3" >> calls
@@ -92,10 +93,10 @@ esac
 	for _, name := range []string{"update", "delete", "same"} {
 		metaWrite(t, "thoth-meta/"+name+".yaml", "same")
 	}
-	metaWrite(t, ".gh-flarebyte.cue", testConfigCue())
+	metaWrite(t, ".gh-flarebyte.cue", testConfigCue()+"\ndevOutput: {color: true}\n")
 	var out, stderr bytes.Buffer
 	result := Run([]string{"meta"}, &out, &stderr)
-	if result.ExitCode != ExitFailure || !strings.Contains(out.String(), "Metadata: 1 updated, 2 created, 1 deleted") || !strings.Contains(out.String(), "2 succeeded, 1 failed, 0 not run") || strings.Contains(out.String(), "chatter") || !strings.Contains(stderr.String(), "invalid CUE") {
+	if result.ExitCode != ExitFailure || !strings.Contains(out.String(), "Metadata: 1 updated, 2 created, 1 deleted") || !strings.Contains(out.String(), "2 succeeded, 1 failed, 0 not run") || strings.Contains(out.String(), "chatter") || !strings.Contains(stderr.String(), "invalid CUE") || !strings.Contains(stderr.String(), "META \x1b[31mFAIL\x1b[0m duration=") {
 		t.Fatalf("%+v %s %s", result, &out, &stderr)
 	}
 	calls, err := os.ReadFile("calls")
@@ -106,10 +107,17 @@ esac
 
 func TestMetaSuccessAndArguments(t *testing.T) {
 	metaFixture(t, "printf hidden\n")
+	t.Setenv("NO_COLOR", "1")
 	metaWrite(t, "pipeline-go-maat.thoth.cue", "")
 	var out, stderr bytes.Buffer
 	result := Run([]string{"meta"}, &out, &stderr)
-	if result.ExitCode != ExitOK || !strings.Contains(out.String(), "0 updated, 0 created, 0 deleted") || stderr.Len() != 0 {
+	if result.ExitCode != ExitOK || !strings.Contains(out.String(), "0 updated, 0 created, 0 deleted") || !strings.Contains(out.String(), "META PASS duration=") || stderr.Len() != 0 {
+		t.Fatalf("%+v %s %s", result, &out, &stderr)
+	}
+	metaWrite(t, ".gh-flarebyte.cue", testConfigCue()+"\ndevOutput: {showPassed: false}\n")
+	out.Reset()
+	if result := Run([]string{"meta"}, &out, &stderr); result.ExitCode != ExitOK ||
+		strings.Contains(out.String(), "META PASS") || !strings.Contains(out.String(), "Pipelines:") {
 		t.Fatalf("%+v %s %s", result, &out, &stderr)
 	}
 	if result := Run([]string{"meta", "extra"}, &out, &stderr); result.ExitCode != ExitUsage {
@@ -163,6 +171,7 @@ func TestMetaFailedSummaryAndCancellation(t *testing.T) {
 }
 
 func TestMetaBoundedDiagnostics(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
 	metaFixture(t, "i=0; while [ $i -lt 1000 ]; do printf 'failure\\033[31m'; i=$((i+1)); done; exit 1\n")
 	metaWrite(t, "pipeline-go-maat.thoth.cue", "")
 	var out, stderr bytes.Buffer

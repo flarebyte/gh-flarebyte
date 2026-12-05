@@ -13,6 +13,7 @@ meta:
     - path/filepath
     - sort
     - strings
+    - time
   language: go
   purpose: Execute the configured build workflow to produce target artifacts and checksums.
   responsibilities: Validate build arguments/config; iterate targets; build/package binaries; emit checksum and summary output.

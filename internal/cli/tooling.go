@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/flarebyte/gh-flarebyte/internal/config"
 	"github.com/spf13/cobra"
@@ -109,12 +110,20 @@ func prepareTooling(repo string, cfg *config.ToolingConfig, env []string) (strin
 }
 
 func runTooling(kind string, args []string, stdout, stderr io.Writer) Result {
+	start := time.Now()
+	cfg, usage := loadConfigOrUsage(stderr)
 	fail := func(code int, err error) Result {
 		_, _ = fmt.Fprintln(stderr, err)
-		return Result{ExitCode: code, Err: err}
+		result := Result{ExitCode: code, Err: err}
+		if kind == "e2e" {
+			printDevResult(stdout, stderr, cfg, "test", start, result)
+		}
+		return result
 	}
-	cfg, usage := loadConfigOrUsage(stderr)
 	if usage != nil {
+		if kind == "e2e" {
+			printDevResult(stdout, stderr, cfg, "test", start, *usage)
+		}
 		return *usage
 	}
 	suite := cfg.E2E
@@ -156,7 +165,7 @@ func runTooling(kind string, args []string, stdout, stderr io.Writer) Result {
 		return fail(ExitFailure, err)
 	}
 	if kind == "e2e" {
-		return runE2E(cfg, suite.Runtime, repo, root, depRoot, env, stdout, stderr)
+		return runE2E(cfg, suite.Runtime, repo, root, depRoot, env, stdout, stderr, start)
 	}
 
 	command := append([]string{entry}, args[1:]...)

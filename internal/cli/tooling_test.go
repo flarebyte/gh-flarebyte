@@ -283,7 +283,9 @@ devOutput: {style: "per_test", color: "false"}`)
 }
 
 func TestBunDependenciesFailBeforeExecution(t *testing.T) {
-	setupTooling(t, `e2e: {runtime: "bun", dependencies: {root: "e2e"}}`)
+	t.Setenv("NO_COLOR", "")
+	setupTooling(t, `e2e: {runtime: "bun", dependencies: {root: "e2e"}}
+devOutput: {color: true, showPassed: false}`)
 	old := runToolingCapture
 	t.Cleanup(func() { runToolingCapture = old })
 	calls := 0
@@ -304,7 +306,9 @@ func TestBunDependenciesFailBeforeExecution(t *testing.T) {
 		}
 	}
 	diagnostics.Reset()
-	if result := Run([]string{"e2e"}, &out, &diagnostics); result.ExitCode == 0 || calls != 1 || !strings.Contains(diagnostics.String(), "stale lockfile") {
+	if result := Run([]string{"e2e"}, &out, &diagnostics); result.ExitCode == 0 || calls != 1 ||
+		!strings.Contains(diagnostics.String(), "stale lockfile") ||
+		!strings.Contains(diagnostics.String(), "TEST \x1b[31mFAIL\x1b[0m duration=") {
 		t.Fatalf("%+v calls=%d %s", result, calls, &diagnostics)
 	}
 }

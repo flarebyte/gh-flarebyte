@@ -16,4 +16,5 @@ meta:
     - os
     - path/filepath
     - strings
+    - time
   language: go

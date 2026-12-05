@@ -80,8 +80,7 @@ if not result.wasSuccessful():
     sys.exit(1)
 `
 
-func runE2E(cfg config.Config, runtime, repo, root, depRoot string, env []string, stdout, stderr io.Writer) Result {
-	start := time.Now()
+func runE2E(cfg config.Config, runtime, repo, root, depRoot string, env []string, stdout, stderr io.Writer, start time.Time) Result {
 	dir, err := os.MkdirTemp("", "gh-flarebyte-e2e-")
 	if err != nil {
 		printDevSummary(stderr, cfg, devSummary{Kind: "test", Status: "FAIL", Duration: time.Since(start), Details: err.Error()})

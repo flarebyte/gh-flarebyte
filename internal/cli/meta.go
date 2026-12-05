@@ -53,7 +53,13 @@ func (b *metaCapture) diagnostic() string {
 	return s
 }
 
-func runMeta(ctx context.Context, stdout, stderr io.Writer) Result {
+func runMeta(ctx context.Context, stdout, stderr io.Writer) (result Result) {
+	start := time.Now()
+	cfg, err := config.Load("")
+	if err != nil {
+		cfg = config.Config{DevOutput: config.DevOutputConfig{Color: "auto", ShowPassed: true}}
+	}
+	defer func() { printDevResult(stdout, stderr, cfg, "meta", start, result) }()
 	fail := func(err error) Result {
 		fmt.Fprintln(stderr, err)
 		return Result{ExitCode: ExitFailure, Err: err}
@@ -82,7 +88,7 @@ func runMeta(ctx context.Context, stdout, stderr io.Writer) Result {
 	}
 	if len(files) == 0 {
 		name := "pipeline-<scope>-maat.thoth.cue"
-		if cfg, err := config.Load(""); err == nil && cfg.Build.Language != "" {
+		if cfg.Build.Language != "" {
 			name = "pipeline-" + cfg.Build.Language + "-maat.thoth.cue"
 		}
 		fmt.Fprintf(stdout, "No metadata pipelines found (no-op). Consider creating %s.\n", strconv.Quote(name))
