@@ -35,5 +35,7 @@ meta:
     - strings
     - time
   language: go
+  method_list:
+    - goBuildInvocationErrorError
   purpose: Provide reusable build primitives for compiling, packaging, hashing, and build-metadata hydration.
   responsibilities: Parse build args; compile per-target binaries; package archives; compute checksums; copy artifacts; populate ldflags metadata inputs.

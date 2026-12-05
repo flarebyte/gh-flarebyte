@@ -4,10 +4,12 @@ This repository builds the Go `gh-flarebyte` executable. Its language adapters r
 external toolchains; they are not separately published libraries. Usage and managed
 project configuration are documented in the [README](README.md).
 
+See [Technical Design](TECHNICAL_DESIGN.md) for the CLI architecture and test layout.
+
 ## Local development
 
 Use Go 1.24.1 or newer (see [go.mod](go.mod)), GNU Make or compatible `make`, and Bun
-1.3.6, the version pinned in CI. The release-preflight tests additionally need Python
+1.3.6, the version pinned in CI. The repository organisation and release-preflight tests use Python
 3.11+; CI uses Python 3.12. The core Go CLI can be built without the optional language
 SDKs or GitHub credentials.
 
@@ -34,8 +36,8 @@ python3 -m unittest discover -s script -p 'test_*.py'
 ```
 
 `make e2e-deps` installs locked Bun dependencies for Biome. Go may download module
-dependencies when building or testing. `make test` runs Go tests and the default Bun
-smoke/stub suites; real language integrations are opt-in. `make lint` runs Go vet and
+dependencies when building or testing. `make test` runs Go tests, the Python repository organisation checks, and the Bun smoke and stub suites.
+Real language integrations are opt-in. `make lint` runs Go vet and
 Biome. `make format` formats Go and Biome-managed files; `make review` formats before
 running tests and lint. For focused Go tests, for example:
 
@@ -57,7 +59,7 @@ or running the CLI does not require the SDKs for every supported language.
 | [internal/config](internal/config) | Literal config parsing, defaults, validation |
 | [internal/cli](internal/cli) | Command wiring, tool execution, reports, repository and release flows |
 | [internal/cli/language_contract_test.go](internal/cli/language_contract_test.go) | Shared output, flag, and coverage policies across languages |
-| [e2e](e2e) and [fixtures](e2e/fixtures) | Smoke tests and opt-in real-toolchain suites |
+| [e2e](e2e) and [fixtures](e2e/fixtures) | Repository checks, smoke tests, and opt-in real-toolchain suites |
 | [script](script) | Release preflight and its Python tests |
 | [doc/design-meta](doc/design-meta) | Authored inputs for generated design documentation |
 
@@ -78,7 +80,9 @@ hand-edit generated Markdown. `make thoth-meta` refreshes code metadata with `th
 - `make release` runs `.e2e-bin/gh-flarebyte release` (it depends on `build-go`).
 - `GH_FLAREBYTE_FAKE_RELEASE=1 make release` runs the release flow in fake mode (no GitHub mutation).
 - `make review` finishes formatting before running tests and lint, including with `make -j`.
-- `make e2e` aliases the default smoke and stub-tool suite; `make test-dart-e2e` runs the Dart stub fixture alone.
+- `make e2e` runs the repository organisation checks and the Bun smoke and stub suites.
+- `make test-repo-organisation` or `gh flarebyte e2e` runs the Python repository organisation suite.
+- `make test-dart-e2e` runs the Dart stub fixture alone.
 - `make test-integrations` runs all real Python, Rust, Swift, TypeScript, and Kotlin fixtures; these remain opt-in.
 - `make e2e-deps` installs dependencies from `bun.lock`; formatting and lint use the locked local Biome.
 - The legacy `*-dart` shortcuts and `review-dart` follow the root `.gh-flarebyte.cue`; they do not select Dart. This repository configures Go.
@@ -106,7 +110,7 @@ The core job also runs the Python release-preflight unit tests.
 | Core Go and default E2E | Go from `go.mod`; includes Dart stub tests | — | 1 |
 | **Total** | **6** | **2** | **8** |
 
-`.github/workflows/languages.yml` owns all eight combinations, including Swift. Each integration job runs the
+`.github/workflows/ci.yml` owns all eight combinations, including Swift. Each integration job runs the
 existing Makefile fixture with simulated releases. Dart currently has stub coverage;
 this matrix does not claim real Dart SDK integration. Swift Intel macOS, Linux arm64,
 and a full OS/toolchain cross-product are outside this routine CI selection.
@@ -184,3 +188,16 @@ token. Without a token, only public API data is checked. The script never create
 release, or upload; publication is a separate, final workflow step.
 The preflight connects only to `https://api.github.com` and rejects redirects and other
 API hosts; this repository's manual release workflow targets GitHub.com.
+
+## Baldrick Reserve
+
+[The Arrow manifest](sync.gh-arrow.cue) maps the shared repository organisation
+tests, Thoth pipelines, and PR readiness script. Use `make reserve-check` to
+check for drift and `make reserve-sync` to apply updates. Edit shared files
+in Baldrick Reserve. Arrow uses the mapped Reserve checkout when configured,
+or the GitHub default branch otherwise. When shared files are still on a
+Reserve feature branch, map a local checkout of that branch in `~/.gh-arrow`.
+See [Arrow's mapping documentation](https://github.com/flarebyte/gh-arrow#usage).
+
+Run `./ready.sh` from a feature checkout with the Flarebyte extension installed
+and a local `main` or `origin/main` for comparison.

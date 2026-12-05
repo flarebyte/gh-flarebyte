@@ -17,3 +17,5 @@ meta:
     - syscall
     - time
   language: go
+  method_list:
+    - diffReportMarshalJSON

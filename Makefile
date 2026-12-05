@@ -4,7 +4,8 @@
 	lint lint-go lint-dart lint-e2e format format-go format-dart format-e2e review review-dart coverage coverage-go coverage-dart \
 	doc-design doc-decision dup complexity release sec \
 	thoth-meta thoth-meta-go thoth-meta-go-test thoth-meta-ts-e2e \
-	check-tools install-tools-help help e2e e2e-deps test-dart-e2e test-python-e2e test-rust-e2e test-swift-e2e test-typescript-e2e test-kotlin-e2e test-integrations
+	check-tools install-tools-help help e2e e2e-deps test-dart-e2e test-python-e2e test-rust-e2e test-swift-e2e test-typescript-e2e test-kotlin-e2e test-integrations \
+	test-repo-organisation reserve-check reserve-sync thoth-meta-python-test
 
 GO := go
 BUN := bun
@@ -63,7 +64,7 @@ coverage-go: build-go ## Run coverage using the root configuration (Go here).
 
 coverage-dart: coverage-go ## Compatibility alias for configured coverage; does not select Dart.
 
-# Default E2E uses stub tools and pure Bun tests; real language integrations remain opt-in.
+# Default E2E covers repository organisation and the Bun smoke and stub suites.
 e2e: test-e2e ## Alias for the default E2E suite.
 
 test-dart-e2e: build-go ## Run the Dart command fixture using a stub Dart executable.
@@ -76,9 +77,12 @@ e2e-deps: ## Install locked dependencies for Biome and TypeScript tooling.
 	mkdir -p "$(TMP_DIR)"
 	$(BUN_ENV) $(BUN) install --frozen-lockfile
 
-test-e2e: build-go ## Run smoke and stub-tool E2E tests.
+test-e2e: build-go test-repo-organisation ## Run repository, smoke, and stub-tool E2E tests.
 	mkdir -p "$(TMP_DIR)"
 	$(BUN_ENV) $(BUN) test ./e2e
+
+test-repo-organisation: ## Run shared repository organisation checks.
+	python3 -B -m unittest discover -s e2e/repo_organisation -t e2e -p 'test_*.py'
 
 test-python-e2e: build-go ## Run the real Python/uv integration fixture.
 	mkdir -p "$(TMP_DIR)"
@@ -157,7 +161,7 @@ release: build-go ## Build the CLI and run the configured release workflow.
 sec: ## Run Semgrep security scanning.
 	semgrep scan --config auto
 
-thoth-meta: thoth-meta-go thoth-meta-go-test thoth-meta-ts-e2e ## Refresh Go, Go test, and E2E TypeScript metadata.
+thoth-meta: thoth-meta-go thoth-meta-go-test thoth-meta-ts-e2e thoth-meta-python-test ## Refresh Go, TypeScript, and Python metadata.
 
 thoth-meta-go: ## Refresh Go source metadata.
 	$(THOTH) run --config ./pipeline-go-maat.thoth.cue
@@ -168,8 +172,22 @@ thoth-meta-go-test: ## Refresh Go test metadata.
 thoth-meta-ts-e2e: ## Refresh E2E TypeScript metadata.
 	$(THOTH) run --config ./pipeline-ts-e2e-maat.thoth.cue
 
+thoth-meta-python-test: ## Refresh Python test metadata.
+	$(THOTH) run --config ./pipeline-python-test-maat.thoth.cue
+
+reserve-check: ## Check for drift in the files mapped to Baldrick Reserve.
+	gh arrow sync check
+	test -x ./ready.sh
+
+reserve-sync: ## Sync the files mapped to Baldrick Reserve.
+	mkdir -p e2e/repo_organisation
+	gh arrow sync
+	chmod 755 ./ready.sh
+
 # Tool discovery and help
 check-tools: ## Report command/local-tool availability as key=value pairs.
+	@printf "python3=%s\n" "$$(command -v python3 >/dev/null 2>&1 && printf true || printf false)"
+	@printf "gh-arrow=%s\n" "$$(gh arrow --version >/dev/null 2>&1 && printf true || printf false)"
 	@printf "biome=%s\n" "$$(test -x "$(ROOT_DIR)/node_modules/.bin/biome" && printf true || printf false)"
 	@printf "java=%s\n" "$$(command -v java >/dev/null 2>&1 && printf true || printf false)"
 	@printf "swift=%s\n" "$$(command -v swift >/dev/null 2>&1 && printf true || printf false)"
@@ -185,6 +203,8 @@ check-tools: ## Report command/local-tool availability as key=value pairs.
 	@printf "jscpd=%s\n" "$$(command -v jscpd >/dev/null 2>&1 && printf true || printf false)"
 
 install-tools-help: ## Show core and optional tool installation guidance.
+	@printf "  Python 3.11+: https://www.python.org/downloads/ (repository checks and release preflight)\n"
+	@printf "  Arrow (Reserve maintenance): gh extension install flarebyte/gh-arrow\n"
 	@printf "Core tools and optional workflow tools:\n"
 	@printf "  Kotlin (optional integration): JDK 21; the committed Gradle wrapper downloads pinned tools and locked dependencies.\n"
 	@printf "  Swift (optional integration): Swift 6+ via Xcode or https://www.swift.org/install/\n"
