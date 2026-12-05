@@ -95,7 +95,8 @@ func TestRunBuildRejectsUnknownConfiguredTargetFilter(t *testing.T) {
 }
 
 func TestRunBuildSuccessWritesChecksumAndSummary(t *testing.T) {
-	_ = setupTempWorkdirWithConfig(t, testConfigCue())
+	t.Setenv("NO_COLOR", "")
+	_ = setupTempWorkdirWithConfig(t, testConfigCue()+"\ndevOutput: {color: true}\n")
 	setupBuildTargetAndPackagingStubs(t)
 	var out bytes.Buffer
 	var errOut bytes.Buffer
@@ -105,6 +106,9 @@ func TestRunBuildSuccessWritesChecksumAndSummary(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join("dist", "gh-flarebyte-linux-amd64.tar.gz")); err != nil {
 		t.Fatalf("expected artifact: %v", err)
+	}
+	if !strings.Contains(out.String(), "BUILD \x1b[32mPASS\x1b[0m duration=") {
+		t.Fatalf("missing build status: %s", &out)
 	}
 }
 
@@ -161,7 +165,8 @@ func TestRunBuildWithoutSuffixUsesTargetSubdirsForMultipleTargets(t *testing.T) 
 }
 
 func TestRunBuildFailureIncludesUnderlyingError(t *testing.T) {
-	_ = setupTempWorkdirWithConfig(t, testConfigCue())
+	t.Setenv("NO_COLOR", "")
+	_ = setupTempWorkdirWithConfig(t, testConfigCue()+"\ndevOutput: {color: true}\n")
 	oldBuildTargetBinary := buildTargetBinary
 	t.Cleanup(func() {
 		buildTargetBinary = oldBuildTargetBinary
@@ -177,6 +182,9 @@ func TestRunBuildFailureIncludesUnderlyingError(t *testing.T) {
 	}
 	if !strings.Contains(errOut.String(), "Underlying error: go: cannot find main module") {
 		t.Fatalf("expected underlying error in stderr, got: %s", errOut.String())
+	}
+	if !strings.Contains(errOut.String(), "BUILD \x1b[31mFAIL\x1b[0m duration=") {
+		t.Fatalf("missing build status: %s", &errOut)
 	}
 }
 

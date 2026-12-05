@@ -1,0 +1,15 @@
+locator: internal/cli/tooling_e2e.go
+meta:
+  function_list:
+    - readE2EReport
+    - runE2E
+  import_files_list:
+    - encoding/json
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - io
+    - os
+    - path/filepath
+    - strings
+    - time
+  language: go

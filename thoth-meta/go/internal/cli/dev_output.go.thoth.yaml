@@ -8,6 +8,7 @@ meta:
     - formatGoTestDetails
     - printCoverageDetails
     - printDartPerTestEvents
+    - printDevResult
     - printDevSummary
     - printPerTestEvents
     - printTestEvent

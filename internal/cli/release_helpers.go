@@ -31,12 +31,16 @@ func resolveVersionFromSource(sourcePath string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("cannot read release.versionSource %s: %w", sourcePath, err)
 	}
+	if filepath.Base(sourcePath) == "Cargo.toml" {
+		return rustProjectVersion(sourcePath)
+	}
+	return parseVersionSource(sourcePath, data)
+}
+
+func parseVersionSource(sourcePath string, data []byte) (string, error) {
 	ext := strings.ToLower(filepath.Ext(sourcePath))
 	switch ext {
 	case ".toml":
-		if filepath.Base(sourcePath) == "Cargo.toml" {
-			return rustProjectVersion(sourcePath)
-		}
 		return pythonProjectVersion(data)
 	case ".json":
 		var payload map[string]any

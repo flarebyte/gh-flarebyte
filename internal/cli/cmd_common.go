@@ -37,7 +37,7 @@ func loadRepoContext(repoArg string, stderr io.Writer) (string, config.Config, R
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, err.Error())
 		res := Result{ExitCode: ExitFailure, Err: err}
-		return "", config.Config{}, RepoMetadata{}, &res
+		return "", cfg, RepoMetadata{}, &res
 	}
 	return repo, cfg, remote, nil
 }

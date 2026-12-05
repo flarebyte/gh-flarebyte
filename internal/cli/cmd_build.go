@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/flarebyte/gh-flarebyte/internal/config"
 )
@@ -44,8 +45,10 @@ func formatGoBuildFailure(err error, target string, cgoCfg config.CGOConfig) str
 	return strings.Join(lines, "\n")
 }
 
-func runBuild(targetFilter, outputDirOverride string, stdout, stderr io.Writer) Result {
+func runBuild(targetFilter, outputDirOverride string, stdout, stderr io.Writer) (result Result) {
+	start := time.Now()
 	cfg, usage := loadConfigOrUsage(stderr)
+	defer func() { printDevResult(stdout, stderr, cfg, "build", start, result) }()
 	if usage != nil {
 		return *usage
 	}

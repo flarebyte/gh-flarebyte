@@ -74,6 +74,7 @@ and [license](LICENSE).
 
 ### Build and release
 
+- `gh flarebyte version` shows the checkout version, the committed version on `main`, and the latest GitHub release tag on one line.
 - `gh flarebyte build [--target <os-arch>] [--output-dir <path>]` builds the project using the language and mode defined in `.gh-flarebyte.cue`.
 - `gh flarebyte release [--draft] [--notes-file <path>]` builds first, then publishes a GitHub release from the configured release policy.
 - `build`: Go supports `binary` and `library`; Dart supports `library`; Python 3 with uv supports `package`; Rust supports all three modes; Swift supports `binary` and `library`; TypeScript supports `library` verification and `binary` CLI builds; Kotlin/JVM supports `library` and `binary` CLI distributions.
@@ -126,7 +127,12 @@ exit successfully; comparison failures exit `1` and invalid flags exit `2`.
 
 Use `gh flarebyte --help` or a command's `--help` for usage. Normal results go to
 stdout; diagnostics and developer failure summaries go to stderr. Per-test failure
-entries can appear on stdout. `script` and `e2e` preserve child output and exit status.
+entries can appear on stdout. `script` forwards child output and exit status.
+`e2e` preserves child exit status and shows runner diagnostics when a suite fails.
+`test`, `e2e`, `cc`, `meta`, `build`, and text-mode `repo audit` print a timed `PASS` or `FAIL` status.
+They use `devOutput.color` for status color and `devOutput.showPassed` to control
+the passing status line. Reports such as duplicate locations, metadata counts,
+and build artifact paths remain available.
 
 | Exit code | Meaning |
 |---|---|
@@ -236,6 +242,13 @@ GitHub release tags combine `release.tagPrefix` with the resolved version. Pytho
 and Rust build tools still take package versions from `pyproject.toml` and
 `Cargo.toml`. If you set `release.version` directly, keep it in sync with the
 package version so the tag and uploaded packages agree.
+Run `gh flarebyte version` before releasing to compare the checkout with local
+`main`, or `origin/main` when there is no local `main`. It reads the release
+configuration and version source from each side of the comparison. Away from
+`main`, equal versions return exit code 1 and identify where to increment the
+version. Any different version passes. The latest GitHub release tag is
+informational, and an unsuccessful lookup appears as `latest="unavailable"`.
+
 Configuration validation checks fields and combinations; builds and developer commands
 also check the installed toolchain and project files.
 
@@ -261,7 +274,7 @@ permissions. Feature and patch branches remain unrestricted by this policy.
 Before applying protection with `repo update`, commit a PR workflow with a final `CI passed` job that depends
 on every CI job, runs even after dependency failures, and succeeds only when all
 dependencies succeed. Verify the check appears and behaves correctly on a PR.
-This repository's [workflow](.github/workflows/languages.yml) provides an example;
+This repository's [workflow](.github/workflows/ci.yml) provides an example;
 manual releases are separate. Add each new CI job to the aggregate dependencies.
 The CLI does not create, inspect, or modify workflows.
 
@@ -583,7 +596,7 @@ fresh executable assets and optional checksums, or publish library tags and note
 assets. Package archives, registry publication, XCFrameworks, Xcode app projects,
 signing, and notarization are unsupported.
 
-Swift compatibility checks run through `.github/workflows/languages.yml`. They prioritize
+Swift compatibility checks run through `.github/workflows/ci.yml`. They prioritize
 macOS arm64 development with Xcode 16.2 (Swift 6.0.3) and Xcode 27.2, plus one GNU/Linux
 amd64 pipeline check using the official Swift 6.2.4 container. Each job reports its
 actual toolchain and host and runs `make test-swift-e2e`. Hosted matrix results are
@@ -798,9 +811,15 @@ script: {
 Run `gh flarebyte e2e` or `gh flarebyte script release_preflight.py -- --help`.
 `script` takes a file relative to its configured folder and forwards arguments after
 `--`. Bun accepts `.ts`, `.tsx`, `.mts`, and `.cts`; Python accepts `.py`.
-Both commands execute with the repository root as their working directory and preserve
-child failures and output. Files and configured folders must remain inside the repository,
-including after resolving symlinks. Scripts must remain inside their script folder.
+Both commands execute with the repository root as their working directory. Files and
+configured folders must remain inside the repository, including after resolving symlinks.
+Scripts must remain inside their script folder.
+
+Like `gh flarebyte test`, `gh flarebyte e2e` uses `devOutput.color`, `style`,
+and `showPassed`. Summary mode prints a line such as
+`TEST PASS duration=715ms tests=10 failed=0 skipped=1`. The `per_test` style adds
+individual results. Successful runs show formatted results in place of raw
+runner output. Failed runs include captured runner output and diagnostics on stderr.
 
 All config paths are relative to the repository root containing `.gh-flarebyte.cue`;
 run commands from that root. Default source folders are `e2e` and `script`.

@@ -25,3 +25,13 @@ meta:
     - time
     - unicode/utf8
   language: go
+  method_list:
+    - diffGitcollectFile
+    - diffGitcollectRecreated
+    - diffGitdisableFilters
+    - diffGitdisableSubmoduleFilters
+    - diffGitfileHistory
+    - diffGitreadTarget
+    - diffGitrun
+    - diffGitstate
+    - diffGittext

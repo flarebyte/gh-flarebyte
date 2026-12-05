@@ -1,0 +1,42 @@
+locator: script/test_release_preflight.py
+meta:
+  class_list:
+    - FakeGitHub
+    - ReleasePreflightTests
+  function_list: []
+  import_files_list:
+    - hashlib
+    - io
+    - json
+    - pathlib
+    - release_preflight
+    - ssl
+    - tempfile
+    - unittest
+    - unittest.mock
+  language: python
+  method_list:
+    - FakeGitHub.__init__
+    - FakeGitHub.get
+    - ReleasePreflightTests.response
+    - ReleasePreflightTests.test_api_destination_is_fixed_and_token_is_only_sent_over_https
+    - ReleasePreflightTests.test_api_errors_do_not_count_as_available
+    - ReleasePreflightTests.test_available_version_is_read_only
+    - ReleasePreflightTests.test_downloaded_artifacts_must_match_checksums_and_have_unique_names
+    - ReleasePreflightTests.test_existing_tag_blocks_release_even_without_a_release_record
+    - ReleasePreflightTests.test_invalid_json_and_release_records_fail_closed
+    - ReleasePreflightTests.test_network_failures_stop_preflight_and_close_connection
+    - ReleasePreflightTests.test_preflight_resolves_version_without_input_and_exports_it_for_publish
+    - ReleasePreflightTests.test_published_and_draft_releases_are_rejected_on_later_pages
+    - ReleasePreflightTests.test_version_source_matches_existing_nested_yaml_and_json
+  testcase_titles_list:
+    - ReleasePreflightTests.test_api_destination_is_fixed_and_token_is_only_sent_over_https
+    - ReleasePreflightTests.test_api_errors_do_not_count_as_available
+    - ReleasePreflightTests.test_available_version_is_read_only
+    - ReleasePreflightTests.test_downloaded_artifacts_must_match_checksums_and_have_unique_names
+    - ReleasePreflightTests.test_existing_tag_blocks_release_even_without_a_release_record
+    - ReleasePreflightTests.test_invalid_json_and_release_records_fail_closed
+    - ReleasePreflightTests.test_network_failures_stop_preflight_and_close_connection
+    - ReleasePreflightTests.test_preflight_resolves_version_without_input_and_exports_it_for_publish
+    - ReleasePreflightTests.test_published_and_draft_releases_are_rejected_on_later_pages
+    - ReleasePreflightTests.test_version_source_matches_existing_nested_yaml_and_json

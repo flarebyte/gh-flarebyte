@@ -16,3 +16,5 @@ meta:
     - sort
     - strings
   language: go
+  method_list:
+    - diffGitenrichMetadata

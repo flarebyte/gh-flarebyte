@@ -91,6 +91,7 @@ coverage/
 # Python fixture environments and reports
 .venv/
 __pycache__/
+*.pyc
 .pytest_cache/
 .ruff_cache/
 .coverage

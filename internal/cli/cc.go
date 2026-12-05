@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -45,12 +46,14 @@ func newCCCobraCommand(stdout, stderr io.Writer) *cobra.Command {
 		RunE: func(_ *cobra.Command, _ []string) error { return resultToError(runCC(stdout, stderr)) }}
 }
 
-func runCC(stdout, stderr io.Writer) Result {
+func runCC(stdout, stderr io.Writer) (result Result) {
+	start := time.Now()
 	fail := func(err error) Result {
 		_, _ = fmt.Fprintln(stderr, err)
 		return Result{ExitCode: ExitFailure, Err: err}
 	}
 	cfg, usage := loadConfigOrUsage(stderr)
+	defer func() { printDevResult(stdout, stderr, cfg, "cc", start, result) }()
 	if usage != nil {
 		return *usage
 	}

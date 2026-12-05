@@ -1,0 +1,12 @@
+locator: internal/cli/cmd_version_test.go
+meta:
+  function_list:
+    - TestVersionCommand
+    - TestVersionReadsCommittedCargoWorkspace
+  import_files_list:
+    - bytes
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go

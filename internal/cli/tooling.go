@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/flarebyte/gh-flarebyte/internal/config"
 	"github.com/spf13/cobra"
@@ -108,21 +109,21 @@ func prepareTooling(repo string, cfg *config.ToolingConfig, env []string) (strin
 	return root, nil
 }
 
-const pythonE2ERunner = `import sys, unittest
-suite = unittest.defaultTestLoader.discover(sys.argv[1], pattern="test_*.py")
-result = unittest.TextTestRunner(verbosity=2).run(suite)
-if result.testsRun == 0:
-    print("No e2e tests found", file=sys.stderr)
-sys.exit(0 if result.testsRun > 0 and result.wasSuccessful() else 1)
-`
-
 func runTooling(kind string, args []string, stdout, stderr io.Writer) Result {
+	start := time.Now()
+	cfg, usage := loadConfigOrUsage(stderr)
 	fail := func(code int, err error) Result {
 		_, _ = fmt.Fprintln(stderr, err)
-		return Result{ExitCode: code, Err: err}
+		result := Result{ExitCode: code, Err: err}
+		if kind == "e2e" {
+			printDevResult(stdout, stderr, cfg, "test", start, result)
+		}
+		return result
 	}
-	cfg, usage := loadConfigOrUsage(stderr)
 	if usage != nil {
+		if kind == "e2e" {
+			printDevResult(stdout, stderr, cfg, "test", start, *usage)
+		}
 		return *usage
 	}
 	suite := cfg.E2E
@@ -163,53 +164,34 @@ func runTooling(kind string, args []string, stdout, stderr io.Writer) Result {
 	if err != nil {
 		return fail(ExitFailure, err)
 	}
-	name := suite.Runtime
-	var command []string
-	reportPath := ""
-	if kind == "script" {
-		command = append([]string{entry}, args[1:]...)
-		if name == "bun" {
-			command = append([]string{"--no-install", "run"}, command...)
-		}
-	} else if name == "bun" {
-		dir, err := os.MkdirTemp("", "gh-flarebyte-e2e-")
-		if err != nil {
-			return fail(ExitFailure, err)
-		}
-		defer func() { _ = os.RemoveAll(dir) }()
-		reportPath = filepath.Join(dir, "junit.xml")
-		// ./ prevents Bun interpreting the folder as a test-name filter.
-		rel, _ := filepath.Rel(repo, root)
-		command = []string{"--no-install", "test", "./" + filepath.ToSlash(rel), "--reporter=junit", "--reporter-outfile=" + reportPath}
-	} else {
-		command = []string{"-c", pythonE2ERunner, root}
+	if kind == "e2e" {
+		return runE2E(cfg, suite.Runtime, repo, root, depRoot, env, stdout, stderr, start)
 	}
-	if name == "python3" && depRoot != "" {
-		command = append([]string{"run", "--project", depRoot, "--no-sync", "python3"}, command...)
-		name = "uv"
+
+	command := append([]string{entry}, args[1:]...)
+	if suite.Runtime == "bun" {
+		command = append([]string{"--no-install", "run"}, command...)
 	}
-	out, diagnostics, err := runToolingCapture(name, command, env, repo)
+	out, diagnostics, err := executeTooling(suite.Runtime, depRoot, repo, command, env)
 	_, _ = io.WriteString(stdout, out)
 	_, _ = io.WriteString(stderr, diagnostics)
 	if err != nil {
-		code := ExitFailure
-		if status, ok := err.(interface{ ExitCode() int }); ok && status.ExitCode() > 0 {
-			code = status.ExitCode()
-		}
-		return fail(code, fmt.Errorf("%s failed: %w", kind, err))
-	}
-	if reportPath != "" {
-		data, err := os.ReadFile(reportPath)
-		if err != nil {
-			return fail(ExitFailure, fmt.Errorf("e2e JUnit report missing: %w", err))
-		}
-		report, err := parseTypeScriptTests(data)
-		if err != nil {
-			return fail(ExitFailure, err)
-		}
-		if report.Tests == 0 || report.Failed > 0 {
-			return fail(ExitFailure, fmt.Errorf("e2e suite requires passing tests; tests=%d failed=%d", report.Tests, report.Failed))
-		}
+		return fail(toolingExitCode(err), fmt.Errorf("script failed: %w", err))
 	}
 	return Result{ExitCode: ExitOK}
+}
+
+func executeTooling(runtime, depRoot, repo string, args, env []string) (string, string, error) {
+	if runtime == "python3" && depRoot != "" {
+		args = append([]string{"run", "--project", depRoot, "--no-sync", "python3"}, args...)
+		runtime = "uv"
+	}
+	return runToolingCapture(runtime, args, env, repo)
+}
+
+func toolingExitCode(err error) int {
+	if status, ok := err.(interface{ ExitCode() int }); ok && status.ExitCode() > 0 {
+		return status.ExitCode()
+	}
+	return ExitFailure
 }

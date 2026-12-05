@@ -34,6 +34,17 @@ func printDevSummary(w io.Writer, cfg config.Config, s devSummary) {
 	}
 }
 
+// Print the final status after a command has written its report or diagnostics.
+func printDevResult(stdout, stderr io.Writer, cfg config.Config, kind string, start time.Time, result Result) {
+	summary := devSummary{Kind: kind, Status: "PASS", Duration: time.Since(start)}
+	if result.ExitCode != ExitOK {
+		summary.Status = "FAIL"
+		printDevSummary(stderr, cfg, summary)
+		return
+	}
+	printDevSummary(stdout, cfg, summary)
+}
+
 func formatGoTestDetails(tests int, failed int, skipped int, status string) string {
 	if tests == 0 {
 		return ""

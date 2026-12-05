@@ -21,3 +21,6 @@ meta:
     - syscall
     - time
   language: go
+  method_list:
+    - metaCaptureWrite
+    - metaCapturediagnostic

@@ -15,11 +15,13 @@ repository: {
 	homepage:      "https://github.com/flarebyte/gh-flarebyte"
 	visibility:    "public"
 	template:      false
+	branchProtection: { enabled: true }
 	topics: [
 		"gh-extension",
 		"github-cli",
 		"git",
 		"flarebyte",
+		"flarebyte-tooling",
 	]
 	labels: [
 		{
@@ -117,10 +119,12 @@ release: {
 	includeChecksums: true
 }
 
+coverage: { enforceMin: true }
+
 // Tooling runtimes are independent of the Go application.
 e2e: {
- runtime: "bun"
+	runtime: "python3"
 }
 script: {
- runtime: "python3"
+	runtime: "python3"
 }

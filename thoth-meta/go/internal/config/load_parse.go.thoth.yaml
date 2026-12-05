@@ -3,6 +3,7 @@ meta:
   architecture_notes: Parsing is regex/string-block based (not full CUE evaluation) to keep the CLI self-contained and deterministic for the constrained config dialect it supports.
   function_list:
     - Load
+    - Parse
     - ResolvePath
     - parseCueConfig
   import_files_list:

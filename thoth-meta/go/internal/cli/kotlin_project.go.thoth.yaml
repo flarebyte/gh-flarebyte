@@ -10,3 +10,6 @@ meta:
     - runtime
     - strings
   language: go
+  method_list:
+    - kotlinProjectrun
+    - kotlinProjecttests
