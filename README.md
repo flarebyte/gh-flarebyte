@@ -128,7 +128,7 @@ Use `gh flarebyte --help` or a command's `--help` for usage. Normal results go t
 stdout; diagnostics and developer failure summaries go to stderr. Per-test failure
 entries can appear on stdout. `script` forwards child output and exit status.
 `e2e` preserves child exit status and shows runner diagnostics when a suite fails.
-`test`, `e2e`, `cc`, `meta`, and `build` print a timed `PASS` or `FAIL` status.
+`test`, `e2e`, `cc`, `meta`, `build`, and text-mode `repo audit` print a timed `PASS` or `FAIL` status.
 They use `devOutput.color` for status color and `devOutput.showPassed` to control
 the passing status line. Reports such as duplicate locations, metadata counts,
 and build artifact paths remain available.

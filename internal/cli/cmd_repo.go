@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"time"
 
 	"github.com/flarebyte/gh-flarebyte/internal/config"
 )
@@ -53,8 +54,12 @@ func runRepoInit(repo string, overwrite bool, stdout, stderr io.Writer) Result {
 	return Result{ExitCode: ExitOK}
 }
 
-func runRepoAudit(repo string, asJSON bool, stdout, stderr io.Writer) Result {
+func runRepoAudit(repo string, asJSON bool, stdout, stderr io.Writer) (result Result) {
+	start := time.Now()
 	repo, cfg, remote, fail := loadRepoContext(repo, stderr)
+	if !asJSON {
+		defer func() { printDevResult(stdout, stderr, cfg, "repo audit", start, result) }()
+	}
 	if fail != nil {
 		return *fail
 	}

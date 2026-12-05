@@ -118,7 +118,8 @@ func assertInitBranchProtection(t *testing.T, path string) {
 }
 
 func TestRunRepoAuditJSONNoDrift(t *testing.T) {
-	_ = setupTempWorkdirWithConfig(t, testConfigCue())
+	t.Setenv("NO_COLOR", "")
+	_ = setupTempWorkdirWithConfig(t, testConfigCue()+"\ndevOutput: {color: true}\n")
 	oldReadRepoMetadata := readRepoMetadata
 	t.Cleanup(func() { readRepoMetadata = oldReadRepoMetadata })
 	readRepoMetadata = func(repo string) (RepoMetadata, error) { return baseRepoMetadata(), nil }
@@ -132,13 +133,23 @@ func TestRunRepoAuditJSONNoDrift(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &report); err != nil {
 		t.Fatalf("invalid json: %v", err)
 	}
+	if errOut.Len() != 0 {
+		t.Fatalf("unexpected JSON diagnostics: %s", &errOut)
+	}
 	if report.DriftCount != 0 || report.HasDrift {
 		t.Fatalf("expected no drift, got %+v", report)
+	}
+	out.Reset()
+	result = Run([]string{"repo", "audit"}, &out, &errOut)
+	if result.ExitCode != ExitOK || !strings.Contains(out.String(), "No drift found") ||
+		!strings.Contains(out.String(), "REPO AUDIT \x1b[32mPASS\x1b[0m duration=") || errOut.Len() != 0 {
+		t.Fatalf("unexpected audit output: code=%d stdout=%q stderr=%q", result.ExitCode, &out, &errOut)
 	}
 }
 
 func TestRunRepoAuditTextWithDrift(t *testing.T) {
-	_ = setupTempWorkdirWithConfig(t, testConfigCue())
+	t.Setenv("NO_COLOR", "")
+	_ = setupTempWorkdirWithConfig(t, testConfigCue()+"\ndevOutput: {color: true}\n")
 	oldReadRepoMetadata := readRepoMetadata
 	t.Cleanup(func() { readRepoMetadata = oldReadRepoMetadata })
 	readRepoMetadata = func(repo string) (RepoMetadata, error) {
@@ -150,8 +161,18 @@ func TestRunRepoAuditTextWithDrift(t *testing.T) {
 	var out bytes.Buffer
 	var errOut bytes.Buffer
 	result := Run([]string{"repo", "audit"}, &out, &errOut)
-	if result.ExitCode != ExitDrift || !strings.Contains(out.String(), "differences found") {
-		t.Fatalf("unexpected audit output: code=%d out=%s", result.ExitCode, out.String())
+	if result.ExitCode != ExitDrift || !strings.Contains(out.String(), "differences found") ||
+		!strings.Contains(out.String(), "remote=Different description") ||
+		!strings.Contains(errOut.String(), "REPO AUDIT \x1b[31mFAIL\x1b[0m duration=") {
+		t.Fatalf("unexpected audit output: code=%d stdout=%q stderr=%q", result.ExitCode, &out, &errOut)
+	}
+	out.Reset()
+	errOut.Reset()
+	result = Run([]string{"repo", "audit", "--json"}, &out, &errOut)
+	var report AuditReport
+	if err := json.Unmarshal(out.Bytes(), &report); err != nil || !report.HasDrift ||
+		result.ExitCode != ExitDrift || errOut.Len() != 0 {
+		t.Fatalf("unexpected JSON audit: code=%d stdout=%q stderr=%q", result.ExitCode, &out, &errOut)
 	}
 }
 
