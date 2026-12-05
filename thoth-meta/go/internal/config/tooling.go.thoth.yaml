@@ -1,6 +1,7 @@
 locator: internal/config/tooling.go
 meta:
   function_list:
+    - parseStringObject
     - parseTooling
     - repositoryRelative
     - toolingKeys

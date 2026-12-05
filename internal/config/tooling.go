@@ -22,9 +22,9 @@ type DependenciesConfig struct {
 	Root    string `json:"root"`
 }
 
-// Tooling objects deliberately accept only literal strings and nested objects.
+// Config objects here accept literal strings and nested objects.
 // Unlike regex extraction, this preserves field scope and rejects wrong types.
-func parseTooling(raw, section string) (*ToolingConfig, error) {
+func parseStringObject(raw, section string) (map[string]any, error) {
 	present := false
 	for _, field := range extractTopLevelFieldNames(raw) {
 		if field == section {
@@ -94,8 +94,12 @@ func parseTooling(raw, section string) (*ToolingConfig, error) {
 		}
 		return values, scanErr
 	}
-	values, err := object(false)
-	if err != nil {
+	return object(false)
+}
+
+func parseTooling(raw, section string) (*ToolingConfig, error) {
+	values, err := parseStringObject(raw, section)
+	if err != nil || values == nil {
 		return nil, err
 	}
 	cfg := &ToolingConfig{Root: section}

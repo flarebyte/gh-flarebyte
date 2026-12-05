@@ -18,7 +18,14 @@ type ComplexConfig struct {
 
 const DefaultComplexMaxFiles = 10
 
+type DocConfig struct {
+	InputDir string `json:"inputDir"`
+}
+
+const DefaultDocInputDir = "doc/design-meta"
+
 type Config struct {
+	Doc        DocConfig        `json:"doc"`
 	Complex    ComplexConfig    `json:"complex"`
 	CC         CCConfig         `json:"cc"`
 	E2E        *ToolingConfig   `json:"e2e,omitempty"`

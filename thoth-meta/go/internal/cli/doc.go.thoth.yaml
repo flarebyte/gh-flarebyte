@@ -1,0 +1,22 @@
+locator: internal/cli/doc.go
+meta:
+  function_list:
+    - docManifests
+    - generateDesignDocs
+    - newDocCobraCommand
+    - runDoc
+  import_files_list:
+    - context
+    - errors
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - github.com/spf13/cobra
+    - io
+    - io/fs
+    - os
+    - os/exec
+    - os/signal
+    - path/filepath
+    - syscall
+    - time
+  language: go

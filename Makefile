@@ -136,10 +136,8 @@ format-e2e: e2e-deps ## Format Biome-managed files using locked local tooling.
 	$(BIOME) format --write .
 
 # Documentation and repository maintenance
-doc-design: ## Validate design inputs and regenerate Markdown with flyb.
-	mkdir -p doc/design
-	$(FLYB) validate --config doc/design-meta/app.cue
-	$(FLYB) generate markdown --config doc/design-meta/app.cue
+doc-design: build-go ## Validate design inputs and regenerate Markdown with flyb.
+	"$(CLI_BIN)" doc
 
 doc-decision: build-go ## Legacy decision-doc workflow; requires the missing generation script.
 	@test -f ./script/generate-decision-docs.sh || { printf "%s\n" "doc-decision unavailable: script/generate-decision-docs.sh is missing." >&2; exit 1; }

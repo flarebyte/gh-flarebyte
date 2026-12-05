@@ -87,6 +87,7 @@ and [license](LICENSE).
 - `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs lint/static checks for the configured build language.
 - `gh flarebyte cc` finds duplicate source and test code using an installed jscpd, showing at most 10 pairs.
 - `gh flarebyte complex [--format markdown|json|yaml]` ranks files by complexity within each language.
+- `gh flarebyte doc` validates Flyb manifests and regenerates design Markdown.
 - `gh flarebyte meta` runs root-level Thoth/Maat pipelines and summarizes metadata changes.
 - `gh flarebyte diff [--against main|head] [--format markdown|json|yaml] [--context <lines>]` reports code changes with existing Thoth metadata.
 - `gh flarebyte cov [--min <percent>] [--color auto|true|false] [--failed-only]` computes coverage and can fail below a threshold.
@@ -843,6 +844,21 @@ Python e2e uses standard-library `unittest` discovery of `test_*.py`, with the u
 package discovery rules for subdirectories. Empty suites fail. No additional test
 framework is required. Building the application under test belongs in the suite or
 an explicitly invoked preparation script.
+
+## Generate design Markdown
+
+Run `gh flarebyte doc` from the repository root. The command validates the
+top-level `.cue` files in `doc/design-meta` in filename order before generating
+any Markdown. Use `*.flyb.cue` for new manifests. Existing names such as
+`app.cue` also work. Subdirectories such as `examples/` are skipped.
+
+To use a different input directory, set `doc: { inputDir: "design/meta" }`
+in `.gh-flarebyte.cue`. Relative paths are resolved from the config directory.
+Each Flyb report declares its output path relative to its manifest. The command
+uses the shared `devOutput.color` and `devOutput.showPassed` settings.
+
+On macOS, install Flyb with `brew install flarebyte/tap/baldrick-flying-buttress`.
+See the [Flyb README](https://github.com/flarebyte/baldrick-flying-buttress#readme).
 
 ## Metadata pipelines
 
