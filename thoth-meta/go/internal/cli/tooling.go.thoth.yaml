@@ -2,10 +2,12 @@ locator: internal/cli/tooling.go
 meta:
   function_list:
     - containedPath
+    - executeTooling
     - newToolingCommand
     - prepareTooling
     - regularToolingFile
     - runTooling
+    - toolingExitCode
   import_files_list:
     - fmt
     - github.com/flarebyte/gh-flarebyte/internal/config

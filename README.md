@@ -126,7 +126,8 @@ exit successfully; comparison failures exit `1` and invalid flags exit `2`.
 
 Use `gh flarebyte --help` or a command's `--help` for usage. Normal results go to
 stdout; diagnostics and developer failure summaries go to stderr. Per-test failure
-entries can appear on stdout. `script` and `e2e` preserve child output and exit status.
+entries can appear on stdout. `script` forwards child output and exit status.
+`e2e` preserves child exit status and shows runner diagnostics when a suite fails.
 
 | Exit code | Meaning |
 |---|---|
@@ -798,9 +799,15 @@ script: {
 Run `gh flarebyte e2e` or `gh flarebyte script release_preflight.py -- --help`.
 `script` takes a file relative to its configured folder and forwards arguments after
 `--`. Bun accepts `.ts`, `.tsx`, `.mts`, and `.cts`; Python accepts `.py`.
-Both commands execute with the repository root as their working directory and preserve
-child failures and output. Files and configured folders must remain inside the repository,
-including after resolving symlinks. Scripts must remain inside their script folder.
+Both commands execute with the repository root as their working directory. Files and
+configured folders must remain inside the repository, including after resolving symlinks.
+Scripts must remain inside their script folder.
+
+Like `gh flarebyte test`, `gh flarebyte e2e` uses `devOutput.color`, `style`,
+and `showPassed`. Summary mode prints a line such as
+`TEST PASS duration=715ms tests=10 failed=0 skipped=1`. The `per_test` style adds
+individual results. Successful runs show formatted results in place of raw
+runner output. Failed runs include captured runner output and diagnostics on stderr.
 
 All config paths are relative to the repository root containing `.gh-flarebyte.cue`;
 run commands from that root. Default source folders are `e2e` and `script`.
