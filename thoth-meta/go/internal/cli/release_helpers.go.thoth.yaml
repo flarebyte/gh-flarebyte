@@ -6,6 +6,7 @@ meta:
     - ghCreateRelease
     - ghTagExists
     - listReleaseArtifacts
+    - parseVersionSource
     - resolveReleaseVersion
     - resolveVersionFromSource
     - ternary

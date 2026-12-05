@@ -32,9 +32,18 @@ func Load(path string) (Config, error) {
 		return cfg, fmt.Errorf("cannot read config %s: %w", absPath, err)
 	}
 
-	cfg, err = parseCueConfig(string(data))
+	cfg, err = Parse(data)
 	if err != nil {
-		return cfg, fmt.Errorf("cannot parse cue config %s: %w", absPath, err)
+		return cfg, fmt.Errorf("cannot load cue config %s: %w", absPath, err)
+	}
+	return cfg, nil
+}
+
+// Parse reads and validates configuration from an in-memory snapshot.
+func Parse(data []byte) (Config, error) {
+	cfg, err := parseCueConfig(string(data))
+	if err != nil {
+		return cfg, err
 	}
 	if err := Validate(cfg); err != nil {
 		return cfg, err

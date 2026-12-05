@@ -74,6 +74,7 @@ and [license](LICENSE).
 
 ### Build and release
 
+- `gh flarebyte version` shows the checkout version, the committed version on `main`, and the latest GitHub release tag on one line.
 - `gh flarebyte build [--target <os-arch>] [--output-dir <path>]` builds the project using the language and mode defined in `.gh-flarebyte.cue`.
 - `gh flarebyte release [--draft] [--notes-file <path>]` builds first, then publishes a GitHub release from the configured release policy.
 - `build`: Go supports `binary` and `library`; Dart supports `library`; Python 3 with uv supports `package`; Rust supports all three modes; Swift supports `binary` and `library`; TypeScript supports `library` verification and `binary` CLI builds; Kotlin/JVM supports `library` and `binary` CLI distributions.
@@ -241,6 +242,13 @@ GitHub release tags combine `release.tagPrefix` with the resolved version. Pytho
 and Rust build tools still take package versions from `pyproject.toml` and
 `Cargo.toml`. If you set `release.version` directly, keep it in sync with the
 package version so the tag and uploaded packages agree.
+Run `gh flarebyte version` before releasing to compare the checkout with local
+`main`, or `origin/main` when there is no local `main`. It reads the release
+configuration and version source from each side of the comparison. Away from
+`main`, equal versions return exit code 1 and identify where to increment the
+version. Any different version passes. The latest GitHub release tag is
+informational, and an unsuccessful lookup appears as `latest="unavailable"`.
+
 Configuration validation checks fields and combinations; builds and developer commands
 also check the installed toolchain and project files.
 
