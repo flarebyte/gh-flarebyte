@@ -157,6 +157,10 @@ Select the default branch; there are no version or draft inputs. Bump and commit
 that version through `.gh-flarebyte.cue`'s `release.versionSource`, just like the CLI,
 and adds the configured tag prefix automatically.
 The workflow must first be present on the default branch to appear in the Actions UI.
+Release builds use the supported Go patch version pinned in the workflow.
+The module's minimum Go version remains in `go.mod`. The release workflow
+verifies Ruff's wheel against the committed hashes in
+[requirements-release.txt](.github/requirements-release.txt).
 
 The workflow runs these stages in order:
 

@@ -1,0 +1,4 @@
+# Ruff macOS arm64 and x86_64 wheels from e2e/fixtures/python/uv.lock.
+ruff==0.11.2 \
+    --hash=sha256:ecf20854cc73f42171eedb66f006a43d0a21bfb98a2523a809931cda569552d9 \
+    --hash=sha256:2c5424cc1c4eb1d8ecabe6d4f1b70470b4f24a0c0171356290b1953ad8f0e272
