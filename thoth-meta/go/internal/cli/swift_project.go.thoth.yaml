@@ -1,5 +1,6 @@
 locator: internal/cli/swift_project.go
 meta:
+  architecture_notes: Project discovery distinguishes local target sources from dependency sources before verification and coverage.
   function_list:
     - loadSwiftProject
     - swiftExecutable
@@ -15,3 +16,7 @@ meta:
     - regexp
     - strings
   language: go
+  purpose: Discover SwiftPM root targets, source files, products, and locked dependencies.
+  responsibilities:
+    - Load the package manifest and validate dependency and toolchain prerequisites.
+    - Resolve requested root target selections, executable products, and source scope.

@@ -1,5 +1,6 @@
 locator: internal/cli/swift_parse.go
 meta:
+  architecture_notes: The Swift Testing report reader recognizes the event schema version and validates stream completeness.
   function_list:
     - parseSwiftCoverage
     - parseSwiftTests
@@ -12,3 +13,7 @@ meta:
     - strconv
     - strings
   language: go
+  purpose: Normalize XCTest, Swift Testing events, and LLVM line coverage.
+  responsibilities:
+    - Aggregate legacy XCTest summaries and Swift Testing event streams.
+    - Calculate weighted line coverage for allowed Swift sources.

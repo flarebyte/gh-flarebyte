@@ -1,5 +1,6 @@
 locator: internal/cli/build_info_test.go
 meta:
+  architecture_notes: Injected Git, clock, version, and Go-version functions exercise hydration deterministically. Cleanup restores package-level build information.
   function_list:
     - TestHydrateBuildInfoKeepsExistingWhenVersionAndGitUnavailable
     - TestHydrateBuildInfoPopulatesAllFields

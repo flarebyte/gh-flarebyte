@@ -1,5 +1,6 @@
 locator: internal/cli/python_test.go
 meta:
+  architecture_notes: Stubbed uv commands distinguish tool execution from report parsing and artifact staging.
   function_list:
     - TestPythonBuildAndRelease
     - TestPythonBuildStopsOnTestFailure
@@ -26,3 +27,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify locked uv developer commands, reports, packaging, and release staging.
+  responsibilities:
+    - Cover prerequisites, pytest and coverage output, and project-version parsing.
+    - Verify build failure gates, release assets, and configuration constraints.

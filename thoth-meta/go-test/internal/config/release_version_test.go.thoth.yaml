@@ -1,5 +1,6 @@
 locator: internal/config/release_version_test.go
 meta:
+  architecture_notes: Structured configuration cases verify declaration rules before any version file is resolved.
   function_list:
     - TestLoadReleaseVersion
   import_files_list:
@@ -8,3 +9,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify release version settings accepted by project configuration.
+  responsibilities:
+    - Cover literal and file-based versions and validate exclusive selection.
+    - Reject missing, malformed, duplicate, or ambiguous values.

@@ -1,5 +1,6 @@
 locator: internal/cli/diff_git.go
 meta:
+  architecture_notes: Disabling filters and suppressing optional Git locks supports inspection without repository-configured transformations.
   function_list:
     - diffArgs
   import_files_list:
@@ -17,3 +18,7 @@ meta:
     - diffGitrun
     - diffGitstate
     - diffGittext
+  purpose: Run read-only Git plumbing for the comparison workflow.
+  responsibilities:
+    - Apply common Git arguments and locale consistently and capture diagnostics.
+    - Disable configured clean, smudge, and process filters before inspection.

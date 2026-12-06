@@ -1,8 +1,13 @@
 locator: internal/config/complex_test.go
 meta:
+  architecture_notes: The tests validate configuration independently of the scanner and report renderer.
   function_list:
     - TestParseComplex
     - TestParseComplexRejectsInvalidSettings
   import_files_list:
     - testing
   language: go
+  purpose: Verify file complexity report configuration.
+  responsibilities:
+    - Check default and explicit file caps and code-line limits.
+    - Reject unsupported languages and invalid values.

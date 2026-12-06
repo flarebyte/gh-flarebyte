@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_contributing.py
 meta:
+  architecture_notes: This shared repository check reads documentation without executing its commands.
   class_list:
     - ContributingTest
   function_list: []
@@ -9,5 +10,9 @@ meta:
   language: python
   method_list:
     - ContributingTest.test_contributing_guide_explains_how_to_verify_changes
+  purpose: Check that contributors can find verification instructions.
+  responsibilities:
+    - Require a top-level heading and a link back to the README.
+    - Check for an example test command in the contributor guide.
   testcase_titles_list:
     - ContributingTest.test_contributing_guide_explains_how_to_verify_changes

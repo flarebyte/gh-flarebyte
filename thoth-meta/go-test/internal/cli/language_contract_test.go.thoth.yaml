@@ -1,5 +1,6 @@
 locator: internal/cli/language_contract_test.go
 meta:
+  architecture_notes: A common table isolates consistency expectations from language-specific report and packaging suites.
   function_list:
     - TestLanguageDeveloperContract
     - setupLanguageContract
@@ -11,3 +12,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify the shared developer command contract across build languages.
+  responsibilities:
+    - Run common formatting, linting, testing, and coverage scenarios using per-language fixtures.
+    - Compare shared user-visible exit codes and status output across toolchains.

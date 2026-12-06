@@ -1,8 +1,13 @@
 locator: internal/cli/junit_parse.go
 meta:
+  architecture_notes: Node's JUnit report format has separate parsing rules because it does not require the same suite totals.
   function_list:
     - parseJUnitTests
   import_files_list:
     - encoding/xml
     - fmt
   language: go
+  purpose: Normalize strict JUnit reports for Bun and Gradle test summaries.
+  responsibilities:
+    - Read suite counts and testcase outcomes into shared test events.
+    - Validate declared totals against observed cases and report invalid input.

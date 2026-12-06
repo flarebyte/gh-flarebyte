@@ -1,5 +1,6 @@
 locator: internal/cli/rust_dev.go
 meta:
+  architecture_notes: Cargo invocation and shared result rendering are kept apart from harness and LCOV decoding.
   function_list:
     - cargoRun
     - runRustCov
@@ -15,3 +16,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Run Rust developer commands with shared output and coverage policies.
+  responsibilities:
+    - Dispatch formatting, linting, testing, and coverage through Cargo.
+    - Interpret harness failures and apply coverage thresholds to scoped report data.

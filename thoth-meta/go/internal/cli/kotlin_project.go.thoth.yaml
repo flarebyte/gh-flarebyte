@@ -1,5 +1,6 @@
 locator: internal/cli/kotlin_project.go
 meta:
+  architecture_notes: Gradle task invocation and temporary output management are separated from command rendering and release staging.
   function_list:
     - prepareKotlin
   import_files_list:
@@ -13,3 +14,7 @@ meta:
   method_list:
     - kotlinProjectrun
     - kotlinProjecttests
+  purpose: Run the committed Gradle wrapper with isolated Kotlin reports and strict dependency locks.
+  responsibilities:
+    - Validate the wrapper, build configuration, and lockfile before preparing a temporary directory.
+    - Supply the init script and collect fresh reports from the root test task.

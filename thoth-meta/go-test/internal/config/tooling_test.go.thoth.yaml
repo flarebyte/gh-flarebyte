@@ -1,5 +1,6 @@
 locator: internal/config/tooling_test.go
 meta:
+  architecture_notes: Declarative config fixtures test validation before tool installation or execution.
   function_list:
     - TestToolingConfiguration
   import_files_list:
@@ -8,3 +9,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify script and E2E runtime and dependency configuration.
+  responsibilities:
+    - Check runtime settings, default roots, and supported package-manager combinations.
+    - Reject invalid fields, paths, and conflicting shared dependency roots.

@@ -1,5 +1,6 @@
 locator: internal/cli/swift_reports_test.go
 meta:
+  architecture_notes: Report fixtures isolate SwiftPM parsing from real Swift tool availability.
   function_list:
     - TestSwiftCoverageScopeAndPolicy
     - TestSwiftTestReports
@@ -12,3 +13,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify Swift test report parsing and coverage scope.
+  responsibilities:
+    - Exercise XCTest totals and Swift Testing event validation.
+    - Check source filtering and weighted LLVM coverage calculations and thresholds.

@@ -1,5 +1,6 @@
 locator: internal/cli/typescript_project.go
 meta:
+  architecture_notes: Dependency installation disables npm lifecycle scripts and the build uses separate Bun invocation.
   function_list:
     - bunRun
     - npmRun
@@ -16,3 +17,7 @@ meta:
   language: go
   method_list:
     - typescriptProjectcoverageFiles
+  purpose: Discover one locked TypeScript project and run its local tooling.
+  responsibilities:
+    - Check the manifest, lockfile, and tools before installing locked npm dependencies.
+    - Run local compiler commands and enumerate project production files for coverage.

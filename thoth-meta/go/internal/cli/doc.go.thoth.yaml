@@ -1,5 +1,6 @@
 locator: internal/cli/doc.go
 meta:
+  architecture_notes: Each tool is required only when its manifests are present. Tool diagnostics and installation guidance flow through the command.
   function_list:
     - docManifests
     - generateDocs
@@ -22,3 +23,7 @@ meta:
     - syscall
     - time
   language: go
+  purpose: Regenerate documentation from Seer and Flyb manifests.
+  responsibilities:
+    - Discover regular manifests recursively under the configured input directory.
+    - Validate and generate Seer reports before validating and generating Flyb reports.

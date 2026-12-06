@@ -1,5 +1,6 @@
 locator: internal/cli/diff_test.go
 meta:
+  architecture_notes: Shared temporary Git fixtures support real index and working-tree tests. Status checks verify inspection leaves repository state intact.
   function_list:
     - TestDiffBaselinesAndContext
     - TestDiffConflicts
@@ -23,3 +24,7 @@ meta:
     - testing
     - time
   language: go
+  purpose: Verify diff CLI arguments, baselines, and repository change summaries.
+  responsibilities:
+    - Check empty reports, main and HEAD baselines, patch context, and mixed changes.
+    - Exercise missing or detached HEAD and conflict diagnostics.

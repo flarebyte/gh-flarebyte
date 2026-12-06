@@ -1,5 +1,6 @@
 locator: internal/cli/diff_worktree_test.go
 meta:
+  architecture_notes: Temporary repositories exercise Git plumbing and filesystem behavior, including ignored executable drivers.
   function_list:
     - TestDiffBinaryModesSymlinksAndFences
     - TestDiffDoesNotExecuteGitDrivers
@@ -17,3 +18,7 @@ meta:
     - testing
     - time
   language: go
+  purpose: Verify Git comparison behavior for file and checkout edge cases.
+  responsibilities:
+    - Exercise binary and mode changes, symlinks, recreated paths, and non-UTF-8 content or names.
+    - Test sparse checkouts, initialized and uninitialized submodules, disabled drivers, and future commit timestamps.

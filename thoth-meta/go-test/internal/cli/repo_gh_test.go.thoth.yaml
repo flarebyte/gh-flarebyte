@@ -1,5 +1,6 @@
 locator: internal/cli/repo_gh_test.go
 meta:
+  architecture_notes: Small JSON fixtures exercise transport decoding independently of live GitHub responses.
   function_list:
     - TestRepoTopicsFieldUnmarshalArrayShape
     - TestRepoTopicsFieldUnmarshalConnectionNameShape
@@ -9,3 +10,7 @@ meta:
     - encoding/json
     - testing
   language: go
+  purpose: Verify decoding of GitHub repository topic response shapes.
+  responsibilities:
+    - Accept supported connection and array representations.
+    - Reject unexpected shapes rather than dropping topic data.

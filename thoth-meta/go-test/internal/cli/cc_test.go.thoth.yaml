@@ -1,5 +1,6 @@
 locator: internal/cli/cc_test.go
 meta:
+  architecture_notes: Stubbed scanner responses cover report contracts, with a separate temporary-project smoke test for the installed scanner.
   function_list:
     - TestCCCommand
     - TestCCInstalledExecutable
@@ -13,3 +14,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify duplicate-code detection and reporting.
+  responsibilities:
+    - Check parser validation, report ordering, and command diagnostics.
+    - Exercise the installed jscpd executable when a supported release is available.

@@ -1,5 +1,6 @@
 locator: internal/cli/branch_protection_gh_test.go
 meta:
+  architecture_notes: An injected API client verifies endpoints and payloads without contacting GitHub.
   function_list:
     - TestBranchProtectionAPIAppIdentity
     - TestBranchProtectionAPIErrors
@@ -18,3 +19,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify the GitHub REST adapter for repository rulesets.
+  responsibilities:
+    - Check rule reads, app identity lookup, and write request shape.
+    - Exercise invalid or incomplete responses and transport errors.

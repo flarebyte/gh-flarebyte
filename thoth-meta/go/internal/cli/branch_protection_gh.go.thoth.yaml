@@ -1,5 +1,6 @@
 locator: internal/cli/branch_protection_gh.go
 meta:
+  architecture_notes: The adapter keeps remote identity fields separate from the writable ruleset definition.
   function_list:
     - branchRulesetEndpoint
     - ghApplyBranchRulesetChange
@@ -15,3 +16,7 @@ meta:
     - regexp
     - strings
   language: go
+  purpose: Read and write repository rulesets through GitHub's REST API.
+  responsibilities:
+    - Fetch complete rule definitions and resolve the GitHub Actions app identity.
+    - Translate create, update, and delete operations into API requests and validate responses.

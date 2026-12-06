@@ -1,5 +1,6 @@
 locator: internal/cli/root_test.go
 meta:
+  architecture_notes: Shared stubs temporarily replace command dependencies and restore them through test cleanup.
   function_list:
     - baseRepoMetadata
     - setupTempWorkdirWithConfig
@@ -12,3 +13,7 @@ meta:
     - os
     - testing
   language: go
+  purpose: Provide common fixtures and stubs for CLI orchestration tests.
+  responsibilities:
+    - Create isolated work directories and valid repository configuration fixtures.
+    - Supply stubbed repository, build, and release operations with cleanup.

@@ -1,5 +1,6 @@
 locator: internal/cli/complex.go
 meta:
+  architecture_notes: The command consumes scanner scores and applies repository-relative path and configured scope checks before ranking.
   function_list:
     - collectComplex
     - complexInstallMessage
@@ -27,3 +28,7 @@ meta:
     - sort
     - strings
   language: go
+  purpose: Rank repository files by the complexity scores reported by scc.
+  responsibilities:
+    - Scan supported languages and select the highest-scoring eligible files per language.
+    - Render the report as Markdown, JSON, or YAML.

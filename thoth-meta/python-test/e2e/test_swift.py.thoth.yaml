@@ -1,5 +1,6 @@
 locator: e2e/test_swift.py
 meta:
+  architecture_notes: The opt-in suite creates local Git dependencies and isolated SwiftPM fixtures to verify lockfile preservation.
   class_list:
     - SwiftIntegrationTest
   function_list:
@@ -15,6 +16,10 @@ meta:
     - SwiftIntegrationTest.test_direct_source_control_dependency
     - SwiftIntegrationTest.test_transitive_source_control_dependency
     - SwiftIntegrationTest.timed_cli
+  purpose: Exercise SwiftPM development, packaging, and dependency preflight using the real toolchain.
+  responsibilities:
+    - Verify XCTest and Swift Testing output, coverage, and build or simulated release behavior.
+    - Exercise direct and transitive source dependencies with missing or stale Package.resolved files.
   testcase_titles_list:
     - SwiftIntegrationTest.test_developer_commands_frameworks_builds_and_releases
     - SwiftIntegrationTest.test_direct_source_control_dependency

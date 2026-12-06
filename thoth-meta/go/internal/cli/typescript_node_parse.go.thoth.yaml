@@ -1,5 +1,6 @@
 locator: internal/cli/typescript_node_parse.go
 meta:
+  architecture_notes: Node's reporter can omit explicit suite totals, unlike the strict Bun and Gradle parser contract.
   function_list:
     - parseNodeTests
   import_files_list:
@@ -7,3 +8,7 @@ meta:
     - fmt
     - path/filepath
   language: go
+  purpose: Read Node's JUnit reports as shared test events.
+  responsibilities:
+    - Traverse JUnit testcase entries and classify pass, fail, and skip outcomes.
+    - Reject malformed reports and unnamed test cases before rendering.

@@ -1,5 +1,6 @@
 locator: internal/cli/tooling_e2e.go
 meta:
+  architecture_notes: A successful runtime exit still requires a valid, nonempty, passing report.
   function_list:
     - readE2EReport
     - runE2E
@@ -13,3 +14,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Run independent end-to-end suites and render their structured results.
+  responsibilities:
+    - Launch Bun or Python test discovery and read a fresh JUnit or unittest report.
+    - Validate test outcomes and render the configured summary or per-test output.

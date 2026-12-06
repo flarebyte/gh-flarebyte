@@ -1,5 +1,6 @@
 locator: internal/cli/build_archive_test.go
 meta:
+  architecture_notes: Temporary executable fixtures exercise real tar and zip generation without compiling binaries.
   function_list:
     - TestPackageBinaryArchiveTarGzAndZip
   import_files_list:

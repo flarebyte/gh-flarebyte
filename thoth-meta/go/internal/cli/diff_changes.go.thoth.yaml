@@ -1,5 +1,6 @@
 locator: internal/cli/diff_changes.go
 meta:
+  architecture_notes: NUL-delimited Git output preserves path boundaries for filenames containing whitespace.
   function_list:
     - parseDiffRaw
   import_files_list:
@@ -12,3 +13,7 @@ meta:
   method_list:
     - diffGitcheckUnmerged
     - diffGitworkingTreeChanges
+  purpose: Enumerate tracked and untracked changes with read-only Git plumbing.
+  responsibilities:
+    - Parse NUL-delimited raw records and reject unmerged index entries.
+    - Order paths, coalesce index-deleted files recreated in the working tree, and mark local changes.

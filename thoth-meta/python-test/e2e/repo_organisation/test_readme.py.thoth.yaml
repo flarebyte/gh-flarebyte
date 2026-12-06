@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_readme.py
 meta:
+  architecture_notes: Expected command and repository names are derived from the checked-out project.
   class_list:
     - ReadmeTest
   function_list: []
@@ -10,5 +11,9 @@ meta:
   language: python
   method_list:
     - ReadmeTest.test_readme_helps_users_install_and_run_extension
+  purpose: Verify that the README explains extension installation and usage.
+  responsibilities:
+    - Check the title for the repository identity and require an installation command.
+    - Require a runnable-looking example invoking the extension.
   testcase_titles_list:
     - ReadmeTest.test_readme_helps_users_install_and_run_extension

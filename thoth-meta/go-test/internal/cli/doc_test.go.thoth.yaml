@@ -1,5 +1,6 @@
 locator: internal/cli/doc_test.go
 meta:
+  architecture_notes: Temporary command stubs record precisely which manifests and phases the command invoked.
   function_list:
     - TestDocCommand
     - TestDocCommandSeer
@@ -12,3 +13,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify recursive documentation generation and its tool boundaries.
+  responsibilities:
+    - Check configured discovery roots, Seer and Flyb ordering, and missing-tool or tool-failure diagnostics.
+    - Verify success and failure output, exit codes, and color policy.

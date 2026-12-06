@@ -1,5 +1,6 @@
 locator: internal/cli/diff_recreated.go
 meta:
+  architecture_notes: A no-index Git comparison leaves the index and object database outside the write path.
   function_list: []
   import_files_list:
     - bytes
@@ -14,3 +15,7 @@ meta:
   language: go
   method_list:
     - diffGitcollectRecreated
+  purpose: Compare baseline and working-tree bytes when a deleted index path was recreated.
+  responsibilities:
+    - Respect binary attributes and distinguish unchanged, mode-only, and textual changes.
+    - Compare text in scratch files and rebuild the patch header for the repository path.

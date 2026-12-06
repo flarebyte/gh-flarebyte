@@ -1,5 +1,6 @@
 locator: internal/cli/branch_protection_test.go
 meta:
+  architecture_notes: Synthetic rulesets exercise planning without API requests or repository state.
   function_list:
     - TestBranchProtectionAPIDefaults
     - TestBranchProtectionDrift
@@ -16,3 +17,7 @@ meta:
     - slices
     - testing
   language: go
+  purpose: Verify the pure branch protection planner.
+  responsibilities:
+    - Check desired protections, allowed bypass settings, and drift detection.
+    - Reject ambiguous ownership and account for harmless API defaults.

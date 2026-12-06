@@ -1,5 +1,6 @@
 locator: e2e/test_python.py
 meta:
+  architecture_notes: The opt-in suite mutates a copied project fixture and keeps the committed dependency inputs separate.
   class_list:
     - PythonIntegrationTest
   function_list:
@@ -9,5 +10,9 @@ meta:
   language: python
   method_list:
     - PythonIntegrationTest.test_developer_commands_packaging_and_release
+  purpose: Exercise the extension's Python workflows using a real uv project.
+  responsibilities:
+    - Check formatting, linting, pytest outcomes, and coverage enforcement.
+    - Verify Python package artifacts, simulated release, stale locks, and missing uv diagnostics.
   testcase_titles_list:
     - PythonIntegrationTest.test_developer_commands_packaging_and_release

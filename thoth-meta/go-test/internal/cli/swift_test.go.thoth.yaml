@@ -1,5 +1,6 @@
 locator: internal/cli/swift_test.go
 meta:
+  architecture_notes: Shared project fixtures and SwiftPM stubs support the separate build and reporting suites.
   function_list:
     - TestSwiftConfigModesAndDefaults
     - TestSwiftDependencyAndToolFailures
@@ -19,3 +20,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify SwiftPM developer commands, dependency checks, and toolchain configuration.
+  responsibilities:
+    - Check tool version and manifest prerequisites and lockfile handling for local dependencies.
+    - Exercise development commands and shared Swift configuration defaults.

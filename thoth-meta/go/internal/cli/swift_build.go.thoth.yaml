@@ -1,5 +1,6 @@
 locator: internal/cli/swift_build.go
 meta:
+  architecture_notes: Native host mapping constrains Swift build targets before packaging.
   function_list:
     - buildSwift
     - runSwiftBuild
@@ -15,3 +16,7 @@ meta:
     - path/filepath
     - strings
   language: go
+  purpose: Verify Swift libraries and package native SwiftPM executable products.
+  responsibilities:
+    - Validate native target selection and invoke requested library or executable builds.
+    - Run configured tests and package fresh binary outputs.

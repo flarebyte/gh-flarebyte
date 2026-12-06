@@ -1,5 +1,6 @@
 locator: internal/config/tooling.go
 meta:
+  architecture_notes: Script and e2e settings are independent of the project's build language.
   function_list:
     - parseStringObject
     - parseTooling
@@ -16,3 +17,7 @@ meta:
     - strings
     - text/scanner
   language: go
+  purpose: Parse and validate independent script and e2e runtime environments.
+  responsibilities:
+    - Read runtime, source root, and optional dependency settings.
+    - Validate runtime-manager compatibility, repository-relative roots, and shared dependency constraints.

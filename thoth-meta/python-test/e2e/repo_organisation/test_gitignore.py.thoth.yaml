@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_gitignore.py
 meta:
+  architecture_notes: The test checks effective ignore rules and distinguishes root policy from global Git exclusions.
   class_list:
     - GitignoreTest
   function_list: []
@@ -10,5 +11,9 @@ meta:
   language: python
   method_list:
     - GitignoreTest.test_gitignore_covers_common_go_extension_artifacts
+  purpose: Verify that standard local development artifacts are ignored.
+  responsibilities:
+    - Check representative Go and Python artifacts using Git's own ignore matcher.
+    - Require the root ignore file to account for the expected matches.
   testcase_titles_list:
     - GitignoreTest.test_gitignore_covers_common_go_extension_artifacts

@@ -1,5 +1,6 @@
 locator: internal/cli/typescript_test.go
 meta:
+  architecture_notes: Shared fixtures and command stubs support tests of Node developer tooling and Bun binary packaging without installing project dependencies.
   function_list:
     - TestTypeScriptConfigBoundaries
     - TestTypeScriptCustomToolingCoverageRoots
@@ -24,3 +25,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify TypeScript command policies, library and CLI boundaries, and fresh artifacts.
+  responsibilities:
+    - Check project prerequisites, configured tooling, and test or coverage summaries.
+    - Exercise packaging, build failure gates, and release staging.

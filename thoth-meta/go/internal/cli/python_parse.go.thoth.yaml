@@ -1,5 +1,6 @@
 locator: internal/cli/python_parse.go
 meta:
+  architecture_notes: The parser validates reported data independently of uv execution.
   function_list:
     - parsePythonCoverage
     - parsePythonTests
@@ -15,3 +16,7 @@ meta:
     - sort
     - strings
   language: go
+  purpose: Parse structured Python test, coverage, and project version data.
+  responsibilities:
+    - Map pytest JUnit cases and coverage.py JSON totals into shared reports.
+    - Read static project version information from pyproject.toml.

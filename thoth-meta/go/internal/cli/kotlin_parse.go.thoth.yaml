@@ -1,5 +1,6 @@
 locator: internal/cli/kotlin_parse.go
 meta:
+  architecture_notes: JaCoCo line counts provide the weighted total rather than an average of per-source percentages.
   function_list:
     - jacocoLines
     - parseKotlinCoverage
@@ -9,3 +10,7 @@ meta:
     - fmt
     - sort
   language: go
+  purpose: Convert Gradle JUnit results and JaCoCo line counters to shared reports.
+  responsibilities:
+    - Validate JUnit suite totals and collect test events.
+    - Calculate project coverage and per-source line details from JaCoCo XML.

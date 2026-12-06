@@ -1,5 +1,6 @@
 locator: internal/cli/tooling_test.go
 meta:
+  architecture_notes: Stubbed orchestration checks are paired with independent temporary-project smoke tests for runtime integration.
   function_list:
     - TestBunDependenciesFailBeforeExecution
     - TestBunToolingRealExecution
@@ -17,3 +18,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify independent script and E2E execution for Bun and Python.
+  responsibilities:
+    - Check runtime selection, arguments, dependency setup, and report failure handling.
+    - Exercise real discovery and execution when the relevant runtimes are installed.

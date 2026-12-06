@@ -1,5 +1,6 @@
 locator: internal/cli/diff_file.go
 meta:
+  architecture_notes: The file report carries binary sizes or textual content as appropriate. Fingerprints support later consistency checks.
   function_list:
     - diffInt
     - diffLineCount
@@ -18,3 +19,7 @@ meta:
   method_list:
     - diffGitcollectFile
     - diffGitfileHistory
+  purpose: Assemble content and history details for each changed path.
+  responsibilities:
+    - Resolve file modes, line counts, content kind, and last committed update.
+    - Delegate submodule comparisons and paths recreated after index deletion.

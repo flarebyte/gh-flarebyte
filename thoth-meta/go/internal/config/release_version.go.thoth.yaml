@@ -1,5 +1,6 @@
 locator: internal/config/release_version.go
 meta:
+  architecture_notes: Configuration validates the source declaration. File-format-specific version extraction occurs in the CLI.
   function_list:
     - IsSemver
     - parseReleaseVersion
@@ -9,3 +10,7 @@ meta:
     - strings
     - text/scanner
   language: go
+  purpose: Validate release version configuration and semantic version syntax.
+  responsibilities:
+    - Identify a literal semantic version or a configured version source file.
+    - Reject malformed or duplicate version declarations.

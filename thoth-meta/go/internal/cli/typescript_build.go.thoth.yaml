@@ -1,5 +1,6 @@
 locator: internal/cli/typescript_build.go
 meta:
+  architecture_notes: Library validation returns without binary assets. Binary builds reuse shared target packaging and output handling.
   function_list:
     - buildTypeScript
     - runTypeScriptBuild
@@ -13,3 +14,7 @@ meta:
     - path/filepath
     - strings
   language: go
+  purpose: Distinguish TypeScript library verification from native Bun CLI builds.
+  responsibilities:
+    - Validate selected modes and native targets and run required project checks.
+    - Compile a bundled executable and checksum the packaged artifacts in binary mode.

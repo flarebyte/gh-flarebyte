@@ -1,5 +1,6 @@
 locator: internal/cli/rust_build.go
 meta:
+  architecture_notes: Cargo project discovery and compiler-output parsing provide inputs to build orchestration and shared packaging.
   function_list:
     - buildRust
     - runRustBuild
@@ -13,3 +14,7 @@ meta:
     - path/filepath
     - strings
   language: go
+  purpose: Build Rust libraries, packaged crates, and target binaries.
+  responsibilities:
+    - Validate the chosen build mode and resolve Cargo workspace packages or binary targets.
+    - Run requested tests and collect fresh artifacts for release staging.

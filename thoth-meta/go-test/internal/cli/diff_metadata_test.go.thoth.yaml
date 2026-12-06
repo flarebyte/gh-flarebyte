@@ -1,5 +1,6 @@
 locator: internal/cli/diff_metadata_test.go
 meta:
+  architecture_notes: Fixtures place Thoth metadata alongside a real temporary Git history to test provenance and rendering together.
   function_list:
     - TestDiffMetadataRejectsUnsafeYAML
     - TestDiffThothEnrichmentAndFormats
@@ -11,3 +12,7 @@ meta:
     - reflect
     - testing
   language: go
+  purpose: Verify diff metadata enrichment, output formats, and YAML validation.
+  responsibilities:
+    - Exercise working-tree and baseline metadata lookup in rendered reports.
+    - Reject unsafe YAML and invalid locator or document shapes.

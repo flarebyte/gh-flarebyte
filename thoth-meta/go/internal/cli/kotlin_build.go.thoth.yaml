@@ -1,5 +1,6 @@
 locator: internal/cli/kotlin_build.go
 meta:
+  architecture_notes: The Gradle project adapter provides the fresh archive. Archive validation precedes publication to the output directory.
   function_list:
     - buildKotlin
     - runKotlinBuild
@@ -14,3 +15,7 @@ meta:
     - path/filepath
     - strings
   language: go
+  purpose: Verify Kotlin libraries and package fresh platform-independent JVM CLI distributions.
+  responsibilities:
+    - Run configured library verification and optional tests before packaging.
+    - Validate the ZIP distribution and write checksummed binary build artifacts.

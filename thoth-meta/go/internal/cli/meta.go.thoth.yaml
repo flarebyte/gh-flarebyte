@@ -1,5 +1,6 @@
 locator: internal/cli/meta.go
 meta:
+  architecture_notes: Content hashes distinguish changed records from files rewritten with identical content.
   function_list:
     - newMetaCobraCommand
     - runMeta
@@ -24,3 +25,7 @@ meta:
   method_list:
     - metaCaptureWrite
     - metaCapturediagnostic
+  purpose: Run repository metadata pipelines and summarize their effects.
+  responsibilities:
+    - Discover matching Thoth pipelines, check prerequisites, and execute the pipeline commands.
+    - Snapshot persisted metadata before and after execution and report changes or failures.

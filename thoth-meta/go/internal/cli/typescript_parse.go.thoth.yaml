@@ -1,5 +1,6 @@
 locator: internal/cli/typescript_parse.go
 meta:
+  architecture_notes: Coverage uses source allowlists to exclude dependency and generated files from project totals.
   function_list:
     - parseTypeScriptCoverage
     - parseTypeScriptTests
@@ -10,3 +11,7 @@ meta:
     - strconv
     - strings
   language: go
+  purpose: Parse Bun JUnit results and source-scoped TypeScript LCOV coverage.
+  responsibilities:
+    - Normalize test outcomes and validate LCOV records.
+    - Count covered lines among the allowed project source files.
