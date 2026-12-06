@@ -37,7 +37,10 @@ jobs:
       - name: Release preflight unit tests
         run: python -m unittest discover -s script -p 'test_*.py'
       - name: Go tests and default E2E suite
-        run: make test
+        run: |
+          make build-go
+          .e2e-bin/gh-flarebyte test --style per_test
+          .e2e-bin/gh-flarebyte e2e
 
   python:
     name: Python 3.12 with uv / macOS arm64

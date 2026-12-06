@@ -605,7 +605,7 @@ available after the workflow is pushed and run; a local pass validates only the 
 The fixture checks both test frameworks, aggregated parameterized test successes and
 failures, coverage thresholds, direct and transitive dependency lock enforcement,
 executable packaging, and simulated releases. Releases in this suite never publish
-to GitHub. Real Swift integration remains opt-in for local `make test` runs.
+to GitHub. Real Swift integration remains opt-in for local `gh flarebyte e2e` runs.
 
 ### Kotlin/JVM with Gradle
 
@@ -904,7 +904,7 @@ downloads remain controlled by those pipelines, even when `maat` is installed.
 
 ## Carbon-copy checks
 
-Run `gh flarebyte cc` from the repository root (or `make dup` in this checkout).
+Run `gh flarebyte cc` from the repository root.
 Install [jscpd](https://github.com/kucherenko/jscpd) v4 or v5 on your PATH first:
 `brew install jscpd` on macOS or Linux with Homebrew. See the
 [official installation guide](https://jscpd.dev/start/installation) for other Linux options.

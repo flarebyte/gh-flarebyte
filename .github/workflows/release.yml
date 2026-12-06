@@ -48,7 +48,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python script/release_preflight.py --github-output "$GITHUB_OUTPUT"
       - name: Lint and test
-        run: make lint test
+        run: |
+          make build-go
+          .e2e-bin/gh-flarebyte lint
+          make lint-e2e
+          .e2e-bin/gh-flarebyte test --style per_test
+          .e2e-bin/gh-flarebyte e2e
       - name: Build configured release artifacts
         env:
           ARTIFACT_DIR: ${{ steps.preflight.outputs.artifact_dir }}
