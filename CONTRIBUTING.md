@@ -104,29 +104,25 @@ GH_FLAREBYTE_SWIFT_E2E=1 gh flarebyte e2e
 ## CI coverage budget
 
 The compatibility workflow runs on pull requests, pushes to `main`, and manual dispatch.
-There are **8 jobs per PR/push: 6 macOS and 2 Linux**, within the budget of at most 8.
-Go tests run once in the core job, including the shared contracts for all seven languages.
-The core job also runs the Python release-preflight unit tests.
+Each PR or push runs **five test jobs** and an aggregate gate on `macos-15`.
+Go tests run once in the core job, including the shared contracts for all seven
+languages. The core job also runs the Python release-preflight unit tests.
 
-| Checks | macOS arm64 | Linux amd64 | Jobs |
-|---|---|---|---|
-| Swift integration | Xcode 16.2 (`macos-15`) and 27.2 (`xcode-27`) | Swift 6.2.4 | 3 |
-| Rust and Kotlin integration | Stable Rust; JDK 21 / Gradle JVM | Stable Rust; JDK 21 / Gradle JVM | 2 |
-| Python integration | Python 3.12 with uv | — | 1 |
-| TypeScript integration | npm/tsx library and native Bun CLI | — | 1 |
-| Core Go and default E2E | Go from `go.mod`; includes Dart stub tests | — | 1 |
-| **Total** | **6** | **2** | **8** |
+| Check | Toolchain |
+|---|---|
+| Swift integration | Runner's default Swift toolchain |
+| Rust and Kotlin integration | Stable Rust and JDK 21 with Gradle |
+| Python integration | Python 3.12 with uv |
+| TypeScript integration | npm/tsx library and native Bun CLI |
+| Core Go and default E2E | Go from `go.mod` and the Dart stub |
 
-`.github/workflows/ci.yml` owns all eight combinations, including Swift. Each integration job enables its fixtures and runs
-`e2e` with the checkout binary. Release scenarios are simulated. Dart currently has stub coverage;
-this matrix does not claim real Dart SDK integration. Swift Intel macOS, Linux arm64,
-and a full OS/toolchain cross-product are outside this routine CI selection.
-The count measures platform/toolchain jobs; each job contains multiple assertions.
+Each integration job enables its fixtures and runs `e2e` with the checkout
+binary. Release scenarios are simulated.
 The Kotlin jobs cache Gradle downloads by platform and fixture build inputs.
 The Swift fixture reports CLI command timings and runs its direct and transitive
 dependency checks sequentially in separate fixture directories.
 A final `CI passed` job depends on every CI job and fails unless all dependencies
-succeed, including matrix jobs. When adding a CI job, also add its job ID to
+succeed. When adding a CI job, also add its job ID to
 `ci-passed.needs`. Keep manual release jobs outside this workflow.
 Test CLI builds omit optional Go VCS stamping, checkout credentials are not persisted,
 and repository permissions remain read-only.
@@ -186,7 +182,7 @@ to PyPI, crates.io, or another package registry. Builds use the existing release
 the manual workflow currently requires generated release notes, artifacts, and checksums.
 Only the publishing job has `contents: write`, checkout credentials are not retained,
 and concurrent release attempts are serialized. These two manual jobs are separate from
-the eight automatic compatibility jobs and add no jobs to pull-request or push runs.
+the five automatic test jobs and their aggregate gate and add no jobs to pull-request or push runs.
 
 The standard-library Python preflight can also be run read-only locally with Python 3.11+:
 

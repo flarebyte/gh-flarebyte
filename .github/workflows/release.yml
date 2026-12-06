@@ -71,7 +71,7 @@ jobs:
   publish:
     name: Create GitHub release
     needs: verify
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     timeout-minutes: 10
     permissions:
       contents: write
@@ -100,7 +100,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mapfile -d '' assets < <(find "$ARTIFACT_DIR" -type f -print0)
+          assets=()
+          while IFS= read -r -d '' asset; do
+            assets+=("$asset")
+          done < <(find "$ARTIFACT_DIR" -type f -print0)
           test "${#assets[@]}" -gt 0
           # Creating a new ref is atomic: a competing existing tag causes failure.
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \

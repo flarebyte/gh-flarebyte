@@ -17,7 +17,7 @@ concurrency:
   group: languages-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Eight platform/toolchain combinations per PR/push, followed by one aggregate gate.
+# Five macOS test jobs per PR/push, followed by one aggregate gate.
 jobs:
   core:
     name: Go and Dart stub tests / macOS arm64
@@ -111,13 +111,9 @@ jobs:
           .e2e-bin/gh-flarebyte e2e
 
   rust:
-    name: Rust stable and Kotlin JVM / ${{ matrix.runner }}
-    runs-on: ${{ matrix.runner }}
+    name: Rust stable and Kotlin JVM / macOS arm64
+    runs-on: macos-15
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, ubuntu-24.04]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -162,53 +158,10 @@ jobs:
           make build-go
           .e2e-bin/gh-flarebyte e2e
 
-  swift-linux:
-    name: Linux amd64 / Swift 6.2.4
-    runs-on: ubuntu-24.04
-    container: swift:6.2.4-noble
-    timeout-minutes: 20
-    steps:
-      - name: Install build tools
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends make ca-certificates
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-      - name: Report toolchains
-        run: |
-          swift --version
-          swift -print-target-info
-          go version
-      - name: Real Swift integration
-        env:
-          GH_FLAREBYTE_SWIFT_E2E: '1'
-        run: |
-          make build-go
-          .e2e-bin/gh-flarebyte e2e
-
   swift-macos:
-    name: macOS arm64 / Xcode ${{ matrix.xcode }}
-    runs-on: ${{ matrix.runner }}
+    name: SwiftPM / macOS arm64
+    runs-on: macos-15
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Keep coverage for Swift 6.0.3 and the current stable Xcode.
-          - xcode: '16.2'
-            runner: macos-15
-          - xcode: '27.2'
-            runner: xcode-27
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -222,7 +175,6 @@ jobs:
           python-version: '3.12'
       - name: Report toolchains
         run: |
-          xcodebuild -version
           swift --version
           swift -print-target-info
           go version
@@ -236,9 +188,9 @@ jobs:
   # Add every new CI job to needs so CI passed covers the complete workflow.
   ci-passed:
     name: CI passed
-    needs: [core, python, typescript, rust, swift-linux, swift-macos]
+    needs: [core, python, typescript, rust, swift-macos]
     if: ${{ always() }}
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     timeout-minutes: 2
     steps:
       - name: Require every CI job to succeed

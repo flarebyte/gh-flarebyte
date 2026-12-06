@@ -596,10 +596,9 @@ fresh executable assets and optional checksums, or publish library tags and note
 assets. Package archives, registry publication, XCFrameworks, Xcode app projects,
 signing, and notarization are unsupported.
 
-Swift compatibility checks run through `.github/workflows/ci.yml`. They prioritize
-macOS arm64 development with Xcode 16.2 (Swift 6.0.3) and Xcode 27.2, plus one GNU/Linux
-amd64 pipeline check using the official Swift 6.2.4 container. Each job reports its
-actual toolchain and host and enables the Swift fixture for its E2E run. Hosted matrix results are
+Swift compatibility checks in `.github/workflows/ci.yml` run on the
+`macos-15` arm64 image with its default Swift toolchain. The job reports
+the active toolchain and runs the Swift E2E fixture. Hosted results are
 available after the workflow is pushed and run; a local pass validates only the local host.
 The fixture checks both test frameworks, aggregated parameterized test successes and
 failures, coverage thresholds, direct and transitive dependency lock enforcement,
@@ -972,7 +971,7 @@ output. An empty report succeeds.
 
 ## CI coverage budget
 
-The [contributor guide](CONTRIBUTING.md#ci-coverage-budget) describes the eight-job compatibility matrix, including macOS and Linux Kotlin checks.
+The [contributor guide](CONTRIBUTING.md#ci-coverage-budget) describes the five macOS test jobs.
 
 ## Manual GitHub releases
 
