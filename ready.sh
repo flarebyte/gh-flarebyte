@@ -22,6 +22,17 @@ if [[ -z "$branch" || "$branch" == main ]]; then
 fi
 
 if [[ "$failed" == 0 ]]; then
-    printf '\nPR readiness checks passed.\n'
+    status=PASS
+    color=$'\033[32m'
+    status_fd=1
+else
+    status=FAIL
+    color=$'\033[31m'
+    status_fd=2
 fi
+
+if [[ -t "$status_fd" && -z "${NO_COLOR:-}" && -n "${TERM:-}" && "$TERM" != dumb ]]; then
+    status="${color}${status}"$'\033[0m'
+fi
+printf '\nPR readiness %s\n' "$status" >&"$status_fd"
 exit "$failed"
