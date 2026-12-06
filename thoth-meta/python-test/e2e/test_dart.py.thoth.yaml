@@ -1,0 +1,26 @@
+locator: e2e/test_dart.py
+meta:
+  architecture_notes: A temporary executable stub drives the default suite without a Dart toolchain.
+  class_list:
+    - DartStubTest
+  function_list: []
+  import_files_list:
+    - helpers
+    - os
+  language: python
+  method_list:
+    - DartStubTest.run_dart
+    - DartStubTest.setUp
+    - DartStubTest.test_coverage
+    - DartStubTest.test_format
+    - DartStubTest.test_lint
+    - DartStubTest.test_per_test
+  purpose: Exercise Dart development commands through the built extension.
+  responsibilities:
+    - Verify formatting, linting, and per-test output from stubbed Dart commands.
+    - Generate an LCOV fixture and check coverage reporting.
+  testcase_titles_list:
+    - DartStubTest.test_coverage
+    - DartStubTest.test_format
+    - DartStubTest.test_lint
+    - DartStubTest.test_per_test

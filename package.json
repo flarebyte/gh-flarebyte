@@ -3,10 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:e2e": "bun test ./e2e"
+    "test:e2e": "gh flarebyte e2e"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.4",
-    "@types/bun": "^1.4.4"
+    "@biomejs/biome": "^2.6.4"
   }
 }

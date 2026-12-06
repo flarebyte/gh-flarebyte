@@ -1,0 +1,18 @@
+locator: e2e/test_rust.py
+meta:
+  architecture_notes: The opt-in suite initializes a temporary fixture Git repository because Cargo packaging verifies committed sources.
+  class_list:
+    - RustIntegrationTest
+  function_list:
+    - RustIntegrationTest.test_workspace_commands_build_modes_and_releases.run
+  import_files_list:
+    - helpers
+  language: python
+  method_list:
+    - RustIntegrationTest.test_workspace_commands_build_modes_and_releases
+  purpose: Exercise the extension's Rust workflows using a real Cargo workspace.
+  responsibilities:
+    - Check developer output, coverage gates, and locked dependency behavior.
+    - Build library, crate, and host binary modes and simulate their releases.
+  testcase_titles_list:
+    - RustIntegrationTest.test_workspace_commands_build_modes_and_releases

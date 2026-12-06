@@ -1,5 +1,6 @@
 locator: internal/cli/rust_project.go
 meta:
+  architecture_notes: Cargo metadata is loaded with the lockfile enforced and dependencies omitted from workspace discovery.
   function_list:
     - cargoMetadata
     - rustBinaryPackage
@@ -17,3 +18,7 @@ meta:
     - os
     - path/filepath
   language: go
+  purpose: Map shared build configuration to a locked Cargo project and its targets.
+  responsibilities:
+    - Read workspace metadata and select named packages or a binary target.
+    - Resolve host triples, harness mode, manifest paths, and project version data.

@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_github_workflows.py
 meta:
+  architecture_notes: This shared check inspects the workflow source without executing GitHub Actions.
   class_list:
     - GitHubWorkflowsTest
   function_list: []
@@ -11,5 +12,9 @@ meta:
   language: python
   method_list:
     - GitHubWorkflowsTest.test_ci_and_release_have_expected_triggers
+  purpose: Verify the expected CI and release workflow triggers.
+  responsibilities:
+    - Require both workflow files in the GitHub workflows directory.
+    - Recognize the required pull request and manual release triggers.
   testcase_titles_list:
     - GitHubWorkflowsTest.test_ci_and_release_have_expected_triggers

@@ -1,0 +1,28 @@
+locator: internal/cli/dev_cov_dart_test.go
+meta:
+  architecture_notes: Stubbed Dart commands write LCOV fixtures and expose recovery calls without requiring the Dart toolchain.
+  function_list:
+    - TestRunCovDartFailsBelowThreshold
+    - TestRunCovDartGeneratesLCOVWhenMissing
+    - TestRunCovDartIgnoresPubCacheEntries
+    - TestRunCovDartMinFlagOverridesConfigThreshold
+    - TestRunCovDartPerTestStyleOutput
+    - TestRunCovDartReactivatesCoverageToolWhenGlobalRunDepsDrift
+    - TestRunCovDartUsesRelativePathsAndScopesToCurrentDir
+    - dartCoverageRecord
+    - setupDartCoverageCommand
+    - setupDartCoverageWorkdir
+    - stubDartCoverage
+    - writeDartCoverageFixture
+  import_files_list:
+    - bytes
+    - fmt
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go
+  purpose: Verify Dart coverage thresholds, scoping, and LCOV recovery.
+  responsibilities:
+    - Exercise the CLI minimum threshold, per-file output, and exclusion of pub cache and external paths.
+    - Check LCOV generation and global tool reactivation after a dependency error.

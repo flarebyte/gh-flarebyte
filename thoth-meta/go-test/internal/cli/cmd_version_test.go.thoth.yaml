@@ -1,5 +1,6 @@
 locator: internal/cli/cmd_version_test.go
 meta:
+  architecture_notes: Temporary Git histories let the tests distinguish committed data from the checkout's current files.
   function_list:
     - TestVersionCommand
     - TestVersionReadsCommittedCargoWorkspace
@@ -10,3 +11,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify release version comparisons and committed version source handling.
+  responsibilities:
+    - Exercise branch-version checks, latest release reporting, and errors.
+    - Cover Cargo workspace inheritance when reading the committed baseline.

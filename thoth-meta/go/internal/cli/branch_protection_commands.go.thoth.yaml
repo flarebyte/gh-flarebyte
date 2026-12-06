@@ -1,5 +1,6 @@
 locator: internal/cli/branch_protection_commands.go
 meta:
+  architecture_notes: Omitting the branch protection policy leaves the repository's rulesets outside command reconciliation.
   function_list:
     - appendBranchProtectionAudit
     - applyBranchProtection
@@ -12,3 +13,7 @@ meta:
     - io
     - strings
   language: go
+  purpose: Connect branch protection planning to repository update and audit.
+  responsibilities:
+    - Load the live rulesets and resolve the GitHub Actions app when policy requires it.
+    - Report drift, apply the plan, and verify the resulting remote state.

@@ -1,0 +1,30 @@
+locator: e2e/test_smoke.py
+meta:
+  architecture_notes: The default suite uses test-mode GitHub behavior and temporary fixtures for changes made by repository initialization.
+  class_list:
+    - SmokeTest
+  function_list: []
+  import_files_list:
+    - helpers
+    - json
+  language: python
+  method_list:
+    - SmokeTest.test_complex_help_without_config
+    - SmokeTest.test_help_returns_usage
+    - SmokeTest.test_repo_audit_json_shape
+    - SmokeTest.test_repo_init_blocks_overwrite
+    - SmokeTest.test_repo_init_writes_defaults
+    - SmokeTest.test_repos_mine_json_shape
+    - SmokeTest.test_version_json_shape
+  purpose: Run core CLI smoke checks against the built extension.
+  responsibilities:
+    - Verify help text, version JSON, and repository initialization behavior.
+    - Check the machine-readable shapes of repository audit and contributor listing.
+  testcase_titles_list:
+    - SmokeTest.test_complex_help_without_config
+    - SmokeTest.test_help_returns_usage
+    - SmokeTest.test_repo_audit_json_shape
+    - SmokeTest.test_repo_init_blocks_overwrite
+    - SmokeTest.test_repo_init_writes_defaults
+    - SmokeTest.test_repos_mine_json_shape
+    - SmokeTest.test_version_json_shape

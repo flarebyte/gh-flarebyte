@@ -1,0 +1,22 @@
+locator: internal/cli/release_command_test.go
+meta:
+  architecture_notes: Replace build and release functions with stubs to avoid external tools and network calls.
+  function_list:
+    - TestRunReleaseDartLibraryNoArtifactsSuccess
+    - TestRunReleaseFailsWhenTagExists
+    - TestRunReleaseLibraryModeWithoutArtifacts
+    - TestRunReleaseNotesFileModeRequiresPath
+    - TestRunReleaseRejectsDartArtifactsEnabled
+    - TestRunReleaseSuccess
+    - TestRunReleaseSupportsNoSuffixModeWithMultipleTargets
+    - TestRunReleaseUsesLiteralVersion
+    - stubReleaseCaptureArtifacts
+  import_files_list:
+    - bytes
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - io
+    - strings
+    - testing
+  language: go
+  purpose: Verify release policy, version tags, and artifact selection.
+  responsibilities: Exercise release gating and artifact handling for binary and library projects.

@@ -1,5 +1,6 @@
 locator: internal/cli/python_release.go
 meta:
+  architecture_notes: Staging consumes the current build result's explicit artifact list.
   function_list:
     - stageFreshRelease
     - stagePythonRelease
@@ -9,3 +10,7 @@ meta:
     - path/filepath
     - strings
   language: go
+  purpose: Stage fresh build artifacts into the configured release directory.
+  responsibilities:
+    - Validate fresh artifact paths before copying them into the configured staging directory.
+    - Include the checksum manifest when release policy requests it.

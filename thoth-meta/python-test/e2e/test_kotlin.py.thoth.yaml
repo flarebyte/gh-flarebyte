@@ -1,0 +1,20 @@
+locator: e2e/test_kotlin.py
+meta:
+  architecture_notes: The opt-in suite uses a temporary project copy and requires the real Gradle and JVM toolchain.
+  class_list:
+    - KotlinIntegrationTest
+  function_list:
+    - KotlinIntegrationTest.test_shared_commands_distribution_and_release_policy.run
+  import_files_list:
+    - hashlib
+    - helpers
+    - shutil
+  language: python
+  method_list:
+    - KotlinIntegrationTest.test_shared_commands_distribution_and_release_policy
+  purpose: Exercise the extension's Kotlin workflows using a real Gradle project.
+  responsibilities:
+    - Check developer commands, scoped reports, and lockfile failures.
+    - Build, validate, and run a packaged JVM CLI and simulate its release.
+  testcase_titles_list:
+    - KotlinIntegrationTest.test_shared_commands_distribution_and_release_policy

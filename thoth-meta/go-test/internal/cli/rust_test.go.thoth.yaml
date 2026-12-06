@@ -1,17 +1,11 @@
 locator: internal/cli/rust_test.go
 meta:
+  architecture_notes: Shared temporary Cargo project fixtures and tool stubs are also used by the Rust build and reporting tests.
   function_list:
-    - TestRustBuildModes
-    - TestRustBuildStopsOnTestFailure
     - TestRustConfigAndTargetValidation
-    - TestRustCoveragePolicy
-    - TestRustCustomHarness
     - TestRustDevCommands
     - TestRustFailures
     - TestRustMissingProjectFiles
-    - TestRustMultiTargetStaging
-    - TestRustReleaseFreshAssets
-    - TestRustReports
     - TestRustSelectionAndVersions
     - rustConfigCue
     - setupRust
@@ -26,3 +20,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify Cargo developer commands, workspace selection, and project validation.
+  responsibilities:
+    - Exercise format, lint, test, and coverage orchestration.
+    - Check target and package selection, version resolution, and missing project inputs.

@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_flarebyte_config.py
 meta:
+  architecture_notes: The suite matches CUE fields in the checked-out configuration without invoking remote repository operations.
   class_list:
     - FlarebyteConfigTest
   function_list: []
@@ -10,5 +11,9 @@ meta:
   language: python
   method_list:
     - FlarebyteConfigTest.test_config_has_required_go_extension_settings
+  purpose: Check the standard configuration for Go GitHub CLI extensions.
+  responsibilities:
+    - Verify project identity, branch protection, merge policy, and shared topics.
+    - Require expected development output, coverage, target, and Python E2E settings.
   testcase_titles_list:
     - FlarebyteConfigTest.test_config_has_required_go_extension_settings

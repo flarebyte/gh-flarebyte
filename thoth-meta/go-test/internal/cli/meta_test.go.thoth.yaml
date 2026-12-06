@@ -1,5 +1,6 @@
 locator: internal/cli/meta_test.go
 meta:
+  architecture_notes: Temporary pipelines and command stubs test orchestration without launching the real Thoth or Maat analyzers.
   function_list:
     - TestMetaBoundedDiagnostics
     - TestMetaFailedSummaryAndCancellation
@@ -19,3 +20,7 @@ meta:
     - testing
     - time
   language: go
+  purpose: Verify metadata pipeline command discovery, execution, and summaries.
+  responsibilities:
+    - Check prerequisite handling, no-pipeline runs, argument forwarding, and partial failures.
+    - Exercise unsafe paths, cancellation, bounded diagnostics, and metadata change reporting.

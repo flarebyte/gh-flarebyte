@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_corkboard.py
 meta:
+  architecture_notes: The check works with local filesystem state rather than making Corkboard API calls.
   class_list:
     - CorkboardTest
   function_list: []
@@ -9,5 +10,9 @@ meta:
   language: python
   method_list:
     - CorkboardTest.test_local_corkboard_has_expected_directories
+  purpose: Check the expected local Corkboard layout when one is configured.
+  responsibilities:
+    - Detect a repository-local Corkboard directory.
+    - Check for its agents, index, schemas, skills, and topics folders.
   testcase_titles_list:
     - CorkboardTest.test_local_corkboard_has_expected_directories

@@ -1,5 +1,6 @@
 locator: internal/config/branch_protection_test.go
 meta:
+  architecture_notes: Inline config fragments isolate syntax and optional-policy semantics from GitHub ruleset planning.
   function_list:
     - TestBranchProtectionConfig
     - TestBranchProtectionScopedParsing
@@ -9,3 +10,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify parsing of the optional repository branch protection policy.
+  responsibilities:
+    - Cover omitted, enabled, disabled, and malformed policy objects.
+    - Ensure nested branch protection fields are parsed in their repository scope.

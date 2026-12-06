@@ -1,5 +1,6 @@
 locator: internal/cli/diff_render.go
 meta:
+  architecture_notes: Rendering owns presentation while the collector determines content and Git semantics.
   function_list:
     - diffByteCount
     - diffCount
@@ -17,3 +18,7 @@ meta:
     - strings
     - unicode
   language: go
+  purpose: Render the canonical code-review report in the requested format.
+  responsibilities:
+    - Write Markdown summaries and file details or encode the structured report as JSON or YAML.
+    - Choose fenced-block markers and format file paths, counts, and byte sizes.

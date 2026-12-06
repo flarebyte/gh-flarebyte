@@ -1,5 +1,6 @@
 locator: internal/cli/typescript_dev.go
 meta:
+  architecture_notes: The npm test runner and Bun executable builder are separate workflows.
   function_list:
     - nodeReportEnv
     - requireBiome
@@ -16,3 +17,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Run TypeScript developer commands with project-local Node tooling.
+  responsibilities:
+    - Dispatch Biome, typechecking, npm tests, and coverage commands.
+    - Read the resulting reports and apply shared result and coverage policies.

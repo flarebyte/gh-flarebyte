@@ -1,5 +1,6 @@
 locator: internal/cli/branch_protection.go
 meta:
+  architecture_notes: Reserved names and repository ownership identify CLI-managed rulesets. The planner has no remote side effects.
   function_list:
     - desiredBranchRulesets
     - equalBranchRulesets
@@ -13,3 +14,7 @@ meta:
     - slices
     - strings
   language: go
+  purpose: Plan changes to the rulesets that protect the default branch.
+  responsibilities:
+    - Build the desired pull request and CI rules from the repository policy.
+    - Normalize API defaults and compare complete remote rulesets before planning changes.

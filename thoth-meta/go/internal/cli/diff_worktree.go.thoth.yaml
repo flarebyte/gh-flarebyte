@@ -1,0 +1,19 @@
+locator: internal/cli/diff_worktree.go
+meta:
+  architecture_notes: Symlink targets are read as link text, and symlink ancestors are rejected before file reads.
+  function_list: []
+  import_files_list:
+    - bytes
+    - crypto/sha256
+    - fmt
+    - os
+    - path/filepath
+    - strings
+  language: go
+  method_list:
+    - diffGitreadTarget
+    - diffGitverifySnapshot
+  purpose: Read working-tree content and verify that the captured snapshot is still current.
+  responsibilities:
+    - Read regular files and symlinks and obtain absent sparse paths from the index.
+    - Compare Git status, HEAD, and file fingerprints after collection.

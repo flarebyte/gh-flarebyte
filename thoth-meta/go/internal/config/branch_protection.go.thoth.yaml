@@ -1,5 +1,6 @@
 locator: internal/config/branch_protection.go
 meta:
+  architecture_notes: An omitted policy is represented separately from an explicit disabled configuration.
   function_list:
     - parseBranchProtection
     - scanBranchProtection
@@ -8,3 +9,7 @@ meta:
     - strings
     - text/scanner
   language: go
+  purpose: Parse the optional default-branch protection policy from project configuration.
+  responsibilities:
+    - Read policy keys within repository.branchProtection and retain omission semantics.
+    - Validate supported Boolean settings and reject malformed or unsupported policy input.

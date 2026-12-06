@@ -1,5 +1,6 @@
 locator: internal/config/cc.go
 meta:
+  architecture_notes: Threshold interpretation is shared by command validation and scan invocation.
   function_list:
     - parseCC
   import_files_list:
@@ -9,3 +10,7 @@ meta:
     - strings
     - text/scanner
   language: go
+  purpose: Read duplicate-code scanner settings from the optional cc block.
+  responsibilities:
+    - Resolve the configured minimum line threshold or use the default.
+    - Validate the field shape and reject invalid thresholds.

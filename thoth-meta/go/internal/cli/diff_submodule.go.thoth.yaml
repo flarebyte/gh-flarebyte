@@ -1,0 +1,18 @@
+locator: internal/cli/diff_submodule.go
+meta:
+  architecture_notes: Top-level checks distinguish a real submodule checkout from Git falling back to the parent repository.
+  function_list: []
+  import_files_list:
+    - bytes
+    - os
+    - path/filepath
+    - strings
+    - unicode/utf8
+  language: go
+  method_list:
+    - diffGitcollectSubmodule
+    - diffGitdisableSubmoduleFilters
+  purpose: Inspect changes in Git submodules and disable their configured filters.
+  responsibilities:
+    - Determine tracked and checked-out commits and detect dirty submodule state.
+    - Find initialized nested submodules and apply read-only inspection settings.

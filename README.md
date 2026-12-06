@@ -15,7 +15,6 @@ Use `gh flarebyte` to keep a GitHub repository aligned with the config checked i
 - verify libraries and build CLI artifacts, Python distributions, Rust crate packages, and Kotlin JVM distributions
 - publish a GitHub release with or without build artifacts
 - discover repositories you contribute to in an organization
-- assess named dependencies and delegate approved exact versions to native package managers
 
 ## Install and quick start
 
@@ -83,10 +82,11 @@ and [license](LICENSE).
 ### Dev commands
 
 - `gh flarebyte test [--style summary|per_test] [--color auto|true|false] [--failed-only]` runs tests for the configured build language, with optional per-invocation output overrides.
-- `gh flarebyte format` formats source files for the configured build language.
-- `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs lint/static checks for the configured build language.
+- `gh flarebyte format` formats the configured build language, optional E2E files, and root-level Markdown.
+- `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs static checks for the configured build language and optional E2E files.
 - `gh flarebyte cc` finds duplicate source and test code using an installed jscpd, showing at most 10 pairs.
 - `gh flarebyte complex [--format markdown|json|yaml]` ranks files by complexity within each language.
+- `gh flarebyte doc` validates Seer and Flyb manifests and regenerates documentation.
 - `gh flarebyte meta` runs root-level Thoth/Maat pipelines and summarizes metadata changes.
 - `gh flarebyte diff [--against main|head] [--format markdown|json|yaml] [--context <lines>]` reports code changes with existing Thoth metadata.
 - `gh flarebyte cov [--min <percent>] [--color auto|true|false] [--failed-only]` computes coverage and can fail below a threshold.
@@ -596,15 +596,14 @@ fresh executable assets and optional checksums, or publish library tags and note
 assets. Package archives, registry publication, XCFrameworks, Xcode app projects,
 signing, and notarization are unsupported.
 
-Swift compatibility checks run through `.github/workflows/ci.yml`. They prioritize
-macOS arm64 development with Xcode 16.2 (Swift 6.0.3) and Xcode 27.2, plus one GNU/Linux
-amd64 pipeline check using the official Swift 6.2.4 container. Each job reports its
-actual toolchain and host and runs `make test-swift-e2e`. Hosted matrix results are
+Swift compatibility checks in `.github/workflows/ci.yml` run on the
+`macos-15` arm64 image with its default Swift toolchain. The job reports
+the active toolchain and runs the Swift E2E fixture. Hosted results are
 available after the workflow is pushed and run; a local pass validates only the local host.
 The fixture checks both test frameworks, aggregated parameterized test successes and
 failures, coverage thresholds, direct and transitive dependency lock enforcement,
 executable packaging, and simulated releases. Releases in this suite never publish
-to GitHub. Real Swift integration remains opt-in for local `make test` runs.
+to GitHub. Real Swift integration remains opt-in for local `gh flarebyte e2e` runs.
 
 ### Kotlin/JVM with Gradle
 
@@ -782,7 +781,8 @@ executables, archives, and optional checksums. No npm publishing occurs.
 
 Run `gh flarebyte format`, `gh flarebyte lint`, `gh flarebyte test`, and
 `gh flarebyte cov --min 80` from the project root, then `gh flarebyte build`.
-For this repository's real npm/tsx and Bun CLI integration checks, run `make test-typescript-e2e`.
+For this repository's real npm/tsx and Bun CLI integration checks, run
+`GH_FLAREBYTE_TYPESCRIPT_E2E=1 gh flarebyte e2e`.
 That fixture exercises library verification and native CLI execution, coverage policies,
 failure handling, checksums, and simulated releases. It runs on macOS in CI; local passes
 validate the local host, while hosted results are available after the workflow runs.
@@ -815,6 +815,18 @@ Both commands execute with the repository root as their working directory. Files
 configured folders must remain inside the repository, including after resolving symlinks.
 Scripts must remain inside their script folder.
 
+`gh flarebyte lint` and `gh flarebyte format` also process the configured
+E2E folder. Bun suites use Biome, and Python suites use Ruff. The commands
+look for `node_modules/.bin/biome` or a Ruff executable in `.venv` in the
+suite folder first, then in the repository root, then on `PATH`. They execute
+installed tools directly and use each tool's config discovery and defaults.
+
+`gh flarebyte format` also formats root-level Markdown with Biome even when
+E2E is unconfigured. It looks for Biome in the repository root's
+`node_modules/.bin`, then on `PATH`. Run these checks from a trusted checkout
+because they can execute project-local tools. On macOS, install a missing
+tool with `brew install biome` or `brew install ruff`.
+
 Like `gh flarebyte test`, `gh flarebyte e2e` uses `devOutput.color`, `style`,
 and `showPassed`. Summary mode prints a line such as
 `TEST PASS duration=715ms tests=10 failed=0 skipped=1`. The `per_test` style adds
@@ -843,6 +855,33 @@ Python e2e uses standard-library `unittest` discovery of `test_*.py`, with the u
 package discovery rules for subdirectories. Empty suites fail. No additional test
 framework is required. Building the application under test belongs in the suite or
 an explicitly invoked preparation script.
+
+## Generate decision and design documentation
+
+Run `gh flarebyte doc` from the repository root. It searches `doc` recursively
+for `*.seer.cue` decision manifests and `*.flyb.cue` design manifests. It validates
+and generates Seer reports first, then validates and generates Flyb reports.
+Plain `.cue` files can serve as supporting inputs. The command fails if it
+finds zero matching manifests.
+
+The optional `doc` section in `.gh-flarebyte.cue` sets one search root for both
+tools. Relative paths are resolved from the config directory.
+
+```cue
+doc: {
+	inputDir: "doc"
+}
+```
+
+Run `doc` with trusted manifests. The generators read inputs and write reports
+to paths declared by each manifest, which can include paths outside the
+checkout. Review input and report paths before running it in a new checkout.
+The command uses the shared `devOutput.color` and `devOutput.showPassed` settings.
+
+Install the tools you use on macOS with Homebrew.
+
+- Seer uses `brew install flarebyte/tap/baldrick-seer`. [Seer documentation](https://github.com/flarebyte/baldrick-seer#readme)
+- Flyb uses `brew install flarebyte/tap/baldrick-flying-buttress`. [Flyb documentation](https://github.com/flarebyte/baldrick-flying-buttress#readme)
 
 ## Metadata pipelines
 
@@ -879,7 +918,7 @@ downloads remain controlled by those pipelines, even when `maat` is installed.
 
 ## Carbon-copy checks
 
-Run `gh flarebyte cc` from the repository root (or `make dup` in this checkout).
+Run `gh flarebyte cc` from the repository root.
 Install [jscpd](https://github.com/kucherenko/jscpd) v4 or v5 on your PATH first:
 `brew install jscpd` on macOS or Linux with Homebrew. See the
 [official installation guide](https://jscpd.dev/start/installation) for other Linux options.
@@ -932,7 +971,7 @@ output. An empty report succeeds.
 
 ## CI coverage budget
 
-The [contributor guide](CONTRIBUTING.md#ci-coverage-budget) describes the eight-job compatibility matrix, including macOS and Linux Kotlin checks.
+The [contributor guide](CONTRIBUTING.md#ci-coverage-budget) describes the five macOS test jobs.
 
 ## Manual GitHub releases
 

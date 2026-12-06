@@ -1,0 +1,13 @@
+locator: internal/config/doc.go
+meta:
+  architecture_notes: The same configured input root is used for Flyb and Seer discovery.
+  function_list:
+    - parseDoc
+  import_files_list:
+    - fmt
+    - strings
+  language: go
+  purpose: Resolve the optional documentation manifest directory.
+  responsibilities:
+    - Default the input directory to doc when the section is omitted.
+    - Validate the configured inputDir and reject unsupported keys.

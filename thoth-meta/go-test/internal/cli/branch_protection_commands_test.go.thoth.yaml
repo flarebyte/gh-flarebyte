@@ -1,5 +1,6 @@
 locator: internal/cli/branch_protection_commands_test.go
 meta:
+  architecture_notes: Remote reads and writes are replaced with stubs so the tests can inspect planned changes and command output locally.
   function_list:
     - TestBranchProtectionAudit
     - TestBranchProtectionAuditDisabled
@@ -18,3 +19,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify repository command behavior for managed branch rulesets.
+  responsibilities:
+    - Exercise update planning, deletion confirmation, failure reporting, and audit drift.
+    - Check omission and disabled-policy behavior through the user-facing commands.

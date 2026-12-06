@@ -1,5 +1,6 @@
 locator: internal/cli/swift_dev.go
 meta:
+  architecture_notes: SwiftPM invocation and report normalization feed common CLI result rendering.
   function_list:
     - runSwiftCov
     - runSwiftTest
@@ -15,3 +16,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Run SwiftPM developer commands with shared output and coverage policies.
+  responsibilities:
+    - Dispatch format, lint, test, and coverage operations for the selected Swift project.
+    - Collect test events and scoped line coverage and apply the configured policy.

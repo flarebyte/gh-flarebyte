@@ -1,0 +1,17 @@
+locator: internal/cli/diff_collect.go
+meta:
+  architecture_notes: The baseline is fixed to a commit and the final checks detect repository or inspected-file changes during collection.
+  function_list:
+    - collectDiff
+  import_files_list:
+    - context
+    - fmt
+    - strings
+    - time
+  language: go
+  method_list:
+    - diffSummaryaddFile
+  purpose: Assemble a baseline-to-working-tree report and verify its consistency.
+  responsibilities:
+    - Resolve the requested baseline and collect per-file reports after disabling Git filters.
+    - Accumulate change counts and enrich the report with metadata before verifying the snapshot.

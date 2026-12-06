@@ -52,4 +52,4 @@ The current developer flows do not invoke Flutter or `dart compile exe`.
 Command routing, build/release gates, output, and coverage policies have Go tests
 under [internal/cli](../../internal/cli). The
 [Dart E2E fixture](../../e2e/dart.test.ts) uses a stub Dart executable;
-`make test-dart-e2e` does not verify against a real Dart SDK.
+The Dart fixture in `gh flarebyte e2e` uses a stub Dart executable.

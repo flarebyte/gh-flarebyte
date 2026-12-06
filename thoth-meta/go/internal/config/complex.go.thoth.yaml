@@ -1,5 +1,6 @@
 locator: internal/config/complex.go
 meta:
+  architecture_notes: The config parser validates report limits while the command owns ranking and rendering.
   function_list:
     - complexInt
     - isComplexLabel
@@ -12,3 +13,7 @@ meta:
     - strings
     - text/scanner
   language: go
+  purpose: Parse settings for the file complexity report.
+  responsibilities:
+    - Read per-language file caps and the minimum code-line filter.
+    - Reject unsupported settings and invalid bounds before scanning.

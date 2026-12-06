@@ -1,5 +1,6 @@
 locator: internal/cli/complex_test.go
 meta:
+  architecture_notes: Stubbed scc reports test command policy independently of scanner version and installed languages.
   function_list:
     - TestComplexCommand
     - TestComplexCustomScopeAndMainLanguage
@@ -16,3 +17,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify complexity scanning, ranking, and output formats.
+  responsibilities:
+    - Check report caps, row ordering, and supported output encodings.
+    - Exercise scanner errors, empty results, and configured source scopes.

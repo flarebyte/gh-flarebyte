@@ -1,5 +1,6 @@
 locator: script/test_release_preflight.py
 meta:
+  architecture_notes: Fake HTTP connections and temporary artifact fixtures exercise read-only preflight without contacting GitHub.
   class_list:
     - FakeGitHub
     - ReleasePreflightTests
@@ -29,6 +30,10 @@ meta:
     - ReleasePreflightTests.test_preflight_resolves_version_without_input_and_exports_it_for_publish
     - ReleasePreflightTests.test_published_and_draft_releases_are_rejected_on_later_pages
     - ReleasePreflightTests.test_version_source_matches_existing_nested_yaml_and_json
+  purpose: Verify that release preflight checks versions and artifacts before publication.
+  responsibilities:
+    - Exercise release and tag lookups, version resolution, and CI output handling.
+    - Reject malformed API data, failed requests, and invalid artifact checksum manifests.
   testcase_titles_list:
     - ReleasePreflightTests.test_api_destination_is_fixed_and_token_is_only_sent_over_https
     - ReleasePreflightTests.test_api_errors_do_not_count_as_available

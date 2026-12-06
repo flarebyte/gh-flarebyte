@@ -1,5 +1,6 @@
 locator: internal/cli/kotlin_dev.go
 meta:
+  architecture_notes: Gradle project setup and JUnit or JaCoCo parsing live in separate adapters.
   function_list:
     - runKotlinDev
   import_files_list:
@@ -10,3 +11,7 @@ meta:
     - path/filepath
     - time
   language: go
+  purpose: Run Kotlin developer commands with shared output and coverage policy.
+  responsibilities:
+    - Dispatch formatting, linting, tests, and coverage through Gradle.
+    - Apply reporting preferences and coverage thresholds to fresh project reports.

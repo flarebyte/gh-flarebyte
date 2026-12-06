@@ -13,41 +13,45 @@ Use Go 1.24.1 or newer (see [go.mod](go.mod)), GNU Make or compatible `make`, an
 3.11+; CI uses Python 3.12. The core Go CLI can be built without the optional language
 SDKs or GitHub credentials.
 
-Run these commands from the repository root:
+Install Ruff with `brew install ruff` for the Python E2E lint and format checks.
+Install Biome with `make biome-deps` for the locked local version. Its
+launcher requires Node.js on `PATH`. The standalone `brew install biome`
+version can also run the root Markdown formatter without Node.js when
+there is no local launcher. The `make lint-json` and `make format-json`
+targets use the locked Biome for the two root JSON files. Ruff's suite
+configuration excludes fixture inputs and preserves formatting in files
+synced from Baldrick Reserve.
+
+Run the installed GitHub CLI extension from the repository root.
 
 ```sh
-make build-go
-.e2e-bin/gh-flarebyte --help
-.e2e-bin/gh-flarebyte config validate
+gh flarebyte config validate
+gh flarebyte format
+gh flarebyte lint
+gh flarebyte test
+gh flarebyte e2e
+gh flarebyte cov
 ```
 
-Use `.e2e-bin/gh-flarebyte` to run the current checkout. The Makefile builds there;
-`gh flarebyte` invokes whichever version is installed as a GitHub CLI extension.
-Builds use repository-local Go caches. Developer commands inherit their caller's
-environment, so keep those cache paths when running checks:
+The Go commands inherit the caller's environment. To keep their caches in the
+checkout, set `GOCACHE="$PWD/.gocache"` and `GOMODCACHE="$PWD/.gomodcache"` in
+your shell environment. The E2E suite covers the Python repository, smoke, and
+stub tests. Real language integrations are opt-in.
 
-```sh
-export GOCACHE="$PWD/.gocache"
-export GOMODCACHE="$PWD/.gomodcache"
-make e2e-deps
-make test
-make lint
-python3 -m unittest discover -s script -p 'test_*.py'
-```
+Run `make build-go` and use `.e2e-bin/gh-flarebyte` when testing CLI changes in
+the current checkout or when the installed version lacks a command. CI uses
+this binary to exercise the code under review.
+The release-preflight tests run with
+`python3 -m unittest discover -s script -p 'test_*.py'`.
 
-`make e2e-deps` installs locked Bun dependencies for Biome. Go may download module
-dependencies when building or testing. `make test` runs Go tests, the Python repository organisation checks, and the Bun smoke and stub suites.
-Real language integrations are opt-in. `make lint` runs Go vet and
-Biome. `make format` formats Go and Biome-managed files; `make review` formats before
-running tests and lint. For focused Go tests, for example:
+For focused Go tests, for example:
 
 ```sh
 go test ./internal/config
 go test ./internal/cli -run 'TestKotlin|TestLanguageDeveloperContract'
 ```
 
-`make coverage` runs configured coverage checks; `make test-race` runs Go's race
-detector. Use `make check-tools` for executable discovery and `make install-tools-help`
+`make test-race` runs Go's race detector. Use `make check-tools` for executable discovery and `make install-tools-help`
 for optional tooling guidance. Integration prerequisites are listed below. Installing
 or running the CLI does not require the SDKs for every supported language.
 
@@ -70,56 +74,55 @@ change, keep help, config validation, README examples, and the shared contract t
 consistent; add real-toolchain coverage in the corresponding fixture when needed.
 
 [Design notes](doc/design/gh-flarebyte.md) are generated from
-[app.cue](doc/design-meta/app.cue) and its example inputs. Change the authored inputs
-and use `make doc-design` (requires `flyb`) to validate and regenerate them. Do not
-hand-edit generated Markdown. `make thoth-meta` refreshes code metadata with `thoth`.
+[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. Change the authored inputs
+and run `gh flarebyte doc` with Flyb installed to regenerate them. Use
+`gh flarebyte meta` to refresh code metadata.
 
 ## Makefile shortcuts
 
 - `make build-go` builds the local CLI binary at `.e2e-bin/gh-flarebyte`.
-- `make release` runs `.e2e-bin/gh-flarebyte release` (it depends on `build-go`).
-- `GH_FLAREBYTE_FAKE_RELEASE=1 make release` runs the release flow in fake mode (no GitHub mutation).
-- `make review` finishes formatting before running tests and lint, including with `make -j`.
-- `make e2e` runs the repository organisation checks and the Bun smoke and stub suites.
-- `make test-repo-organisation` or `gh flarebyte e2e` runs the Python repository organisation suite.
-- `make test-dart-e2e` runs the Dart stub fixture alone.
-- `make test-integrations` runs all real Python, Rust, Swift, TypeScript, and Kotlin fixtures; these remain opt-in.
-- `make e2e-deps` installs dependencies from `bun.lock`; formatting and lint use the locked local Biome.
-- The legacy `*-dart` shortcuts and `review-dart` follow the root `.gh-flarebyte.cue`; they do not select Dart. This repository configures Go.
-- `make check-tools` reports executable availability; `biome` checks the local installation and `npx` is the launcher used for jscpd.
-- `make doc-decision` is a legacy target whose generation script is currently absent.
-- `make test-python-e2e` runs the real uv fixture (requires uv and an installed Python 3; may download dependencies).
-- `make test-rust-e2e` runs the real Rust workspace fixture (requires Cargo, rustfmt, Clippy, cargo-llvm-cov, and llvm-tools-preview; may access crates.io).
-- `make test-swift-e2e` runs the real SwiftPM fixture (requires Swift 6+ and its SDK).
-- `make test-kotlin-e2e` runs the real Kotlin/JVM Gradle library and CLI fixture (requires JDK 21; downloads pinned Gradle and locked dependencies).
-- `make test-typescript-e2e` runs the real TypeScript library and CLI fixture (requires Node 24+, npm, and Bun 1.3.6+ and may download locked dependencies).
+- `make biome-deps` installs the local Biome version from `bun.lock`.
+- `make check-tools` reports executable availability, including the local Biome and the installed `jscpd` used by `gh flarebyte cc`.
+
+## Optional integrations
+
+`gh flarebyte e2e` always runs the default tests, including the Dart stub.
+Enable any real-toolchain suite by setting its environment variable to `1`.
+
+```sh
+GH_FLAREBYTE_SWIFT_E2E=1 gh flarebyte e2e
+```
+
+| Variable | Prerequisites |
+|---|---|
+| `GH_FLAREBYTE_PYTHON_E2E` | uv and Python 3 |
+| `GH_FLAREBYTE_RUST_E2E` | Cargo, rustfmt, Clippy, cargo-llvm-cov, and llvm-tools-preview |
+| `GH_FLAREBYTE_SWIFT_E2E` | Swift 6+ and its SDK |
+| `GH_FLAREBYTE_TYPESCRIPT_E2E` | Node 24+, npm, and Bun 1.3.6+ |
+| `GH_FLAREBYTE_KOTLIN_E2E` | JDK 21 and the Gradle wrapper's locked dependencies |
 
 ## CI coverage budget
 
 The compatibility workflow runs on pull requests, pushes to `main`, and manual dispatch.
-There are **8 jobs per PR/push: 6 macOS and 2 Linux**, within the budget of at most 8.
-Go tests run once in the core job, including the shared contracts for all seven languages.
-The core job also runs the Python release-preflight unit tests.
+Each PR or push runs **five test jobs** and an aggregate gate on `macos-15`.
+Go tests run once in the core job, including the shared contracts for all seven
+languages. The core job also runs the Python release-preflight unit tests.
 
-| Checks | macOS arm64 | Linux amd64 | Jobs |
-|---|---|---|---|
-| Swift integration | Xcode 16.2 (`macos-15`) and 27.2 (`xcode-27`) | Swift 6.2.4 | 3 |
-| Rust and Kotlin integration | Stable Rust; JDK 21 / Gradle JVM | Stable Rust; JDK 21 / Gradle JVM | 2 |
-| Python integration | Python 3.12 with uv | — | 1 |
-| TypeScript integration | npm/tsx library and native Bun CLI | — | 1 |
-| Core Go and default E2E | Go from `go.mod`; includes Dart stub tests | — | 1 |
-| **Total** | **6** | **2** | **8** |
+| Check | Toolchain |
+|---|---|
+| Swift integration | Runner's default Swift toolchain |
+| Rust and Kotlin integration | Stable Rust and JDK 21 with Gradle |
+| Python integration | Python 3.12 with uv |
+| TypeScript integration | npm/tsx library and native Bun CLI |
+| Core Go and default E2E | Go from `go.mod` and the Dart stub |
 
-`.github/workflows/ci.yml` owns all eight combinations, including Swift. Each integration job runs the
-existing Makefile fixture with simulated releases. Dart currently has stub coverage;
-this matrix does not claim real Dart SDK integration. Swift Intel macOS, Linux arm64,
-and a full OS/toolchain cross-product are outside this routine CI selection.
-The count measures platform/toolchain jobs; each job contains multiple assertions.
+Each integration job enables its fixtures and runs `e2e` with the checkout
+binary. Release scenarios are simulated.
 The Kotlin jobs cache Gradle downloads by platform and fixture build inputs.
 The Swift fixture reports CLI command timings and runs its direct and transitive
-dependency checks concurrently in separate fixture directories.
+dependency checks sequentially in separate fixture directories.
 A final `CI passed` job depends on every CI job and fails unless all dependencies
-succeed, including matrix jobs. When adding a CI job, also add its job ID to
+succeed. When adding a CI job, also add its job ID to
 `ci-passed.needs`. Keep manual release jobs outside this workflow.
 Test CLI builds omit optional Go VCS stamping, checkout credentials are not persisted,
 and repository permissions remain read-only.
@@ -150,12 +153,17 @@ Select the default branch; there are no version or draft inputs. Bump and commit
 that version through `.gh-flarebyte.cue`'s `release.versionSource`, just like the CLI,
 and adds the configured tag prefix automatically.
 The workflow must first be present on the default branch to appear in the Actions UI.
+Release builds use the supported Go patch version pinned in the workflow.
+The module's minimum Go version remains in `go.mod`. The release workflow
+verifies Ruff's wheel against the committed hashes in
+[requirements-release.txt](.github/requirements-release.txt).
 
 The workflow runs these stages in order:
 
 1. Run the release-preflight unit tests, resolve the version from the configured file,
    and check that the configured tag and visible GitHub releases do not already exist.
-2. Run `make lint test`. Any failure blocks the release.
+2. Run lint, unit tests, and E2E tests against the checkout binary, along with
+   the repository JSON checks. Any failure blocks the release.
 3. Build the configured CLI targets and checksums through `gh-flarebyte build`.
 4. Transfer those artifacts to a separate publishing job, recheck the resolved version,
    tested commit, and availability, then verify checksums and unique asset filenames.
@@ -174,7 +182,7 @@ to PyPI, crates.io, or another package registry. Builds use the existing release
 the manual workflow currently requires generated release notes, artifacts, and checksums.
 Only the publishing job has `contents: write`, checkout credentials are not retained,
 and concurrent release attempts are serialized. These two manual jobs are separate from
-the eight automatic compatibility jobs and add no jobs to pull-request or push runs.
+the five automatic test jobs and their aggregate gate and add no jobs to pull-request or push runs.
 
 The standard-library Python preflight can also be run read-only locally with Python 3.11+:
 

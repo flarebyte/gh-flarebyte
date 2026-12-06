@@ -1,5 +1,6 @@
 locator: internal/cli/kotlin_test.go
 meta:
+  architecture_notes: A stubbed Gradle adapter uses temporary ZIP and report fixtures to exercise orchestration without a JVM.
   function_list:
     - TestKotlinBuildAndRelease
     - TestKotlinBuildRunTestsFalse
@@ -23,3 +24,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify Kotlin developer commands, fresh reports, and JVM release assets.
+  responsibilities:
+    - Exercise Gradle report validation, build flags, and Kotlin toolchain prerequisites.
+    - Check distribution safety, test gating, and fresh release staging.

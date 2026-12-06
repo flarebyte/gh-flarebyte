@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_technical_design.py
 meta:
+  architecture_notes: This shared check verifies documentation navigation entirely from working-tree files.
   class_list:
     - TechnicalDesignTest
   function_list: []
@@ -10,5 +11,9 @@ meta:
   language: python
   method_list:
     - TechnicalDesignTest.test_technical_design_is_discoverable
+  purpose: Verify that readers can discover the technical design document.
+  responsibilities:
+    - Require a design file with a top-level heading.
+    - Check that user and contributor guides link to the design.
   testcase_titles_list:
     - TechnicalDesignTest.test_technical_design_is_discoverable

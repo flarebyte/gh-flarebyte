@@ -1,8 +1,13 @@
 locator: internal/config/cc_test.go
 meta:
+  architecture_notes: Inline CUE snippets test config parsing without invoking jscpd.
   function_list:
     - TestCCConfiguration
   import_files_list:
     - os
     - testing
   language: go
+  purpose: Verify duplicate-code scanner settings in project configuration.
+  responsibilities:
+    - Exercise the default and valid positive minimum-line values.
+    - Reject malformed objects, unknown keys, and invalid thresholds.

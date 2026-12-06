@@ -1,5 +1,6 @@
 locator: internal/cli/typescript_edge_test.go
 meta:
+  architecture_notes: Stubbed project tools and targeted report fixtures cover failure paths independently of real package installations.
   function_list:
     - TestTypeScriptBuildFailureGates
     - TestTypeScriptCoverageSourceSelection
@@ -16,3 +17,7 @@ meta:
     - strings
     - testing
   language: go
+  purpose: Verify TypeScript validation, reporting, and failure gates.
+  responsibilities:
+    - Reject invalid project manifests and malformed or inconsistent reports.
+    - Verify source selection and block packaging when required build steps fail.

@@ -1,5 +1,6 @@
 locator: internal/cli/diff_metadata.go
 meta:
+  architecture_notes: The comparison reads existing metadata files and Git objects without invoking metadata pipelines.
   function_list:
     - parseDiffMetadata
   import_files_list:
@@ -18,3 +19,7 @@ meta:
   language: go
   method_list:
     - diffGitenrichMetadata
+  purpose: Attach existing Thoth metadata to changed file entries.
+  responsibilities:
+    - Index metadata documents by source locator and attach matching records to changed paths.
+    - Validate YAML and fall back to committed metadata when the working tree has no match.

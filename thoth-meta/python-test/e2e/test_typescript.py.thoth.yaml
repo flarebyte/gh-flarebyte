@@ -1,0 +1,20 @@
+locator: e2e/test_typescript.py
+meta:
+  architecture_notes: The opt-in suite retains Node and Bun inside the language fixture even though the test runner is Python.
+  class_list:
+    - TypeScriptIntegrationTest
+  function_list:
+    - TypeScriptIntegrationTest.test_library_and_cli_artifacts_reports_and_failures.run
+  import_files_list:
+    - hashlib
+    - helpers
+    - shutil
+  language: python
+  method_list:
+    - TypeScriptIntegrationTest.test_library_and_cli_artifacts_reports_and_failures
+  purpose: Exercise TypeScript library verification and host CLI packaging with real tools.
+  responsibilities:
+    - Check npm tests, linting, coverage, and dependency locks in a copied project.
+    - Build and run a Bun executable, verify checksums, and simulate release output.
+  testcase_titles_list:
+    - TypeScriptIntegrationTest.test_library_and_cli_artifacts_reports_and_failures

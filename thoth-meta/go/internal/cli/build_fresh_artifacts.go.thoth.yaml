@@ -1,5 +1,6 @@
 locator: internal/cli/build_fresh_artifacts.go
 meta:
+  architecture_notes: The checksum manifest uses output-directory-relative paths and rejects an output path shared with an artifact.
   function_list:
     - packageTargetBinary
     - writeArtifactChecksums
@@ -11,3 +12,7 @@ meta:
     - sort
     - strings
   language: go
+  purpose: Produce archives, executables, and checksums from fresh native build outputs.
+  responsibilities:
+    - Apply target-specific executable and archive naming and placement.
+    - Hash the explicit artifact list and write a sorted checksum manifest.

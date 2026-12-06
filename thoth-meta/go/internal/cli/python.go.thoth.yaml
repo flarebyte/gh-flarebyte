@@ -1,5 +1,6 @@
 locator: internal/cli/python.go
 meta:
+  architecture_notes: Locked uv tool execution is separated from report parsing and artifact release staging.
   function_list:
     - buildPythonPackage
     - preparePython
@@ -18,3 +19,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Run Python 3 project workflows through uv using shared configuration and output policies.
+  responsibilities:
+    - Validate the Python project, lockfile, and interpreter before running developer tools.
+    - Collect test and coverage results and build fresh Python package artifacts.

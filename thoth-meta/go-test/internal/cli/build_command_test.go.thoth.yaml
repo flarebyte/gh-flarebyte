@@ -1,0 +1,28 @@
+locator: internal/cli/build_command_test.go
+meta:
+  architecture_notes: Replace build functions with stubs to test orchestration without external toolchains.
+  function_list:
+    - TestRunBuildDartLibraryModeFailure
+    - TestRunBuildDartLibraryModeSuccess
+    - TestRunBuildFailureIncludesUnderlyingError
+    - TestRunBuildFailurePrintsGoEnvAndCommand
+    - TestRunBuildLibraryModePassesCGOConfig
+    - TestRunBuildLibraryModeSuccess
+    - TestRunBuildRejectsUnknownConfiguredTargetFilter
+    - TestRunBuildSuccessWritesChecksumAndSummary
+    - TestRunBuildUsesConfiguredMainPackage
+    - TestRunBuildWithoutSuffixUsesTargetSubdirsForMultipleTargets
+    - noSuffixBuildConfig
+    - setupBuildTargetAndPackagingStubs
+    - withoutReleaseArtifacts
+  import_files_list:
+    - bytes
+    - errors
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go
+  purpose: Verify build command target selection, library validation, artifacts, and diagnostics.
+  responsibilities: Exercise Go and Dart build modes, artifact checksums, and build failure diagnostics.

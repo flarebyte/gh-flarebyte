@@ -1,0 +1,19 @@
+locator: internal/cli/rust_reports_test.go
+meta:
+  architecture_notes: Direct parser fixtures complement CLI cases driven by a stubbed Cargo runtime.
+  function_list:
+    - TestRustCoveragePolicy
+    - TestRustCustomHarness
+    - TestRustReports
+  import_files_list:
+    - bytes
+    - fmt
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go
+  purpose: Verify Rust harness parsing, LCOV, and coverage policy.
+  responsibilities:
+    - Check standard harness outcomes and custom harness fallback behavior.
+    - Validate LCOV records, source scoping, and coverage thresholds.

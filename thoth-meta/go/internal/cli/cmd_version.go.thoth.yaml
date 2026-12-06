@@ -1,5 +1,6 @@
 locator: internal/cli/cmd_version.go
 meta:
+  architecture_notes: The committed comparison reads Git objects and resolves inherited Cargo workspace versions from the same commit.
   function_list:
     - latestReleaseTag
     - newVersionCobraCommand
@@ -20,3 +21,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Compare the configured release version with committed main and show the latest GitHub release.
+  responsibilities:
+    - Resolve the checkout's version and read the equivalent committed source from main.
+    - Fail when a feature branch keeps main's version and show the latest release when available.

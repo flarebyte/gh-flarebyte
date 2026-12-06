@@ -1,5 +1,6 @@
 locator: internal/cli/cc.go
 meta:
+  architecture_notes: The scanner uses scratch output for its report so the command can inspect results without adding files to the project.
   function_list:
     - ccDiagnostic
     - ccIgnores
@@ -21,3 +22,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Find duplicated source code with the installed jscpd scanner.
+  responsibilities:
+    - Run the scanner with repository exclusions and parse its JSON report.
+    - Print bounded, deterministic duplicate locations and report duplicate findings as failure.

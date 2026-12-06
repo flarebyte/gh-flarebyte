@@ -1,5 +1,6 @@
 locator: internal/cli/tooling.go
 meta:
+  architecture_notes: Script arguments are passed directly to the selected runtime, with dependency preparation preceding invocation.
   function_list:
     - containedPath
     - executeTooling
@@ -18,3 +19,7 @@ meta:
     - strings
     - time
   language: go
+  purpose: Execute configured scripts and end-to-end suites independently of the build language.
+  responsibilities:
+    - Resolve repository-contained source and dependency roots and prepare locked dependencies.
+    - Invoke the configured Bun or Python runtime and handle child exit status.

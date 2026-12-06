@@ -1,0 +1,23 @@
+locator: internal/cli/swift_build_test.go
+meta:
+  architecture_notes: Tests use shared SwiftPM stubs to inspect the packaging contract without a platform SDK.
+  function_list:
+    - TestSwiftBuildAndFreshRelease
+    - TestSwiftBuildStopsBeforePackaging
+    - TestSwiftHostTargetMapping
+    - TestSwiftInvalidTargetDoesNotRequireToolchain
+    - TestSwiftRejectsIncompleteBinaryAssets
+    - TestSwiftSelectionAndTargets
+  import_files_list:
+    - bytes
+    - encoding/json
+    - fmt
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go
+  purpose: Verify SwiftPM build selection, artifacts, and release checks.
+  responsibilities:
+    - Check executable and root-target selection, host mapping, and invalid target handling.
+    - Exercise fresh release artifacts, checksums, and build packaging failure gates.

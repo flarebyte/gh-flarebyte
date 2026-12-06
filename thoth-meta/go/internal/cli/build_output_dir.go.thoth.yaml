@@ -1,7 +1,12 @@
 locator: internal/cli/build_output_dir.go
 meta:
+  architecture_notes: The build workflow chooses the destination before naming or writing individual artifacts.
   function_list:
     - prepareBuildOutputDir
   import_files_list:
     - os
   language: go
+  purpose: Prepare the destination for native build artifacts.
+  responsibilities:
+    - Select the configured output directory or use the explicit override.
+    - Create the selected directory and propagate filesystem errors.

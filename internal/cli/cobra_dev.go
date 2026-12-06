@@ -102,6 +102,7 @@ func newCobraRoot(stdout, stderr io.Writer) *cobra.Command {
 		newCCCobraCommand(stdout, stderr),
 		newComplexCobraCommand(stdout, stderr),
 		newMetaCobraCommand(stdout, stderr),
+		newDocCobraCommand(stdout, stderr),
 		newDiffCobraCommand(stdout, stderr),
 		newReleaseCobraCommand(stdout, stderr),
 		newVersionCobraCommand(stdout, stderr),

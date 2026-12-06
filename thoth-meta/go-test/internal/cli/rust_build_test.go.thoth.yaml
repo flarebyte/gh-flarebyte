@@ -1,0 +1,21 @@
+locator: internal/cli/rust_build_test.go
+meta:
+  architecture_notes: Stubbed Cargo commands produce controlled artifacts for testing target-specific staging.
+  function_list:
+    - TestRustBuildModes
+    - TestRustBuildStopsOnTestFailure
+    - TestRustMultiTargetStaging
+    - TestRustReleaseFreshAssets
+  import_files_list:
+    - bytes
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go
+  purpose: Verify Cargo build modes, artifact staging, and release checks.
+  responsibilities:
+    - Exercise library, crate, and binary builds and their artifact placement.
+    - Check fresh release assets and stop packaging when tests fail.

@@ -1,5 +1,6 @@
 locator: e2e/repo_organisation/test_thoth_meta.py
 meta:
+  architecture_notes: The check reads local Git and metadata state without running the analyzers or synchronizing files.
   class_list:
     - ThothMetaTest
   function_list: []
@@ -13,6 +14,10 @@ meta:
     - ThothMetaTest.test_go_metadata_count_matches_source_count
     - ThothMetaTest.test_metadata_and_pipeline_files_exist
     - ThothMetaTest.test_sync_maps_pipelines_from_reserve
+  purpose: Verify the repository's Thoth metadata layout and pipeline wiring.
+  responsibilities:
+    - Compare the count of production Go source files and corresponding records.
+    - Require the managed pipeline files and their Baldrick Reserve sync mappings.
   testcase_titles_list:
     - ThothMetaTest.test_go_metadata_count_matches_source_count
     - ThothMetaTest.test_metadata_and_pipeline_files_exist

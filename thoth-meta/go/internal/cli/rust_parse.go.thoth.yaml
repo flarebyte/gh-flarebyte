@@ -1,5 +1,6 @@
 locator: internal/cli/rust_parse.go
 meta:
+  architecture_notes: Structured Cargo messages identify the executable rather than a guessed target output path.
   function_list:
     - parseRustCoverage
     - parseRustTests
@@ -13,3 +14,7 @@ meta:
     - strconv
     - strings
   language: go
+  purpose: Interpret Rust harness reports, Cargo compiler messages, and LCOV.
+  responsibilities:
+    - Extract test events and find the compiler's selected executable artifact.
+    - Aggregate covered and found lines for scoped Rust source files.
