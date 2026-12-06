@@ -22,7 +22,7 @@ type DocConfig struct {
 	InputDir string `json:"inputDir"`
 }
 
-const DefaultDocInputDir = "doc/design-meta"
+const DefaultDocInputDir = "doc"
 
 type Config struct {
 	Doc        DocConfig        `json:"doc"`

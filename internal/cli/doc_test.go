@@ -39,20 +39,21 @@ func TestDocCommand(t *testing.T) {
 				t.Setenv("NO_COLOR", "1")
 			}
 			t.Setenv("FLYB_FAIL_PHASE", tc.failPhase)
-			inputDir := "doc/design-meta"
+			inputDir := "doc"
 			if strings.Contains(tc.config, "inputDir") {
 				inputDir = "custom meta"
 			}
 			if tc.config != "" {
 				writeDocFixture(t, ".gh-flarebyte.cue", testConfigCue()+"\n"+tc.config+"\n", 0o644)
 			}
-			names := []string{"examples/skip.cue", "skip.txt"}
+			names := []string{"design-meta/app.cue", "design-meta/examples/skip.cue", "skip.cue", "skip.txt"}
 			if !tc.noManifests {
-				names = append(names, "other.flyb.cue", "app.cue")
+				names = append(names, "nested/deeper/other.flyb.cue", "design-meta/app.flyb.cue")
 			}
 			for _, name := range names {
 				writeDocFixture(t, filepath.Join(inputDir, name), "", 0o644)
 			}
+			writeDocFixture(t, "outside/skip.flyb.cue", "", 0o644)
 			if !tc.missing {
 				writeDocFixture(t, "flyb", `#!/bin/sh
 for arg do manifest=$arg; done
@@ -69,9 +70,9 @@ fi
 				t.Fatalf("exit = %d, want %d; stderr = %s", result.ExitCode, tc.code, &stderr)
 			}
 			if tc.code == ExitOK || tc.failPhase != "" {
-				want := "validate app.cue\nvalidate other.flyb.cue\n"
+				want := "validate app.flyb.cue\nvalidate other.flyb.cue\n"
 				if tc.failPhase != "validate" {
-					want += "generate app.cue\ngenerate other.flyb.cue\n"
+					want += "generate app.flyb.cue\ngenerate other.flyb.cue\n"
 				}
 				expected := want
 				if tc.code == ExitOK && tc.status != "" {

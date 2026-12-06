@@ -70,7 +70,7 @@ change, keep help, config validation, README examples, and the shared contract t
 consistent; add real-toolchain coverage in the corresponding fixture when needed.
 
 [Design notes](doc/design/gh-flarebyte.md) are generated from
-[app.cue](doc/design-meta/app.cue) and its example inputs. Change the authored inputs
+[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. Change the authored inputs
 and use `make doc-design` (requires `flyb`) to validate and regenerate them. Do not
 hand-edit generated Markdown. `make thoth-meta` refreshes code metadata with `thoth`.
 

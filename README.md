@@ -847,10 +847,10 @@ an explicitly invoked preparation script.
 
 ## Generate design Markdown
 
-Run `gh flarebyte doc` from the repository root. The command validates the
-top-level `.cue` files in `doc/design-meta` in filename order before generating
-any Markdown. Use `*.flyb.cue` for new manifests. Existing names such as
-`app.cue` also work. Subdirectories such as `examples/` are skipped.
+Run `gh flarebyte doc` from the repository root. The command searches `doc`
+recursively for `*.flyb.cue` manifests and validates them all before generating
+Markdown. Name Flyb manifests with the `.flyb.cue` suffix and use plain `.cue`
+for supporting files.
 
 To use a different input directory, set `doc: { inputDir: "design/meta" }`
 in `.gh-flarebyte.cue`. Relative paths are resolved from the config directory.

@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -83,18 +84,24 @@ func generateDesignDocs(ctx context.Context, stdout, stderr io.Writer, cfg *conf
 }
 
 func docManifests(inputDir string) ([]string, error) {
-	entries, err := os.ReadDir(inputDir)
-	if err != nil {
-		return nil, fmt.Errorf("read Flyb input directory: %w", err)
-	}
 	var manifests []string
-	for _, entry := range entries {
-		if entry.Type().IsRegular() && filepath.Ext(entry.Name()) == ".cue" {
-			manifests = append(manifests, filepath.Join(inputDir, entry.Name()))
+	err := filepath.WalkDir(inputDir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
 		}
+		if path == inputDir && !entry.IsDir() {
+			return fmt.Errorf("%q is not a directory", inputDir)
+		}
+		if entry.Type().IsRegular() && strings.HasSuffix(entry.Name(), ".flyb.cue") {
+			manifests = append(manifests, path)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("search Flyb input directory: %w", err)
 	}
 	if len(manifests) == 0 {
-		return nil, fmt.Errorf("no Flyb manifests in %q; add a top-level *.flyb.cue file", inputDir)
+		return nil, fmt.Errorf("no Flyb manifests under %q; add a *.flyb.cue file", inputDir)
 	}
 	return manifests, nil
 }
