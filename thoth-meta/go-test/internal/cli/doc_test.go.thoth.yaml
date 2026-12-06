@@ -2,6 +2,7 @@ locator: internal/cli/doc_test.go
 meta:
   function_list:
     - TestDocCommand
+    - TestDocCommandSeer
     - writeDocFixture
   import_files_list:
     - bytes

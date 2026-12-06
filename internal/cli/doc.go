@@ -1,4 +1,4 @@
-// purpose: Validate Flyb manifests and regenerate design Markdown.
+// purpose: Validate Seer and Flyb manifests and regenerate documentation.
 package cli
 
 import (
@@ -21,7 +21,7 @@ import (
 
 func newDocCobraCommand(stdout, stderr io.Writer) *cobra.Command {
 	return &cobra.Command{
-		Use: "doc", Short: "Validate Flyb manifests and generate design Markdown", Args: noExtraArgs,
+		Use: "doc", Short: "Validate Seer and Flyb manifests and generate documentation", Args: noExtraArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
@@ -37,14 +37,14 @@ func runDoc(ctx context.Context, stdout, stderr io.Writer) (result Result) {
 		DevOutput: config.DevOutputConfig{Color: "auto", ShowPassed: true},
 	}
 	defer func() { printDevResult(stdout, stderr, cfg, "doc", start, result) }()
-	if err := generateDesignDocs(ctx, stdout, stderr, &cfg); err != nil {
+	if err := generateDocs(ctx, stdout, stderr, &cfg); err != nil {
 		fmt.Fprintln(stderr, err)
 		return Result{ExitCode: ExitFailure, Err: err}
 	}
 	return Result{ExitCode: ExitOK}
 }
 
-func generateDesignDocs(ctx context.Context, stdout, stderr io.Writer, cfg *config.Config) error {
+func generateDocs(ctx context.Context, stdout, stderr io.Writer, cfg *config.Config) error {
 	configPath, err := config.ResolvePath("")
 	if err != nil {
 		return err
@@ -57,10 +57,6 @@ func generateDesignDocs(ctx context.Context, stdout, stderr io.Writer, cfg *conf
 		return err
 	}
 
-	flyb, err := exec.LookPath("flyb")
-	if err != nil {
-		return fmt.Errorf("flyb is unavailable on PATH: %w\nOn macOS, install it with brew install flarebyte/tap/baldrick-flying-buttress\nhttps://github.com/flarebyte/baldrick-flying-buttress#readme", err)
-	}
 	inputDir := cfg.Doc.InputDir
 	if !filepath.IsAbs(inputDir) {
 		inputDir = filepath.Join(filepath.Dir(configPath), inputDir)
@@ -69,22 +65,45 @@ func generateDesignDocs(ctx context.Context, stdout, stderr io.Writer, cfg *conf
 	if err != nil {
 		return err
 	}
-	for _, phase := range [][]string{{"validate"}, {"generate", "markdown"}} {
+	for _, tool := range []struct {
+		name, project string
+		generate      []string
+	}{
+		{name: "seer", project: "baldrick-seer", generate: []string{"report", "generate"}},
+		{name: "flyb", project: "baldrick-flying-buttress", generate: []string{"generate", "markdown"}},
+	} {
+		files := manifests[tool.name]
+		if len(files) == 0 {
+			continue
+		}
+		binary, err := exec.LookPath(tool.name)
+		if err != nil {
+			return fmt.Errorf("%s is unavailable on PATH: %w\nOn macOS, install it with brew install flarebyte/tap/%s\nhttps://github.com/flarebyte/%s#readme", tool.name, err, tool.project, tool.project)
+		}
+		if err := runDocPhases(ctx, stdout, stderr, tool.name, binary, files, tool.generate); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func runDocPhases(ctx context.Context, stdout, stderr io.Writer, tool, binary string, manifests, generate []string) error {
+	for _, phase := range [][]string{{"validate"}, generate} {
 		for _, manifest := range manifests {
 			args := append(append([]string{}, phase...), "--config", manifest)
-			cmd := exec.CommandContext(ctx, flyb, args...)
+			cmd := exec.CommandContext(ctx, binary, args...)
 			cmd.Stdout = stdout
 			cmd.Stderr = stderr
 			if err := cmd.Run(); err != nil {
-				return fmt.Errorf("flyb %s failed for %q: %w", phase[0], manifest, err)
+				return fmt.Errorf("%s %s failed for %q: %w", tool, strings.Join(phase, " "), manifest, err)
 			}
 		}
 	}
 	return nil
 }
 
-func docManifests(inputDir string) ([]string, error) {
-	var manifests []string
+func docManifests(inputDir string) (map[string][]string, error) {
+	manifests := make(map[string][]string)
 	err := filepath.WalkDir(inputDir, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -92,16 +111,21 @@ func docManifests(inputDir string) ([]string, error) {
 		if path == inputDir && !entry.IsDir() {
 			return fmt.Errorf("%q is not a directory", inputDir)
 		}
-		if entry.Type().IsRegular() && strings.HasSuffix(entry.Name(), ".flyb.cue") {
-			manifests = append(manifests, path)
+		if entry.Type().IsRegular() {
+			switch name := entry.Name(); {
+			case strings.HasSuffix(name, ".seer.cue"):
+				manifests["seer"] = append(manifests["seer"], path)
+			case strings.HasSuffix(name, ".flyb.cue"):
+				manifests["flyb"] = append(manifests["flyb"], path)
+			}
 		}
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("search Flyb input directory: %w", err)
+		return nil, fmt.Errorf("search documentation input directory: %w", err)
 	}
 	if len(manifests) == 0 {
-		return nil, fmt.Errorf("no Flyb manifests under %q; add a *.flyb.cue file", inputDir)
+		return nil, fmt.Errorf("no Seer or Flyb manifests under %q. Add a *.seer.cue or *.flyb.cue file", inputDir)
 	}
 	return manifests, nil
 }

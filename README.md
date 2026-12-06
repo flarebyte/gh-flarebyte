@@ -87,7 +87,7 @@ and [license](LICENSE).
 - `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs lint/static checks for the configured build language.
 - `gh flarebyte cc` finds duplicate source and test code using an installed jscpd, showing at most 10 pairs.
 - `gh flarebyte complex [--format markdown|json|yaml]` ranks files by complexity within each language.
-- `gh flarebyte doc` validates Flyb manifests and regenerates design Markdown.
+- `gh flarebyte doc` validates Seer and Flyb manifests and regenerates documentation.
 - `gh flarebyte meta` runs root-level Thoth/Maat pipelines and summarizes metadata changes.
 - `gh flarebyte diff [--against main|head] [--format markdown|json|yaml] [--context <lines>]` reports code changes with existing Thoth metadata.
 - `gh flarebyte cov [--min <percent>] [--color auto|true|false] [--failed-only]` computes coverage and can fail below a threshold.
@@ -845,20 +845,29 @@ package discovery rules for subdirectories. Empty suites fail. No additional tes
 framework is required. Building the application under test belongs in the suite or
 an explicitly invoked preparation script.
 
-## Generate design Markdown
+## Generate decision and design documentation
 
-Run `gh flarebyte doc` from the repository root. The command searches `doc`
-recursively for `*.flyb.cue` manifests and validates them all before generating
-Markdown. Name Flyb manifests with the `.flyb.cue` suffix and use plain `.cue`
-for supporting files.
+Run `gh flarebyte doc` from the repository root. It searches `doc` recursively
+for `*.seer.cue` decision manifests and `*.flyb.cue` design manifests. It validates
+and generates Seer reports first, then validates and generates Flyb reports.
+Plain `.cue` files can serve as supporting inputs.
 
-To use a different input directory, set `doc: { inputDir: "design/meta" }`
-in `.gh-flarebyte.cue`. Relative paths are resolved from the config directory.
-Each Flyb report declares its output path relative to its manifest. The command
-uses the shared `devOutput.color` and `devOutput.showPassed` settings.
+The optional `doc` section in `.gh-flarebyte.cue` sets one search root for both
+tools. Relative paths are resolved from the config directory.
 
-On macOS, install Flyb with `brew install flarebyte/tap/baldrick-flying-buttress`.
-See the [Flyb README](https://github.com/flarebyte/baldrick-flying-buttress#readme).
+```cue
+doc: {
+	inputDir: "doc"
+}
+```
+
+Each manifest declares its report output paths. The command uses the shared
+`devOutput.color` and `devOutput.showPassed` settings.
+
+Install the tools you use on macOS with Homebrew.
+
+- Seer uses `brew install flarebyte/tap/baldrick-seer`. [Seer documentation](https://github.com/flarebyte/baldrick-seer#readme)
+- Flyb uses `brew install flarebyte/tap/baldrick-flying-buttress`. [Flyb documentation](https://github.com/flarebyte/baldrick-flying-buttress#readme)
 
 ## Metadata pipelines
 

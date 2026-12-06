@@ -87,11 +87,11 @@ fi
 				t.Fatalf("missing failure summary in %q", &stderr)
 			}
 			if tc.failPhase != "" && (!strings.Contains(stderr.String(), "flyb diagnostic") ||
-				!strings.Contains(stderr.String(), "flyb "+tc.failPhase+" failed") ||
+				!strings.Contains(stderr.String(), "flyb "+tc.failPhase) ||
 				!strings.Contains(stderr.String(), "other.flyb.cue")) {
 				t.Fatalf("missing failure context in %q", &stderr)
 			}
-			if tc.noManifests && !strings.Contains(stderr.String(), "no Flyb manifests") {
+			if tc.noManifests && !strings.Contains(stderr.String(), "no Seer or Flyb manifests") {
 				t.Fatalf("missing empty-input diagnostic in %q", &stderr)
 			}
 			if tc.missing && !strings.Contains(stderr.String(), "brew install flarebyte/tap/baldrick-flying-buttress") {
@@ -108,5 +108,66 @@ func writeDocFixture(t *testing.T, path, content string, mode os.FileMode) {
 	}
 	if err := os.WriteFile(path, []byte(content), mode); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestDocCommandSeer(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("requires a shell executable")
+	}
+	const seerOutput = "seer validate a.seer.cue\nseer validate b.seer.cue\nseer report generate a.seer.cue\nseer report generate b.seer.cue\n"
+	const flybOutput = "flyb validate app.flyb.cue\nflyb generate markdown app.flyb.cue\n"
+	for _, tc := range []struct {
+		name, failPhase, output, diagnostic string
+		withFlyb, missingSeer               bool
+	}{
+		{name: "Seer only", output: seerOutput},
+		{name: "Seer runs before Flyb", withFlyb: true, output: seerOutput + flybOutput},
+		{name: "Seer missing", withFlyb: true, missingSeer: true, diagnostic: "brew install flarebyte/tap/baldrick-seer"},
+		{name: "Seer validation fails", withFlyb: true, failPhase: "validate", output: "seer validate a.seer.cue\n", diagnostic: "seer validate failed"},
+		{name: "Seer generation fails", withFlyb: true, failPhase: "report", output: "seer validate a.seer.cue\nseer validate b.seer.cue\nseer report generate a.seer.cue\n", diagnostic: "seer report generate failed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Chdir(dir)
+			t.Setenv("PATH", dir)
+			t.Setenv("NO_COLOR", "1")
+			t.Setenv("SEER_FAIL_PHASE", tc.failPhase)
+			writeDocFixture(t, ".gh-flarebyte.cue", testConfigCue()+"\ndoc: { inputDir: \"custom docs\" }\n", 0o644)
+			writeDocFixture(t, "custom docs/decision-meta/topic/b.seer.cue", "", 0o644)
+			writeDocFixture(t, "custom docs/decision-meta/a.seer.cue", "", 0o644)
+			if tc.withFlyb {
+				writeDocFixture(t, "custom docs/design-meta/app.flyb.cue", "", 0o644)
+			}
+			const stub = `#!/bin/sh
+tool=${0##*/}
+printf '%s' "$tool"
+while [ "$1" != "--config" ]; do
+  printf ' %s' "$1"
+  phase=${phase:-$1}
+  shift
+done
+printf ' %s\n' "${2##*/}"
+[ "$tool" != "seer" ] || [ "$phase" != "$SEER_FAIL_PHASE" ]
+`
+			if !tc.missingSeer {
+				writeDocFixture(t, "seer", stub, 0o755)
+			}
+			if tc.withFlyb {
+				writeDocFixture(t, "flyb", stub, 0o755)
+			}
+			var stdout, stderr bytes.Buffer
+			result := Run([]string{"doc"}, &stdout, &stderr)
+			if tc.diagnostic == "" {
+				if result.ExitCode != ExitOK || !strings.HasPrefix(stdout.String(), tc.output+"DOC PASS duration=") || stderr.Len() != 0 {
+					t.Fatalf("expected successful generation in order, got exit %d, stdout %q, stderr %q", result.ExitCode, &stdout, &stderr)
+				}
+				return
+			}
+			if result.ExitCode != ExitFailure || stdout.String() != tc.output ||
+				!strings.Contains(stderr.String(), tc.diagnostic) || !strings.Contains(stderr.String(), "DOC FAIL duration=") {
+				t.Fatalf("expected Seer failure, got exit %d, stdout %q, stderr %q", result.ExitCode, &stdout, &stderr)
+			}
+		})
 	}
 }
