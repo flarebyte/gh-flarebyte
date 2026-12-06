@@ -1,0 +1,18 @@
+locator: internal/cli/tooling_e2e_style_test.go
+meta:
+  architecture_notes: Use executable fixtures and stub the build-language command to isolate CLI behavior.
+  function_list:
+    - TestE2EStyleCommands
+    - TestE2EStyleFailureShowsDiagnostics
+  import_files_list:
+    - bytes
+    - os
+    - path/filepath
+    - runtime
+    - strings
+    - testing
+  language: go
+  purpose: Verify how lint and format process optional E2E suites.
+  responsibilities:
+    - Exercise local precedence, PATH fallback, and working-directory selection.
+    - Verify exit status and diagnostics for missing tools and tool failures.

@@ -29,6 +29,10 @@ checkout, set `GOCACHE="$PWD/.gocache"` and `GOMODCACHE="$PWD/.gomodcache"` in
 your shell environment. The E2E suite covers the Python repository, smoke, and
 stub tests. Real language integrations are opt-in.
 
+Install Ruff with `brew install ruff` to lint and format this repo's Python
+E2E files through `gh flarebyte`. The suite's Ruff configuration excludes
+fixture inputs and preserves formatting in files synced from Baldrick Reserve.
+
 Run `make build-go` and use `.e2e-bin/gh-flarebyte` when testing CLI changes in
 the current checkout or when the installed version lacks a command. CI uses
 this binary to exercise the code under review.

@@ -817,6 +817,13 @@ Both commands execute with the repository root as their working directory. Files
 configured folders must remain inside the repository, including after resolving symlinks.
 Scripts must remain inside their script folder.
 
+`gh flarebyte lint` and `gh flarebyte format` also process the configured
+E2E folder. Bun suites use Biome, and Python suites use Ruff. The commands
+look for `node_modules/.bin/biome` or a Ruff executable in `.venv` in the
+suite folder first, then in the repository root, then on `PATH`. Each tool
+loads its usual configuration or uses its defaults. On macOS, install a
+missing tool with `brew install biome` or `brew install ruff`.
+
 Like `gh flarebyte test`, `gh flarebyte e2e` uses `devOutput.color`, `style`,
 and `showPassed`. Summary mode prints a line such as
 `TEST PASS duration=715ms tests=10 failed=0 skipped=1`. The `per_test` style adds

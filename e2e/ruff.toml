@@ -1,0 +1,6 @@
+# Fixture files are exercised by the integration tests.
+extend-exclude = ["fixtures"]
+
+[format]
+# These files are managed by Baldrick Reserve.
+exclude = ["**/repo_organisation/**"]

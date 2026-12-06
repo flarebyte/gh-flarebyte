@@ -108,6 +108,10 @@ func runFormat(stdout, stderr io.Writer) Result {
 	}
 	env := buildCommandEnv(cfg, stderr)
 	start := time.Now()
+	if err := runE2EStyle(cfg.E2E, "format", env); err != nil {
+		printDevSummary(stderr, cfg, devSummary{Kind: "format", Status: "FAIL", Duration: time.Since(start), Details: err.Error()})
+		return Result{ExitCode: ExitFailure, Err: err}
+	}
 	switch cfg.Build.Language {
 	case "kotlin":
 		return runKotlinDev(cfg, env, "format", nil, false, stdout, stderr)
@@ -153,6 +157,10 @@ func runLint(colorOverride string, failedOnly bool, stdout, stderr io.Writer) Re
 		return *usage
 	}
 	start := time.Now()
+	if err := runE2EStyle(cfg.E2E, "lint", env); err != nil {
+		printDevSummary(stderr, cfg, devSummary{Kind: "lint", Status: "FAIL", Duration: time.Since(start), Details: err.Error()})
+		return Result{ExitCode: ExitFailure, Err: err}
+	}
 	switch cfg.Build.Language {
 	case "kotlin":
 		return runKotlinDev(cfg, env, "lint", nil, failedOnly, stdout, stderr)
