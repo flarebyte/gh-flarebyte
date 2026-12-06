@@ -9,6 +9,7 @@ gh flarebyte repo init,create local config using imported metadata or defaults,w
 gh flarebyte repo update,reconcile GitHub repo metadata from local config with explicit safety flags,write,.gh-flarebyte.cue -> GitHub repo state with `--confirm-deletions` and `--accept-visibility-change-consequences` when needed,updated remote repo state
 gh flarebyte repo audit,compare local config with remote GitHub state,read,.gh-flarebyte.cue and GitHub state,drift report
 gh flarebyte repos mine,list repositories the user contributes to within an org,read,none,relevant repo list
+gh flarebyte doc,validate and generate decision and design documentation,write,doc.inputDir,Recursively discover *.seer.cue and *.flyb.cue. Generate Seer reports before Flyb reports using the destinations declared by the manifests.
 gh flarebyte e2e,run an independent Bun or Python e2e suite,write,e2e.*,Bun JUnit or Python unittest discovery; empty suites fail.
 gh flarebyte script,execute a Bun TypeScript or Python file with forwarded arguments,write,script.*,Child output and exit status; no shell interpolation.
 gh flarebyte complex,rank files by complexity within each language,read,build.language and script.root and e2e.root and complex.*,Markdown or JSON or YAML complexity report

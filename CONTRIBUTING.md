@@ -13,6 +13,15 @@ Use Go 1.24.1 or newer (see [go.mod](go.mod)), GNU Make or compatible `make`, an
 3.11+; CI uses Python 3.12. The core Go CLI can be built without the optional language
 SDKs or GitHub credentials.
 
+Install Ruff with `brew install ruff` for the Python E2E lint and format checks.
+Install Biome with `make biome-deps` for the locked local version. Its
+launcher requires Node.js on `PATH`. The standalone `brew install biome`
+version can also run the root Markdown formatter without Node.js when
+there is no local launcher. The `make lint-json` and `make format-json`
+targets use the locked Biome for the two root JSON files. Ruff's suite
+configuration excludes fixture inputs and preserves formatting in files
+synced from Baldrick Reserve.
+
 Run the installed GitHub CLI extension from the repository root.
 
 ```sh
@@ -29,17 +38,9 @@ checkout, set `GOCACHE="$PWD/.gocache"` and `GOMODCACHE="$PWD/.gomodcache"` in
 your shell environment. The E2E suite covers the Python repository, smoke, and
 stub tests. Real language integrations are opt-in.
 
-Install Ruff with `brew install ruff` to lint and format this repo's Python
-E2E files through `gh flarebyte`. The suite's Ruff configuration excludes
-fixture inputs and preserves formatting in files synced from Baldrick Reserve.
-
 Run `make build-go` and use `.e2e-bin/gh-flarebyte` when testing CLI changes in
 the current checkout or when the installed version lacks a command. CI uses
 this binary to exercise the code under review.
-`gh flarebyte format` uses Biome for Markdown files at the repository root.
-Run `make biome-deps` to install the locked local version or use
-`brew install biome` to make it available on `PATH`. The `make lint-json` and
-`make format-json` targets check or format the two root JSON files.
 The release-preflight tests run with
 `python3 -m unittest discover -s script -p 'test_*.py'`.
 
@@ -80,8 +81,8 @@ and run `gh flarebyte doc` with Flyb installed to regenerate them. Use
 ## Makefile shortcuts
 
 - `make build-go` builds the local CLI binary at `.e2e-bin/gh-flarebyte`.
-- `make biome-deps` installs dependencies from `bun.lock`; formatting and lint use the locked local Biome.
-- `make check-tools` reports executable availability; `biome` checks the local installation and `npx` is the launcher used for jscpd.
+- `make biome-deps` installs the local Biome version from `bun.lock`.
+- `make check-tools` reports executable availability, including the local Biome and the installed `jscpd` used by `gh flarebyte cc`.
 
 ## Optional integrations
 
@@ -123,7 +124,7 @@ and a full OS/toolchain cross-product are outside this routine CI selection.
 The count measures platform/toolchain jobs; each job contains multiple assertions.
 The Kotlin jobs cache Gradle downloads by platform and fixture build inputs.
 The Swift fixture reports CLI command timings and runs its direct and transitive
-dependency checks concurrently in separate fixture directories.
+dependency checks sequentially in separate fixture directories.
 A final `CI passed` job depends on every CI job and fails unless all dependencies
 succeed, including matrix jobs. When adding a CI job, also add its job ID to
 `ci-passed.needs`. Keep manual release jobs outside this workflow.

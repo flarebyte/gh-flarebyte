@@ -171,6 +171,7 @@ How config fields map onto GitHub sync targets and extension-local automation se
 | release.includeArtifacts | boolean | .gh-flarebyte.cue | Whether release uploads build artifacts or publishes tag/notes only. | local-only |
 | release.artifactDir | string | .gh-flarebyte.cue | Release asset directory. Go scans matching assets; Python/Rust stage only current build outputs and preserve relative artifact paths. Swift stages only fresh executable assets and checksums. TypeScript CLI releases stage only fresh executable assets and checksums. Kotlin stages fresh JVM ZIP distributions and checksums. | local-only |
 | release.includeChecksums | boolean | .gh-flarebyte.cue | Whether to include the checksum manifest as a release asset. | local-only |
+| doc.inputDir | string | .gh-flarebyte.cue | Search root for Seer and Flyb manifests. Relative paths resolve from the config directory. Defaults to doc. | local-only |
 | e2e.runtime | string | .gh-flarebyte.cue | Optional independent e2e runtime: bun or python3. | local-only |
 | e2e.root | string | .gh-flarebyte.cue | Repository-relative suite folder; defaults to e2e. | local-only |
 | e2e.dependencies.manager | string | .gh-flarebyte.cue | Optional dependency preparation: bun or npm for Bun; uv for Python. Defaults to bun for Bun. | local-only |
@@ -400,6 +401,7 @@ User-facing extension actions and their purpose.
 | gh flarebyte repo update | .gh-flarebyte.cue -> GitHub repo state with `--confirm-deletions` and `--accept-visibility-change-consequences` when needed | updated remote repo state | reconcile GitHub repo metadata from local config with explicit safety flags | write |
 | gh flarebyte repo audit | .gh-flarebyte.cue and GitHub state | drift report | compare local config with remote GitHub state | read |
 | gh flarebyte repos mine | none | relevant repo list | list repositories the user contributes to within an org | read |
+| gh flarebyte doc | doc.inputDir | Recursively discover *.seer.cue and *.flyb.cue. Generate Seer reports before Flyb reports using the destinations declared by the manifests. | validate and generate decision and design documentation | write |
 | gh flarebyte e2e | e2e.* | Bun JUnit or Python unittest discovery; empty suites fail. | run an independent Bun or Python e2e suite | write |
 | gh flarebyte script | script.* | Child output and exit status; no shell interpolation. | execute a Bun TypeScript or Python file with forwarded arguments | write |
 | gh flarebyte complex | build.language and script.root and e2e.root and complex.* | Markdown or JSON or YAML complexity report | rank files by complexity within each language | read |

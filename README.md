@@ -15,7 +15,6 @@ Use `gh flarebyte` to keep a GitHub repository aligned with the config checked i
 - verify libraries and build CLI artifacts, Python distributions, Rust crate packages, and Kotlin JVM distributions
 - publish a GitHub release with or without build artifacts
 - discover repositories you contribute to in an organization
-- assess named dependencies and delegate approved exact versions to native package managers
 
 ## Install and quick start
 
@@ -84,7 +83,7 @@ and [license](LICENSE).
 
 - `gh flarebyte test [--style summary|per_test] [--color auto|true|false] [--failed-only]` runs tests for the configured build language, with optional per-invocation output overrides.
 - `gh flarebyte format` formats the configured build language, optional E2E files, and root-level Markdown.
-- `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs lint/static checks for the configured build language.
+- `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs static checks for the configured build language and optional E2E files.
 - `gh flarebyte cc` finds duplicate source and test code using an installed jscpd, showing at most 10 pairs.
 - `gh flarebyte complex [--format markdown|json|yaml]` ranks files by complexity within each language.
 - `gh flarebyte doc` validates Seer and Flyb manifests and regenerates documentation.
@@ -820,9 +819,14 @@ Scripts must remain inside their script folder.
 `gh flarebyte lint` and `gh flarebyte format` also process the configured
 E2E folder. Bun suites use Biome, and Python suites use Ruff. The commands
 look for `node_modules/.bin/biome` or a Ruff executable in `.venv` in the
-suite folder first, then in the repository root, then on `PATH`. Each tool
-loads its usual configuration or uses its defaults. On macOS, install a
-missing tool with `brew install biome` or `brew install ruff`.
+suite folder first, then in the repository root, then on `PATH`. They execute
+installed tools directly and use each tool's config discovery and defaults.
+
+`gh flarebyte format` also formats root-level Markdown with Biome even when
+E2E is unconfigured. It looks for Biome in the repository root's
+`node_modules/.bin`, then on `PATH`. Run these checks from a trusted checkout
+because they can execute project-local tools. On macOS, install a missing
+tool with `brew install biome` or `brew install ruff`.
 
 Like `gh flarebyte test`, `gh flarebyte e2e` uses `devOutput.color`, `style`,
 and `showPassed`. Summary mode prints a line such as
@@ -858,7 +862,8 @@ an explicitly invoked preparation script.
 Run `gh flarebyte doc` from the repository root. It searches `doc` recursively
 for `*.seer.cue` decision manifests and `*.flyb.cue` design manifests. It validates
 and generates Seer reports first, then validates and generates Flyb reports.
-Plain `.cue` files can serve as supporting inputs.
+Plain `.cue` files can serve as supporting inputs. The command fails if it
+finds zero matching manifests.
 
 The optional `doc` section in `.gh-flarebyte.cue` sets one search root for both
 tools. Relative paths are resolved from the config directory.
@@ -869,8 +874,10 @@ doc: {
 }
 ```
 
-Each manifest declares its report output paths. The command uses the shared
-`devOutput.color` and `devOutput.showPassed` settings.
+Run `doc` with trusted manifests. The generators read inputs and write reports
+to paths declared by each manifest, which can include paths outside the
+checkout. Review input and report paths before running it in a new checkout.
+The command uses the shared `devOutput.color` and `devOutput.showPassed` settings.
 
 Install the tools you use on macOS with Homebrew.
 
