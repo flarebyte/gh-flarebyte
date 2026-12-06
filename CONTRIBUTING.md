@@ -73,16 +73,25 @@ and run `gh flarebyte doc` with Flyb installed to regenerate them. Use
 ## Makefile shortcuts
 
 - `make build-go` builds the local CLI binary at `.e2e-bin/gh-flarebyte`.
-- `make test-repo-organisation` runs the shared repository checks alone.
-- `make test-dart-e2e` runs the Dart stub fixture alone.
-- `make test-integrations` runs all real Python, Rust, Swift, TypeScript, and Kotlin fixtures; these remain opt-in.
 - `make e2e-deps` installs dependencies from `bun.lock`; formatting and lint use the locked local Biome.
 - `make check-tools` reports executable availability; `biome` checks the local installation and `npx` is the launcher used for jscpd.
-- `make test-python-e2e` runs the real uv fixture (requires uv and an installed Python 3; may download dependencies).
-- `make test-rust-e2e` runs the real Rust workspace fixture (requires Cargo, rustfmt, Clippy, cargo-llvm-cov, and llvm-tools-preview; may access crates.io).
-- `make test-swift-e2e` runs the real SwiftPM fixture (requires Swift 6+ and its SDK).
-- `make test-kotlin-e2e` runs the real Kotlin/JVM Gradle library and CLI fixture (requires JDK 21; downloads pinned Gradle and locked dependencies).
-- `make test-typescript-e2e` runs the real TypeScript library and CLI fixture (requires Node 24+, npm, and Bun 1.3.6+ and may download locked dependencies).
+
+## Optional integrations
+
+`gh flarebyte e2e` always runs the default tests, including the Dart stub.
+Enable any real-toolchain suite by setting its environment variable to `1`.
+
+```sh
+GH_FLAREBYTE_SWIFT_E2E=1 gh flarebyte e2e
+```
+
+| Variable | Prerequisites |
+|---|---|
+| `GH_FLAREBYTE_PYTHON_E2E` | uv and Python 3 |
+| `GH_FLAREBYTE_RUST_E2E` | Cargo, rustfmt, Clippy, cargo-llvm-cov, and llvm-tools-preview |
+| `GH_FLAREBYTE_SWIFT_E2E` | Swift 6+ and its SDK |
+| `GH_FLAREBYTE_TYPESCRIPT_E2E` | Node 24+, npm, and Bun 1.3.6+ |
+| `GH_FLAREBYTE_KOTLIN_E2E` | JDK 21 and the Gradle wrapper's locked dependencies |
 
 ## CI coverage budget
 
@@ -100,8 +109,8 @@ The core job also runs the Python release-preflight unit tests.
 | Core Go and default E2E | Go from `go.mod`; includes Dart stub tests | — | 1 |
 | **Total** | **6** | **2** | **8** |
 
-`.github/workflows/ci.yml` owns all eight combinations, including Swift. Each integration job runs the
-existing Makefile fixture with simulated releases. Dart currently has stub coverage;
+`.github/workflows/ci.yml` owns all eight combinations, including Swift. Each integration job enables its fixtures and runs
+`e2e` with the checkout binary. Release scenarios are simulated. Dart currently has stub coverage;
 this matrix does not claim real Dart SDK integration. Swift Intel macOS, Linux arm64,
 and a full OS/toolchain cross-product are outside this routine CI selection.
 The count measures platform/toolchain jobs; each job contains multiple assertions.

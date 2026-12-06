@@ -600,7 +600,7 @@ signing, and notarization are unsupported.
 Swift compatibility checks run through `.github/workflows/ci.yml`. They prioritize
 macOS arm64 development with Xcode 16.2 (Swift 6.0.3) and Xcode 27.2, plus one GNU/Linux
 amd64 pipeline check using the official Swift 6.2.4 container. Each job reports its
-actual toolchain and host and runs `make test-swift-e2e`. Hosted matrix results are
+actual toolchain and host and enables the Swift fixture for its E2E run. Hosted matrix results are
 available after the workflow is pushed and run; a local pass validates only the local host.
 The fixture checks both test frameworks, aggregated parameterized test successes and
 failures, coverage thresholds, direct and transitive dependency lock enforcement,
@@ -783,7 +783,8 @@ executables, archives, and optional checksums. No npm publishing occurs.
 
 Run `gh flarebyte format`, `gh flarebyte lint`, `gh flarebyte test`, and
 `gh flarebyte cov --min 80` from the project root, then `gh flarebyte build`.
-For this repository's real npm/tsx and Bun CLI integration checks, run `make test-typescript-e2e`.
+For this repository's real npm/tsx and Bun CLI integration checks, run
+`GH_FLAREBYTE_TYPESCRIPT_E2E=1 gh flarebyte e2e`.
 That fixture exercises library verification and native CLI execution, coverage policies,
 failure handling, checksums, and simulated releases. It runs on macOS in CI; local passes
 validate the local host, while hosted results are available after the workflow runs.

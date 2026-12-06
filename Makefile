@@ -1,8 +1,6 @@
 .DEFAULT_GOAL := help
 
 .PHONY: help check-tools install-tools-help build-go test-race \
-	test-dart-e2e test-python-e2e test-rust-e2e test-swift-e2e \
-	test-typescript-e2e test-kotlin-e2e test-integrations test-repo-organisation \
 	e2e-deps lint-e2e format-e2e sec reserve-check reserve-sync
 
 GO := go
@@ -32,39 +30,10 @@ build-go: ## Build the Go CLI into .e2e-bin/.
 	mkdir -p "$(E2E_BIN_DIR)"
 	$(GO_ENV) $(GO) build -ldflags "$(GO_LDFLAGS)" -o "$(CLI_BIN)" ./cmd/gh-flarebyte
 
-# Tests and optional integrations
+# Race testing
 test-race: ## Run Go tests with the race detector.
 	mkdir -p "$(TMP_DIR)"
 	$(GO_ENV) $(GO) test -race $(GO_PACKAGES)
-
-test-dart-e2e: build-go ## Run the Dart command fixture using a stub Dart executable.
-	mkdir -p "$(TMP_DIR)"
-	python3 -B -m unittest discover -s e2e -p 'test_dart.py'
-
-test-integrations: test-python-e2e test-rust-e2e test-swift-e2e test-typescript-e2e test-kotlin-e2e ## Run all real language fixtures.
-
-test-repo-organisation: ## Run shared repository organisation checks.
-	python3 -B -m unittest discover -s e2e/repo_organisation -t e2e -p 'test_*.py'
-
-test-python-e2e: build-go ## Run the real Python/uv integration fixture.
-	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_PYTHON_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_python.py'
-
-test-rust-e2e: build-go ## Run the real Rust/Cargo integration fixture.
-	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_RUST_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_rust.py'
-
-test-swift-e2e: build-go ## Run the real SwiftPM integration fixture.
-	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_SWIFT_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_swift.py'
-
-test-typescript-e2e: build-go ## Run the real Bun TypeScript library and CLI fixture.
-	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_TYPESCRIPT_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_typescript.py'
-
-test-kotlin-e2e: build-go ## Run the real Kotlin/JVM Gradle library and CLI fixture (JDK 21).
-	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_KOTLIN_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_kotlin.py'
 
 # Biome tooling
 e2e-deps: ## Install locked dependencies for Biome.

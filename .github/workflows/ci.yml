@@ -70,7 +70,11 @@ jobs:
           uv python find
           go version
       - name: Real Python integration
-        run: make test-python-e2e
+        env:
+          GH_FLAREBYTE_PYTHON_E2E: '1'
+        run: |
+          make build-go
+          .e2e-bin/gh-flarebyte e2e
 
   typescript:
     name: TypeScript library and CLI / macOS arm64
@@ -100,7 +104,11 @@ jobs:
           bun --version
           go version
       - name: Real TypeScript library and CLI integration
-        run: make test-typescript-e2e
+        env:
+          GH_FLAREBYTE_TYPESCRIPT_E2E: '1'
+        run: |
+          make build-go
+          .e2e-bin/gh-flarebyte e2e
 
   rust:
     name: Rust stable and Kotlin JVM / ${{ matrix.runner }}
@@ -135,8 +143,6 @@ jobs:
           cargo --version
           cargo llvm-cov --version
           go version
-      - name: Real Rust integration
-        run: make test-rust-e2e
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -148,8 +154,13 @@ jobs:
             e2e/fixtures/kotlin/gradle/wrapper/gradle-wrapper.properties
       - name: Report Kotlin JVM toolchain
         run: java -version
-      - name: Real Kotlin library and CLI integration
-        run: make test-kotlin-e2e
+      - name: Real Rust and Kotlin integrations
+        env:
+          GH_FLAREBYTE_RUST_E2E: '1'
+          GH_FLAREBYTE_KOTLIN_E2E: '1'
+        run: |
+          make build-go
+          .e2e-bin/gh-flarebyte e2e
 
   swift-linux:
     name: Linux amd64 / Swift 6.2.4
@@ -177,7 +188,11 @@ jobs:
           swift -print-target-info
           go version
       - name: Real Swift integration
-        run: make test-swift-e2e
+        env:
+          GH_FLAREBYTE_SWIFT_E2E: '1'
+        run: |
+          make build-go
+          .e2e-bin/gh-flarebyte e2e
 
   swift-macos:
     name: macOS arm64 / Xcode ${{ matrix.xcode }}
@@ -212,7 +227,11 @@ jobs:
           swift -print-target-info
           go version
       - name: Real Swift integration
-        run: make test-swift-e2e
+        env:
+          GH_FLAREBYTE_SWIFT_E2E: '1'
+        run: |
+          make build-go
+          .e2e-bin/gh-flarebyte e2e
 
   # Add every new CI job to needs so CI passed covers the complete workflow.
   ci-passed:
