@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 
 .PHONY: help check-tools install-tools-help build-go test-race \
-	e2e-deps lint-e2e format-e2e sec reserve-check reserve-sync
+	biome-deps lint-json format-json sec reserve-check reserve-sync
 
 GO := go
 BUN := bun
@@ -35,15 +35,15 @@ test-race: ## Run Go tests with the race detector.
 	mkdir -p "$(TMP_DIR)"
 	$(GO_ENV) $(GO) test -race $(GO_PACKAGES)
 
-# Biome tooling
-e2e-deps: ## Install locked dependencies for Biome.
+# JSON checks
+biome-deps: ## Install locked dependencies for Biome.
 	mkdir -p "$(TMP_DIR)"
 	$(BUN_ENV) $(BUN) install --frozen-lockfile
 
-lint-e2e: e2e-deps ## Run locked local Biome checks.
+lint-json: biome-deps ## Check repository JSON with the locked Biome version.
 	$(BIOME) check .
 
-format-e2e: e2e-deps ## Format Biome-managed files using locked local tooling.
+format-json: biome-deps ## Format repository JSON with the locked Biome version.
 	$(BIOME) format --write .
 
 # Security and Reserve maintenance
@@ -90,7 +90,7 @@ install-tools-help: ## Show core and optional tool installation guidance.
 	@printf "  uv (optional Python integration): https://docs.astral.sh/uv/getting-started/installation/\n"
 	@printf "  go: https://go.dev/doc/install\n"
 	@printf "  bun: https://bun.sh/docs/installation\n"
-	@printf "  biome: make e2e-deps installs the version pinned by bun.lock.\n"
+	@printf "  biome: make biome-deps installs the version pinned by bun.lock.\n"
 	@printf "  flyb: install the flyb CLI used for doc generation.\n"
 	@printf "  thoth: install the thoth CLI used for metadata pipelines.\n"
 	@printf "  semgrep: https://semgrep.dev/docs/getting-started/cli\n"

@@ -32,7 +32,7 @@ stub tests. Real language integrations are opt-in.
 Run `make build-go` and use `.e2e-bin/gh-flarebyte` when testing CLI changes in
 the current checkout or when the installed version lacks a command. CI uses
 this binary to exercise the code under review.
-`make lint-e2e` and `make format-e2e` use locked Biome tooling for JSON files.
+`make lint-json` and `make format-json` use locked Biome tooling for JSON files.
 The release-preflight tests run with
 `python3 -m unittest discover -s script -p 'test_*.py'`.
 
@@ -73,7 +73,7 @@ and run `gh flarebyte doc` with Flyb installed to regenerate them. Use
 ## Makefile shortcuts
 
 - `make build-go` builds the local CLI binary at `.e2e-bin/gh-flarebyte`.
-- `make e2e-deps` installs dependencies from `bun.lock`; formatting and lint use the locked local Biome.
+- `make biome-deps` installs dependencies from `bun.lock`; formatting and lint use the locked local Biome.
 - `make check-tools` reports executable availability; `biome` checks the local installation and `npx` is the launcher used for jscpd.
 
 ## Optional integrations
@@ -155,7 +155,7 @@ The workflow runs these stages in order:
 1. Run the release-preflight unit tests, resolve the version from the configured file,
    and check that the configured tag and visible GitHub releases do not already exist.
 2. Run lint, unit tests, and E2E tests against the checkout binary, along with
-   the Biome checks. Any failure blocks the release.
+   the repository JSON checks. Any failure blocks the release.
 3. Build the configured CLI targets and checksums through `gh-flarebyte build`.
 4. Transfer those artifacts to a separate publishing job, recheck the resolved version,
    tested commit, and availability, then verify checksums and unique asset filenames.

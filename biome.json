@@ -6,12 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**/package.json",
-      "**/tsconfig.json",
-      "**/biome.json",
-      "!!**/e2e/fixtures"
-    ],
+    "includes": ["package.json", "biome.json", "!!**/e2e/fixtures"],
     "ignoreUnknown": false
   },
   "formatter": {
@@ -22,12 +17,6 @@
     "enabled": true,
     "rules": {
       "preset": "recommended"
-    }
-  },
-  "assist": { "actions": { "source": { "organizeImports": "on" } } },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single"
     }
   }
 }
