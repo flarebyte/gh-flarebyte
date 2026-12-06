@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["package.json", "biome.json", "!!**/e2e/fixtures"],
+    "includes": ["package.json", "biome.json", "*.md", "!!**/e2e/fixtures"],
     "ignoreUnknown": false
   },
   "formatter": {

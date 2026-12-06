@@ -112,6 +112,10 @@ func runFormat(stdout, stderr io.Writer) Result {
 		printDevSummary(stderr, cfg, devSummary{Kind: "format", Status: "FAIL", Duration: time.Since(start), Details: err.Error()})
 		return Result{ExitCode: ExitFailure, Err: err}
 	}
+	if err := formatRootMarkdown(env); err != nil {
+		printDevSummary(stderr, cfg, devSummary{Kind: "format", Status: "FAIL", Duration: time.Since(start), Details: err.Error()})
+		return Result{ExitCode: ExitFailure, Err: err}
+	}
 	switch cfg.Build.Language {
 	case "kotlin":
 		return runKotlinDev(cfg, env, "format", nil, false, stdout, stderr)

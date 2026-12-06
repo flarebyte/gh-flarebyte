@@ -1,0 +1,15 @@
+locator: internal/cli/tooling_markdown.go
+meta:
+  architecture_notes: Use explicit file paths to keep nested documentation and generated reports outside this formatting step.
+  function_list:
+    - formatRootMarkdown
+  import_files_list:
+    - fmt
+    - os
+    - os/exec
+    - path/filepath
+  language: go
+  purpose: Format Markdown directly under the repository root.
+  responsibilities:
+    - Discover regular Markdown files in the root directory and pass them to Biome.
+    - Report installation guidance or formatter diagnostics to the format command.

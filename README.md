@@ -83,7 +83,7 @@ and [license](LICENSE).
 ### Dev commands
 
 - `gh flarebyte test [--style summary|per_test] [--color auto|true|false] [--failed-only]` runs tests for the configured build language, with optional per-invocation output overrides.
-- `gh flarebyte format` formats source files for the configured build language.
+- `gh flarebyte format` formats the configured build language, optional E2E files, and root-level Markdown.
 - `gh flarebyte lint [--color auto|true|false] [--failed-only]` runs lint/static checks for the configured build language.
 - `gh flarebyte cc` finds duplicate source and test code using an installed jscpd, showing at most 10 pairs.
 - `gh flarebyte complex [--format markdown|json|yaml]` ranks files by complexity within each language.

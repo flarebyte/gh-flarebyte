@@ -35,14 +35,14 @@ func runE2EStyle(cfg *config.ToolingConfig, kind string, env []string) error {
 	}
 	if cfg.Runtime == "bun" {
 		tool, docs = "biome", "https://biomejs.dev/installation/install-biome/"
-		localPaths = []string{filepath.Join("node_modules", ".bin", "biome")}
+		localPaths = []string{localBiomePath}
 		args = []string{"lint", "."}
 		if kind == "format" {
 			args = []string{"format", "--write", "."}
 		}
 	}
 
-	binary, err := findE2EStyleTool(tool, root, repo, localPaths)
+	binary, err := findStyleTool(tool, []string{root, repo}, localPaths...)
 	if err != nil {
 		return fmt.Errorf("e2e.runtime %q requires %s for %s. On macOS, run brew install %s\n%s", cfg.Runtime, tool, kind, tool, docs)
 	}
@@ -55,8 +55,8 @@ func runE2EStyle(cfg *config.ToolingConfig, kind string, env []string) error {
 	return nil
 }
 
-func findE2EStyleTool(tool, root, repo string, localPaths []string) (string, error) {
-	for _, dir := range []string{root, repo} {
+func findStyleTool(tool string, dirs []string, localPaths ...string) (string, error) {
+	for _, dir := range dirs {
 		for _, rel := range localPaths {
 			if path, err := exec.LookPath(filepath.Join(dir, rel)); err == nil {
 				return path, nil

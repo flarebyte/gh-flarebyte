@@ -41,10 +41,10 @@ biome-deps: ## Install locked dependencies for Biome.
 	$(BUN_ENV) $(BUN) install --frozen-lockfile
 
 lint-json: biome-deps ## Check repository JSON with the locked Biome version.
-	$(BIOME) check .
+	$(BIOME) check package.json biome.json
 
 format-json: biome-deps ## Format repository JSON with the locked Biome version.
-	$(BIOME) format --write .
+	$(BIOME) format --write package.json biome.json
 
 # Security and Reserve maintenance
 sec: ## Run Semgrep security scanning.

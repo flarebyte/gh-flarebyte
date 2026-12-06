@@ -2,7 +2,7 @@ locator: internal/cli/tooling_e2e_style.go
 meta:
   architecture_notes: Execute in the suite folder so each tool can discover configuration and apply defaults.
   function_list:
-    - findE2EStyleTool
+    - findStyleTool
     - runE2EStyle
   import_files_list:
     - fmt

@@ -1,0 +1,17 @@
+locator: internal/cli/tooling_markdown_test.go
+meta:
+  architecture_notes: Use shell executable fixtures to capture the exact arguments Biome receives.
+  function_list:
+    - TestFormatRootMarkdown
+  import_files_list:
+    - bytes
+    - os
+    - path/filepath
+    - runtime
+    - strings
+    - testing
+  language: go
+  purpose: Verify root Markdown formatting through the CLI.
+  responsibilities:
+    - Exercise local Biome preference and PATH fallback.
+    - Verify root-only file selection, missing-tool guidance, and the shared format summary.

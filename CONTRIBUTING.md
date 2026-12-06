@@ -36,7 +36,10 @@ fixture inputs and preserves formatting in files synced from Baldrick Reserve.
 Run `make build-go` and use `.e2e-bin/gh-flarebyte` when testing CLI changes in
 the current checkout or when the installed version lacks a command. CI uses
 this binary to exercise the code under review.
-`make lint-json` and `make format-json` use locked Biome tooling for JSON files.
+`gh flarebyte format` uses Biome for Markdown files at the repository root.
+Run `make biome-deps` to install the locked local version or use
+`brew install biome` to make it available on `PATH`. The `make lint-json` and
+`make format-json` targets check or format the two root JSON files.
 The release-preflight tests run with
 `python3 -m unittest discover -s script -p 'test_*.py'`.
 
