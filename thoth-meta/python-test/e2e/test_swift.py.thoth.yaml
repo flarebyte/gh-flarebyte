@@ -1,0 +1,21 @@
+locator: e2e/test_swift.py
+meta:
+  class_list:
+    - SwiftIntegrationTest
+  function_list:
+    - SwiftIntegrationTest.check_source_control_dependency.run
+    - SwiftIntegrationTest.test_developer_commands_frameworks_builds_and_releases.run
+  import_files_list:
+    - helpers
+    - time
+  language: python
+  method_list:
+    - SwiftIntegrationTest.check_source_control_dependency
+    - SwiftIntegrationTest.test_developer_commands_frameworks_builds_and_releases
+    - SwiftIntegrationTest.test_direct_source_control_dependency
+    - SwiftIntegrationTest.test_transitive_source_control_dependency
+    - SwiftIntegrationTest.timed_cli
+  testcase_titles_list:
+    - SwiftIntegrationTest.test_developer_commands_frameworks_builds_and_releases
+    - SwiftIntegrationTest.test_direct_source_control_dependency
+    - SwiftIntegrationTest.test_transitive_source_control_dependency

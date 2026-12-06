@@ -1,0 +1,13 @@
+locator: e2e/test_rust.py
+meta:
+  class_list:
+    - RustIntegrationTest
+  function_list:
+    - RustIntegrationTest.test_workspace_commands_build_modes_and_releases.run
+  import_files_list:
+    - helpers
+  language: python
+  method_list:
+    - RustIntegrationTest.test_workspace_commands_build_modes_and_releases
+  testcase_titles_list:
+    - RustIntegrationTest.test_workspace_commands_build_modes_and_releases

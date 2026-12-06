@@ -36,8 +36,8 @@ python3 -m unittest discover -s script -p 'test_*.py'
 ```
 
 `make e2e-deps` installs locked Bun dependencies for Biome. Go may download module
-dependencies when building or testing. `make test` runs Go tests, the Python repository organisation checks, and the Bun smoke and stub suites.
-Real language integrations are opt-in. `make lint` runs Go vet and
+dependencies when building or testing. `make test` runs the Go suite and the
+Python repository, smoke, and stub tests. Real language integrations are opt-in. `make lint` runs Go vet and
 Biome. `make format` formats Go and Biome-managed files; `make review` formats before
 running tests and lint. For focused Go tests, for example:
 
@@ -80,8 +80,9 @@ hand-edit generated Markdown. `make thoth-meta` refreshes code metadata with `th
 - `make release` runs `.e2e-bin/gh-flarebyte release` (it depends on `build-go`).
 - `GH_FLAREBYTE_FAKE_RELEASE=1 make release` runs the release flow in fake mode (no GitHub mutation).
 - `make review` finishes formatting before running tests and lint, including with `make -j`.
-- `make e2e` runs the repository organisation checks and the Bun smoke and stub suites.
-- `make test-repo-organisation` or `gh flarebyte e2e` runs the Python repository organisation suite.
+- `make e2e` runs the Python repository, smoke, and stub suites. Real-toolchain suites are opt-in.
+- `gh flarebyte e2e` also runs the Python suite. Use `make test-repo-organisation`
+  for the shared repository checks alone.
 - `make test-dart-e2e` runs the Dart stub fixture alone.
 - `make test-integrations` runs all real Python, Rust, Swift, TypeScript, and Kotlin fixtures; these remain opt-in.
 - `make e2e-deps` installs dependencies from `bun.lock`; formatting and lint use the locked local Biome.

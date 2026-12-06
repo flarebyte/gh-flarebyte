@@ -3,7 +3,7 @@
 .PHONY: build build-go build-dist test test-go test-dart test-unit test-race test-e2e \
 	lint lint-go lint-dart lint-e2e format format-go format-dart format-e2e review review-dart coverage coverage-go coverage-dart \
 	doc-design doc-decision dup complexity release sec \
-	thoth-meta thoth-meta-go thoth-meta-go-test thoth-meta-ts-e2e \
+	thoth-meta thoth-meta-go thoth-meta-go-test \
 	check-tools install-tools-help help e2e e2e-deps test-dart-e2e test-python-e2e test-rust-e2e test-swift-e2e test-typescript-e2e test-kotlin-e2e test-integrations \
 	test-repo-organisation reserve-check reserve-sync thoth-meta-python-test
 
@@ -64,45 +64,45 @@ coverage-go: build-go ## Run coverage using the root configuration (Go here).
 
 coverage-dart: coverage-go ## Compatibility alias for configured coverage; does not select Dart.
 
-# Default E2E covers repository organisation and the Bun smoke and stub suites.
+# Default E2E covers repository organisation and the Python smoke and stub suites.
 e2e: test-e2e ## Alias for the default E2E suite.
 
 test-dart-e2e: build-go ## Run the Dart command fixture using a stub Dart executable.
 	mkdir -p "$(TMP_DIR)"
-	$(BUN_ENV) $(BUN) test ./e2e/dart.test.ts
+	python3 -B -m unittest discover -s e2e -p 'test_dart.py'
 
 test-integrations: test-python-e2e test-rust-e2e test-swift-e2e test-typescript-e2e test-kotlin-e2e ## Run all real language fixtures.
 
-e2e-deps: ## Install locked dependencies for Biome and TypeScript tooling.
+e2e-deps: ## Install locked dependencies for Biome.
 	mkdir -p "$(TMP_DIR)"
 	$(BUN_ENV) $(BUN) install --frozen-lockfile
 
-test-e2e: build-go test-repo-organisation ## Run repository, smoke, and stub-tool E2E tests.
+test-e2e: build-go ## Run repository, smoke, and stub-tool E2E tests.
 	mkdir -p "$(TMP_DIR)"
-	$(BUN_ENV) $(BUN) test ./e2e
+	python3 -B -m unittest discover -s e2e
 
 test-repo-organisation: ## Run shared repository organisation checks.
 	python3 -B -m unittest discover -s e2e/repo_organisation -t e2e -p 'test_*.py'
 
 test-python-e2e: build-go ## Run the real Python/uv integration fixture.
 	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_PYTHON_E2E=1 $(BUN_ENV) $(BUN) test ./e2e/python.test.ts
+	GH_FLAREBYTE_PYTHON_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_python.py'
 
 test-rust-e2e: build-go ## Run the real Rust/Cargo integration fixture.
 	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_RUST_E2E=1 $(BUN_ENV) $(BUN) test ./e2e/rust.test.ts
+	GH_FLAREBYTE_RUST_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_rust.py'
 
 test-swift-e2e: build-go ## Run the real SwiftPM integration fixture.
 	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_SWIFT_E2E=1 $(BUN_ENV) $(BUN) test ./e2e/swift.test.ts
+	GH_FLAREBYTE_SWIFT_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_swift.py'
 
 test-typescript-e2e: build-go ## Run the real Bun TypeScript library and CLI fixture.
 	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_TYPESCRIPT_E2E=1 $(BUN_ENV) $(BUN) test ./e2e/typescript.test.ts
+	GH_FLAREBYTE_TYPESCRIPT_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_typescript.py'
 
 test-kotlin-e2e: build-go ## Run the real Kotlin/JVM Gradle library and CLI fixture (JDK 21).
 	mkdir -p "$(TMP_DIR)"
-	GH_FLAREBYTE_KOTLIN_E2E=1 $(BUN_ENV) $(BUN) test ./e2e/kotlin.test.ts
+	GH_FLAREBYTE_KOTLIN_E2E=1 python3 -B -m unittest discover -s e2e -p 'test_kotlin.py'
 
 # Formatting, lint, and review
 lint: lint-go lint-e2e ## Run configured Go lint and Biome checks.
@@ -159,16 +159,13 @@ release: build-go ## Build the CLI and run the configured release workflow.
 sec: ## Run Semgrep security scanning.
 	semgrep scan --config auto
 
-thoth-meta: thoth-meta-go thoth-meta-go-test thoth-meta-ts-e2e thoth-meta-python-test ## Refresh Go, TypeScript, and Python metadata.
+thoth-meta: thoth-meta-go thoth-meta-go-test thoth-meta-python-test ## Refresh Go and Python metadata.
 
 thoth-meta-go: ## Refresh Go source metadata.
 	$(THOTH) run --config ./pipeline-go-maat.thoth.cue
 
 thoth-meta-go-test: ## Refresh Go test metadata.
 	$(THOTH) run --config ./pipeline-go-test-maat.thoth.cue
-
-thoth-meta-ts-e2e: ## Refresh E2E TypeScript metadata.
-	$(THOTH) run --config ./pipeline-ts-e2e-maat.thoth.cue
 
 thoth-meta-python-test: ## Refresh Python test metadata.
 	$(THOTH) run --config ./pipeline-python-test-maat.thoth.cue

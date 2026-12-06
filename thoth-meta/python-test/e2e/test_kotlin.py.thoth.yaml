@@ -1,0 +1,15 @@
+locator: e2e/test_kotlin.py
+meta:
+  class_list:
+    - KotlinIntegrationTest
+  function_list:
+    - KotlinIntegrationTest.test_shared_commands_distribution_and_release_policy.run
+  import_files_list:
+    - hashlib
+    - helpers
+    - shutil
+  language: python
+  method_list:
+    - KotlinIntegrationTest.test_shared_commands_distribution_and_release_policy
+  testcase_titles_list:
+    - KotlinIntegrationTest.test_shared_commands_distribution_and_release_policy

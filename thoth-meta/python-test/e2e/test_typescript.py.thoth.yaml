@@ -1,0 +1,15 @@
+locator: e2e/test_typescript.py
+meta:
+  class_list:
+    - TypeScriptIntegrationTest
+  function_list:
+    - TypeScriptIntegrationTest.test_library_and_cli_artifacts_reports_and_failures.run
+  import_files_list:
+    - hashlib
+    - helpers
+    - shutil
+  language: python
+  method_list:
+    - TypeScriptIntegrationTest.test_library_and_cli_artifacts_reports_and_failures
+  testcase_titles_list:
+    - TypeScriptIntegrationTest.test_library_and_cli_artifacts_reports_and_failures

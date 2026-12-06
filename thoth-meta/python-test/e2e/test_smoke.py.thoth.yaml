@@ -1,0 +1,25 @@
+locator: e2e/test_smoke.py
+meta:
+  class_list:
+    - SmokeTest
+  function_list: []
+  import_files_list:
+    - helpers
+    - json
+  language: python
+  method_list:
+    - SmokeTest.test_complex_help_without_config
+    - SmokeTest.test_help_returns_usage
+    - SmokeTest.test_repo_audit_json_shape
+    - SmokeTest.test_repo_init_blocks_overwrite
+    - SmokeTest.test_repo_init_writes_defaults
+    - SmokeTest.test_repos_mine_json_shape
+    - SmokeTest.test_version_json_shape
+  testcase_titles_list:
+    - SmokeTest.test_complex_help_without_config
+    - SmokeTest.test_help_returns_usage
+    - SmokeTest.test_repo_audit_json_shape
+    - SmokeTest.test_repo_init_blocks_overwrite
+    - SmokeTest.test_repo_init_writes_defaults
+    - SmokeTest.test_repos_mine_json_shape
+    - SmokeTest.test_version_json_shape

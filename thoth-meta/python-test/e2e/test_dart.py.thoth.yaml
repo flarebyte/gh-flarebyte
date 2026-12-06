@@ -1,0 +1,21 @@
+locator: e2e/test_dart.py
+meta:
+  class_list:
+    - DartStubTest
+  function_list: []
+  import_files_list:
+    - helpers
+    - os
+  language: python
+  method_list:
+    - DartStubTest.run_dart
+    - DartStubTest.setUp
+    - DartStubTest.test_coverage
+    - DartStubTest.test_format
+    - DartStubTest.test_lint
+    - DartStubTest.test_per_test
+  testcase_titles_list:
+    - DartStubTest.test_coverage
+    - DartStubTest.test_format
+    - DartStubTest.test_lint
+    - DartStubTest.test_per_test
