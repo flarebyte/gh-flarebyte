@@ -1,0 +1,18 @@
+locator: internal/cli/swift_build_test.go
+meta:
+  function_list:
+    - TestSwiftBuildAndFreshRelease
+    - TestSwiftBuildStopsBeforePackaging
+    - TestSwiftHostTargetMapping
+    - TestSwiftInvalidTargetDoesNotRequireToolchain
+    - TestSwiftRejectsIncompleteBinaryAssets
+    - TestSwiftSelectionAndTargets
+  import_files_list:
+    - bytes
+    - encoding/json
+    - fmt
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go

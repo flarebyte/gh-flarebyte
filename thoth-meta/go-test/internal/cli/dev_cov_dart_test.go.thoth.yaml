@@ -1,0 +1,23 @@
+locator: internal/cli/dev_cov_dart_test.go
+meta:
+  function_list:
+    - TestRunCovDartFailsBelowThreshold
+    - TestRunCovDartGeneratesLCOVWhenMissing
+    - TestRunCovDartIgnoresPubCacheEntries
+    - TestRunCovDartMinFlagOverridesConfigThreshold
+    - TestRunCovDartPerTestStyleOutput
+    - TestRunCovDartReactivatesCoverageToolWhenGlobalRunDepsDrift
+    - TestRunCovDartUsesRelativePathsAndScopesToCurrentDir
+    - dartCoverageRecord
+    - setupDartCoverageCommand
+    - setupDartCoverageWorkdir
+    - stubDartCoverage
+    - writeDartCoverageFixture
+  import_files_list:
+    - bytes
+    - fmt
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go

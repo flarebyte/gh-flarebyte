@@ -1,0 +1,13 @@
+locator: internal/cli/diff_submodule.go
+meta:
+  function_list: []
+  import_files_list:
+    - bytes
+    - os
+    - path/filepath
+    - strings
+    - unicode/utf8
+  language: go
+  method_list:
+    - diffGitcollectSubmodule
+    - diffGitdisableSubmoduleFilters

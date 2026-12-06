@@ -1,0 +1,16 @@
+locator: internal/cli/diff_recreated.go
+meta:
+  function_list: []
+  import_files_list:
+    - bytes
+    - errors
+    - fmt
+    - os
+    - os/exec
+    - path/filepath
+    - strconv
+    - strings
+    - unicode/utf8
+  language: go
+  method_list:
+    - diffGitcollectRecreated

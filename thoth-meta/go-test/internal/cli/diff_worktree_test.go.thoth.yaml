@@ -1,0 +1,19 @@
+locator: internal/cli/diff_worktree_test.go
+meta:
+  function_list:
+    - TestDiffBinaryModesSymlinksAndFences
+    - TestDiffDoesNotExecuteGitDrivers
+    - TestDiffFutureHistoryAndDeletedInvalidText
+    - TestDiffInvalidUTF8Path
+    - TestDiffRecreatedIndexDeletion
+    - TestDiffSparseCheckout
+    - TestDiffSubmoduleAndUninitializedCheckout
+  import_files_list:
+    - bytes
+    - context
+    - os
+    - path/filepath
+    - strings
+    - testing
+    - time
+  language: go

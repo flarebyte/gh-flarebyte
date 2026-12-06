@@ -1,0 +1,20 @@
+locator: internal/cli/diff_file.go
+meta:
+  function_list:
+    - diffInt
+    - diffLineCount
+    - diffMode
+    - diffPath
+    - diffString
+  import_files_list:
+    - bytes
+    - crypto/sha256
+    - encoding/base64
+    - fmt
+    - strconv
+    - time
+    - unicode/utf8
+  language: go
+  method_list:
+    - diffGitcollectFile
+    - diffGitfileHistory

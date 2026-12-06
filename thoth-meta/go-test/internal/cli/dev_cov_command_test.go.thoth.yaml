@@ -3,13 +3,6 @@ meta:
   architecture_notes: Tests stub command execution to isolate CLI behavior from real toolchain output variability.
   function_list:
     - TestRunCovBelowMinAllowedWhenFailBelowDisabled
-    - TestRunCovDartFailsBelowThreshold
-    - TestRunCovDartGeneratesLCOVWhenMissing
-    - TestRunCovDartIgnoresPubCacheEntries
-    - TestRunCovDartMinFlagOverridesConfigThreshold
-    - TestRunCovDartPerTestStyleOutput
-    - TestRunCovDartReactivatesCoverageToolWhenGlobalRunDepsDrift
-    - TestRunCovDartUsesRelativePathsAndScopesToCurrentDir
     - TestRunCovFailedOnlyHidesPassOutput
     - TestRunCovFailsBelowThreshold
     - TestRunCovFailurePaths
@@ -18,18 +11,13 @@ meta:
     - TestRunCovPerTestStyleOutput
     - TestRunCovRejectsInvalidMin
     - TestRunCovUsesUniqueProfileTempPath
-    - dartCoverageRecord
     - runSuccessfulCoverage
     - setupCoverageConfig
-    - setupDartCoverageCommand
-    - stubDartCoverage
     - stubGoCoverTotal
-    - writeDartCoverageFixture
   import_files_list:
     - bytes
     - fmt
-    - os
-    - path/filepath
+    - slices
     - strings
     - testing
   language: go

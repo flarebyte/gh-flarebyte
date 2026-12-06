@@ -1,0 +1,18 @@
+locator: internal/cli/build_info_test.go
+meta:
+  function_list:
+    - TestHydrateBuildInfoKeepsExistingWhenVersionAndGitUnavailable
+    - TestHydrateBuildInfoPopulatesAllFields
+    - TestHydrateBuildInfoUsesLiteralVersion
+    - TestResolveVersionFromSourceYAMLAndJSON
+    - setupHydrateBuildInfoTestEnv
+  import_files_list:
+    - github.com/flarebyte/gh-flarebyte/internal/buildinfo
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - os
+    - path/filepath
+    - testing
+    - time
+  language: go
+  purpose: Verify build metadata hydration and version source parsing.
+  responsibilities: Check version, commit, date, and Go version fields, including literal release versions.

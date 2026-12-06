@@ -1,0 +1,14 @@
+locator: internal/cli/rust_reports_test.go
+meta:
+  function_list:
+    - TestRustCoveragePolicy
+    - TestRustCustomHarness
+    - TestRustReports
+  import_files_list:
+    - bytes
+    - fmt
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go

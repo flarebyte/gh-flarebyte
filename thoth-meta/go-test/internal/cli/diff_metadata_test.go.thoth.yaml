@@ -1,0 +1,13 @@
+locator: internal/cli/diff_metadata_test.go
+meta:
+  function_list:
+    - TestDiffMetadataRejectsUnsafeYAML
+    - TestDiffThothEnrichmentAndFormats
+  import_files_list:
+    - bytes
+    - encoding/json
+    - gopkg.in/yaml.v3
+    - os
+    - reflect
+    - testing
+  language: go

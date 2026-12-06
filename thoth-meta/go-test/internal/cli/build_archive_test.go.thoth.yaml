@@ -1,0 +1,15 @@
+locator: internal/cli/build_archive_test.go
+meta:
+  function_list:
+    - TestPackageBinaryArchiveTarGzAndZip
+  import_files_list:
+    - archive/tar
+    - archive/zip
+    - compress/gzip
+    - io
+    - os
+    - path/filepath
+    - testing
+  language: go
+  purpose: Verify the contents of packaged tar.gz and zip binaries.
+  responsibilities: Check archive entry names and tar payloads.

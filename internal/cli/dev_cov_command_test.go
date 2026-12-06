@@ -1,13 +1,10 @@
-// purpose: Validate coverage command behavior including thresholds, output styles, and failure handling.
-// responsibilities: Exercise cov flag parsing, coverage threshold enforcement, per_test rendering, and error paths via stubs.
-// architecture notes: Tests stub command execution to isolate CLI behavior from real toolchain output variability.
+// purpose: Verify coverage CLI flags and Go coverage collection, thresholds, and output.
 package cli
 
 import (
 	"bytes"
 	"fmt"
-	"os"
-	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -122,44 +119,31 @@ func TestRunCovUsesUniqueProfileTempPath(t *testing.T) {
 }
 
 func TestRunCovFailurePaths(t *testing.T) {
-	_ = setupTempWorkdirWithConfig(t, testConfigCue())
-	oldRun := runCommandCapture
-	t.Cleanup(func() { runCommandCapture = oldRun })
-	var out bytes.Buffer
-	var errOut bytes.Buffer
-
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name == "go" && len(args) > 0 && strings.HasPrefix(args[0], "test") {
-			return "", "go test failed", fmt.Errorf("boom")
-		}
-		return "", "", nil
-	}
-	if res := Run([]string{"cov"}, &out, &errOut); res.ExitCode != ExitFailure {
-		t.Fatalf("expected cov test-step failure, got %d", res.ExitCode)
-	}
-
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name == "go" && len(args) >= 2 && args[0] == "tool" && args[1] == "cover" {
-			return "", "cover failed", fmt.Errorf("boom")
-		}
-		return "", "", nil
-	}
-	out.Reset()
-	errOut.Reset()
-	if res := Run([]string{"cov"}, &out, &errOut); res.ExitCode != ExitFailure {
-		t.Fatalf("expected cov cover-step failure, got %d", res.ExitCode)
-	}
-
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name == "go" && len(args) >= 2 && args[0] == "tool" && args[1] == "cover" {
-			return "nonsense", "", nil
-		}
-		return "", "", nil
-	}
-	out.Reset()
-	errOut.Reset()
-	if res := Run([]string{"cov"}, &out, &errOut); res.ExitCode != ExitFailure {
-		t.Fatalf("expected cov parse failure, got %d", res.ExitCode)
+	for _, tc := range []struct {
+		name           string
+		args           []string
+		stdout, stderr string
+		err            error
+	}{
+		{name: "test step", args: []string{"test"}, stderr: "go test failed", err: fmt.Errorf("boom")},
+		{name: "cover step", args: []string{"tool", "cover"}, stderr: "cover failed", err: fmt.Errorf("boom")},
+		{name: "parse report", args: []string{"tool", "cover"}, stdout: "nonsense"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			setupTempWorkdirWithConfig(t, testConfigCue())
+			oldRun := runCommandCapture
+			t.Cleanup(func() { runCommandCapture = oldRun })
+			runCommandCapture = func(name string, args []string, _ []string) (string, string, error) {
+				if name == "go" && len(args) >= len(tc.args) && slices.Equal(args[:len(tc.args)], tc.args) {
+					return tc.stdout, tc.stderr, tc.err
+				}
+				return "", "", nil
+			}
+			var out, errOut bytes.Buffer
+			if res := Run([]string{"cov"}, &out, &errOut); res.ExitCode != ExitFailure {
+				t.Fatalf("expected coverage failure, got %d stderr=%s", res.ExitCode, errOut.String())
+			}
+		})
 	}
 }
 
@@ -172,14 +156,7 @@ coverage: {
 }
 `
 	_ = setupTempWorkdirWithConfig(t, cfg)
-	oldRun := runCommandCapture
-	t.Cleanup(func() { runCommandCapture = oldRun })
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name == "go" && len(args) >= 2 && args[0] == "tool" && args[1] == "cover" {
-			return "total: (statements) 10.0%\n", "", nil
-		}
-		return "", "", nil
-	}
+	stubGoCoverTotal(t, "total: (statements) 10.0%\n")
 	var out bytes.Buffer
 	var errOut bytes.Buffer
 	res := Run([]string{"cov"}, &out, &errOut)
@@ -191,41 +168,27 @@ coverage: {
 func TestRunCovPerTestStyleOutput(t *testing.T) {
 	cfg := perTestStyleConfig()
 	_ = setupTempWorkdirWithConfig(t, cfg)
-	oldRun := runCommandCapture
-	t.Cleanup(func() { runCommandCapture = oldRun })
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name == "go" && len(args) >= 2 && args[0] == "tool" && args[1] == "cover" {
-			return strings.Join([]string{
-				"pkg/a.go:10:\tFuncA\t100.0%",
-				"pkg/a.go:20:\tFuncB\t0.0%",
-				"total: (statements) 80.0%",
-				"",
-			}, "\n"), "", nil
-		}
-		return "", "", nil
+	stubGoCoverTotal(t, strings.Join([]string{
+		"pkg/a.go:10:\tFuncA\t100.0%",
+		"pkg/a.go:20:\tFuncB\t0.0%",
+		"total: (statements) 80.0%",
+		"",
+	}, "\n"))
+	output := runSuccessfulCoverage(t)
+	if !strings.Contains(output, "✓ pkg/a.go:10:\tFuncA 100.0%") {
+		t.Fatalf("expected per-function pass line, got: %s", output)
 	}
-	out, _ := runSuccessfulCoverage(t)
-	if !strings.Contains(out.String(), "✓ pkg/a.go:10:\tFuncA 100.0%") {
-		t.Fatalf("expected per-function pass line, got: %s", out.String())
+	if !strings.Contains(output, "✗ pkg/a.go:20:\tFuncB 0.0%") {
+		t.Fatalf("expected per-function fail line, got: %s", output)
 	}
-	if !strings.Contains(out.String(), "✗ pkg/a.go:20:\tFuncB 0.0%") {
-		t.Fatalf("expected per-function fail line, got: %s", out.String())
-	}
-	if !strings.Contains(out.String(), "COV PASS duration=") {
-		t.Fatalf("expected summary line, got: %s", out.String())
+	if !strings.Contains(output, "COV PASS duration=") {
+		t.Fatalf("expected summary line, got: %s", output)
 	}
 }
 
 func TestRunCovFailedOnlyHidesPassOutput(t *testing.T) {
 	_ = setupTempWorkdirWithConfig(t, testConfigCue())
-	oldRun := runCommandCapture
-	t.Cleanup(func() { runCommandCapture = oldRun })
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name == "go" && len(args) >= 2 && args[0] == "tool" && args[1] == "cover" {
-			return "total: (statements) 80.0%\n", "", nil
-		}
-		return "", "", nil
-	}
+	stubGoCoverTotal(t, "total: (statements) 80.0%\n")
 	var out bytes.Buffer
 	var errOut bytes.Buffer
 	res := Run([]string{"cov", "--failed-only"}, &out, &errOut)
@@ -237,174 +200,7 @@ func TestRunCovFailedOnlyHidesPassOutput(t *testing.T) {
 	}
 }
 
-func TestRunCovDartFailsBelowThreshold(t *testing.T) {
-	setupDartCoverageCommand(t, "SF:lib/a.dart\nLF:10\nLH:7\nend_of_record\n")
-	var out bytes.Buffer
-	var errOut bytes.Buffer
-	res := Run([]string{"cov"}, &out, &errOut)
-	if res.ExitCode != ExitFailure {
-		t.Fatalf("expected failure, got %d stderr=%s", res.ExitCode, errOut.String())
-	}
-	if !strings.Contains(errOut.String(), "COV FAIL") || !strings.Contains(errOut.String(), "total=70.00% min=90.00%") {
-		t.Fatalf("unexpected stderr: %s", errOut.String())
-	}
-}
-
-func TestRunCovDartMinFlagOverridesConfigThreshold(t *testing.T) {
-	setupDartCoverageCommand(t, "SF:lib/a.dart\nLF:10\nLH:7\nend_of_record\n")
-	var out bytes.Buffer
-	var errOut bytes.Buffer
-	res := Run([]string{"cov", "--min", "70"}, &out, &errOut)
-	if res.ExitCode != ExitOK {
-		t.Fatalf("expected success, got %d stderr=%s", res.ExitCode, errOut.String())
-	}
-	if !strings.Contains(out.String(), "min=70.00%") || !strings.Contains(out.String(), "total=70.00%") {
-		t.Fatalf("unexpected stdout: %s", out.String())
-	}
-}
-
-func TestRunCovDartPerTestStyleOutput(t *testing.T) {
-	cfg := strings.Replace(perTestStyleConfig(), `language:     "go"`, `language:     "dart"`, 1)
-	_ = setupTempWorkdirWithConfig(t, cfg)
-	stubDartCoverage(t, dartCoverageRecord("lib/a.dart", 10, 10)+dartCoverageRecord("lib/b.dart", 10, 0))
-	out, _ := runSuccessfulCoverage(t)
-	if !strings.Contains(out.String(), "✓ lib/a.dart 100.0%") || !strings.Contains(out.String(), "✗ lib/b.dart 0.0%") {
-		t.Fatalf("unexpected per-test output: %s", out.String())
-	}
-}
-
-func TestRunCovDartIgnoresPubCacheEntries(t *testing.T) {
-	cfg := strings.Replace(perTestStyleConfig(), `language:     "go"`, `language:     "dart"`, 1)
-	_ = setupTempWorkdirWithConfig(t, cfg)
-	cachePath := filepath.Join(t.TempDir(), ".pub-cache", "hosted", "pub.dev", "test_core-0.6.12", "lib", "src", "scaffolding.dart")
-	stubDartCoverage(t, dartCoverageRecord(filepath.ToSlash(cachePath), 10, 2)+dartCoverageRecord("lib/a.dart", 10, 10))
-	out, _ := runSuccessfulCoverage(t)
-	if strings.Contains(out.String(), ".pub-cache") {
-		t.Fatalf("expected pub-cache entries filtered out, got: %s", out.String())
-	}
-	if !strings.Contains(out.String(), "total=100.00%") {
-		t.Fatalf("expected total based on project files only, got: %s", out.String())
-	}
-}
-
-func TestRunCovDartUsesRelativePathsAndScopesToCurrentDir(t *testing.T) {
-	cfg := strings.Replace(perTestStyleConfig(), `language:     "go"`, `language:     "dart"`, 1)
-	_ = setupTempWorkdirWithConfig(t, cfg)
-	cwdPath, err := os.Getwd()
-	if err != nil {
-		t.Fatalf("getwd failed: %v", err)
-	}
-	stubDartCoverage(t, dartCoverageRecord(filepath.Join(cwdPath, "lib", "src", "client", "rest_requests.dart"), 10, 3)+dartCoverageRecord("/tmp/outside.dart", 10, 10))
-	out, _ := runSuccessfulCoverage(t)
-	if !strings.Contains(out.String(), "lib/src/client/rest_requests.dart 30.0%") {
-		t.Fatalf("expected relative local path in output, got: %s", out.String())
-	}
-	if strings.Contains(out.String(), cwdPath) || strings.Contains(out.String(), "/tmp/outside.dart") {
-		t.Fatalf("expected absolute/outside paths filtered, got: %s", out.String())
-	}
-	if !strings.Contains(out.String(), "total=30.00%") {
-		t.Fatalf("expected total scoped to current dir only, got: %s", out.String())
-	}
-}
-
-func TestRunCovDartGeneratesLCOVWhenMissing(t *testing.T) {
-	cfg := strings.Replace(setupCoverageConfig(), `language:     "go"`, `language:     "dart"`, 1)
-	_ = setupTempWorkdirWithConfig(t, cfg)
-	oldRun := runCommandCapture
-	t.Cleanup(func() { runCommandCapture = oldRun })
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name != "dart" {
-			return "", "", nil
-		}
-		if len(args) >= 3 && args[0] == "test" && args[1] == "--coverage" {
-			return "", "", nil
-		}
-		if len(args) >= 4 && args[0] == "pub" && args[1] == "global" && args[2] == "run" && args[3] == "coverage:format_coverage" {
-			lcov := dartCoverageRecord("lib/a.dart", 10, 10)
-			if err := writeDartCoverageFixture(lcov); err != nil {
-				return "", "", err
-			}
-		}
-		return "", "", nil
-	}
-	out, _ := runSuccessfulCoverage(t)
-	if !strings.Contains(out.String(), "COV PASS") {
-		t.Fatalf("expected pass summary, got: %s", out.String())
-	}
-}
-
-func TestRunCovDartReactivatesCoverageToolWhenGlobalRunDepsDrift(t *testing.T) {
-	cfg := strings.Replace(setupCoverageConfig(), `language:     "go"`, `language:     "dart"`, 1)
-	_ = setupTempWorkdirWithConfig(t, cfg)
-	oldRun := runCommandCapture
-	t.Cleanup(func() { runCommandCapture = oldRun })
-	formatAttempts := 0
-	activateCalled := false
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name != "dart" {
-			return "", "", nil
-		}
-		if len(args) >= 3 && args[0] == "test" && args[1] == "--coverage" {
-			return "", "", nil
-		}
-		if len(args) >= 4 && args[0] == "pub" && args[1] == "global" && args[2] == "run" && args[3] == "coverage:format_coverage" {
-			formatAttempts++
-			if formatAttempts == 1 {
-				return "", "The current activation of `coverage` cannot resolve to the same set of dependencies.", fmt.Errorf("boom")
-			}
-			lcov := dartCoverageRecord("lib/a.dart", 10, 10)
-			if err := writeDartCoverageFixture(lcov); err != nil {
-				return "", "", err
-			}
-			return "", "", nil
-		}
-		if len(args) >= 4 && args[0] == "pub" && args[1] == "global" && args[2] == "activate" && args[3] == "coverage" {
-			activateCalled = true
-			return "", "", nil
-		}
-		return "", "", nil
-	}
-	runSuccessfulCoverage(t)
-	if !activateCalled {
-		t.Fatalf("expected coverage activation to be called")
-	}
-	if formatAttempts < 2 {
-		t.Fatalf("expected format_coverage retry, got %d attempt(s)", formatAttempts)
-	}
-}
-
-func setupDartCoverageCommand(t *testing.T, lcov string) {
-	t.Helper()
-	cfg := strings.Replace(setupCoverageConfig(), `language:     "go"`, `language:     "dart"`, 1)
-	setupTempWorkdirWithConfig(t, cfg)
-	stubDartCoverage(t, lcov)
-}
-
-func writeDartCoverageFixture(lcov string) error {
-	dir := filepath.Join(".dart_tool", "coverage")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(filepath.Join(dir, "lcov.info"), []byte(lcov), 0o644)
-}
-
-func dartCoverageRecord(source string, found, hit int) string {
-	return fmt.Sprintf("SF:%s\nLF:%d\nLH:%d\nend_of_record\n", source, found, hit)
-}
-
-func stubDartCoverage(t *testing.T, lcov string) {
-	t.Helper()
-	old := runCommandCapture
-	t.Cleanup(func() { runCommandCapture = old })
-	runCommandCapture = func(name string, args []string, env []string) (string, string, error) {
-		if name == "dart" && len(args) >= 3 && args[0] == "test" && args[1] == "--coverage" {
-			return "", "", writeDartCoverageFixture(lcov)
-		}
-		return "", "", nil
-	}
-}
-
-func runSuccessfulCoverage(t *testing.T) (*bytes.Buffer, *bytes.Buffer) {
+func runSuccessfulCoverage(t *testing.T) string {
 	t.Helper()
 	var out bytes.Buffer
 	var errOut bytes.Buffer
@@ -412,5 +208,5 @@ func runSuccessfulCoverage(t *testing.T) (*bytes.Buffer, *bytes.Buffer) {
 	if res.ExitCode != ExitOK {
 		t.Fatalf("expected success, got %d stderr=%s", res.ExitCode, errOut.String())
 	}
-	return &out, &errOut
+	return out.String()
 }

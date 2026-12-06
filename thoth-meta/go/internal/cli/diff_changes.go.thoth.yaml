@@ -1,0 +1,14 @@
+locator: internal/cli/diff_changes.go
+meta:
+  function_list:
+    - parseDiffRaw
+  import_files_list:
+    - bytes
+    - fmt
+    - sort
+    - strconv
+    - strings
+  language: go
+  method_list:
+    - diffGitcheckUnmerged
+    - diffGitworkingTreeChanges

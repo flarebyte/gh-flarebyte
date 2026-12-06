@@ -1,17 +1,10 @@
 locator: internal/cli/rust_test.go
 meta:
   function_list:
-    - TestRustBuildModes
-    - TestRustBuildStopsOnTestFailure
     - TestRustConfigAndTargetValidation
-    - TestRustCoveragePolicy
-    - TestRustCustomHarness
     - TestRustDevCommands
     - TestRustFailures
     - TestRustMissingProjectFiles
-    - TestRustMultiTargetStaging
-    - TestRustReleaseFreshAssets
-    - TestRustReports
     - TestRustSelectionAndVersions
     - rustConfigCue
     - setupRust

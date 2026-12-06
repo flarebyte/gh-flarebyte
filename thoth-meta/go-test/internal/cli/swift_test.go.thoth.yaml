@@ -1,20 +1,11 @@
 locator: internal/cli/swift_test.go
 meta:
   function_list:
-    - TestSwiftBuildAndFreshRelease
-    - TestSwiftBuildStopsBeforePackaging
     - TestSwiftConfigModesAndDefaults
-    - TestSwiftCoverageScopeAndPolicy
     - TestSwiftDependencyAndToolFailures
     - TestSwiftDeveloperCommands
-    - TestSwiftHostTargetMapping
-    - TestSwiftInvalidTargetDoesNotRequireToolchain
     - TestSwiftLocalDependencyLockPreflight
     - TestSwiftMinimumToolchainAndManifest
-    - TestSwiftRejectsIncompleteBinaryAssets
-    - TestSwiftSelectionAndTargets
-    - TestSwiftTestReports
-    - TestSwiftWeightedCoverage
     - setupSwift
     - stubSwift
     - swiftConfigCue

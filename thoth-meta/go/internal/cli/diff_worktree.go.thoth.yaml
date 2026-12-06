@@ -1,0 +1,14 @@
+locator: internal/cli/diff_worktree.go
+meta:
+  function_list: []
+  import_files_list:
+    - bytes
+    - crypto/sha256
+    - fmt
+    - os
+    - path/filepath
+    - strings
+  language: go
+  method_list:
+    - diffGitreadTarget
+    - diffGitverifySnapshot
