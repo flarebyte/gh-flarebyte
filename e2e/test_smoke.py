@@ -1,6 +1,6 @@
 import json
 
-from helpers import CLITestCase, ROOT, fixture_config, read, run_cli, write
+from helpers import ROOT, CLITestCase, fixture_config, read, run_cli, write
 
 AUDIT_CONFIG = fixture_config(
     "go",

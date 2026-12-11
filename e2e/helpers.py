@@ -66,6 +66,7 @@ def fixture_config(language, *, extra_label="", extra_settings=""):
 def run_process(args, *, cwd=ROOT, env=None, timeout=120):
     return subprocess.run(
         args,
+        check=False,
         cwd=cwd,
         env=env,
         timeout=timeout,
