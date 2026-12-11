@@ -2,8 +2,8 @@ import hashlib
 import shutil
 
 from helpers import (
-    CLITestCase,
     FAKE_RELEASE,
+    CLITestCase,
     read,
     real_integration,
     run_cli,

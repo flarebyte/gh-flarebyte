@@ -1,8 +1,8 @@
 import time
 
 from helpers import (
-    CLITestCase,
     FAKE_RELEASE,
+    CLITestCase,
     host_target,
     read,
     real_integration,

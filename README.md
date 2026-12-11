@@ -134,16 +134,16 @@ They use `devOutput.color` for status color and `devOutput.showPassed` to contro
 the passing status line. Reports such as duplicate locations, metadata counts,
 and build artifact paths remain available.
 
-| Exit code | Meaning |
-|---|---|
-| `0` | Success |
-| `1` | Developer check or command failure |
-| `2` | Invalid invocation or configuration |
-| `3` | Repository drift found by audit |
-| `4` | Update blocked pending deletion confirmation |
-| `5` | Update blocked pending visibility-change acceptance |
-| `6` | Build failure |
-| `7` | Release failure |
+| Exit code | Meaning                                             |
+| --------- | --------------------------------------------------- |
+| `0`       | Success                                             |
+| `1`       | Developer check or command failure                  |
+| `2`       | Invalid invocation or configuration                 |
+| `3`       | Repository drift found by audit                     |
+| `4`       | Update blocked pending deletion confirmation        |
+| `5`       | Update blocked pending visibility-change acceptance |
+| `6`       | Build failure                                       |
+| `7`       | Release failure                                     |
 
 These are the extension's own status codes; scripts and e2e tools can return other
 child exit codes. Error details identify the failing configuration field, tool, or target.
@@ -246,7 +246,9 @@ Run `gh flarebyte version` before releasing to compare the checkout with local
 `main`, or `origin/main` when there is no local `main`. It reads the release
 configuration and version source from each side of the comparison. Away from
 `main`, equal versions return exit code 1 and identify where to increment the
-version. Any different version passes. The latest GitHub release tag is
+version. Any different version passes. If main's configured version source file
+is missing from the commit, a valid checkout version passes with
+`main=unavailable`. The latest GitHub release tag is
 informational, and an unsuccessful lookup appears as `latest="unavailable"`.
 
 Configuration validation checks fields and combinations; builds and developer commands
@@ -483,14 +485,14 @@ selected crates before any build mode, including cross-compilation.
 
 Rust preserves the shared target names with these mappings:
 
-| Target | Rust triple |
-|---|---|
-| `linux-amd64` | `x86_64-unknown-linux-gnu` |
-| `linux-arm64` | `aarch64-unknown-linux-gnu` |
-| `darwin-amd64` | `x86_64-apple-darwin` |
-| `darwin-arm64` | `aarch64-apple-darwin` |
-| `windows-amd64` | `x86_64-pc-windows-msvc` |
-| `windows-arm64` | `aarch64-pc-windows-msvc` |
+| Target          | Rust triple                 |
+| --------------- | --------------------------- |
+| `linux-amd64`   | `x86_64-unknown-linux-gnu`  |
+| `linux-arm64`   | `aarch64-unknown-linux-gnu` |
+| `darwin-amd64`  | `x86_64-apple-darwin`       |
+| `darwin-arm64`  | `aarch64-apple-darwin`      |
+| `windows-amd64` | `x86_64-pc-windows-msvc`    |
+| `windows-arm64` | `aarch64-pc-windows-msvc`   |
 
 Install the target components and suitable linkers before cross-building. `--target` filters binary
 targets or selects a library compile check; package mode rejects it. Custom triples and musl builds
@@ -755,12 +757,12 @@ archives/publication, and automatic copying of external runtime resources are un
 
 Developer commands operate on the root project:
 
-| Command | Behavior |
-|---|---|
-| `format` | Project-local Biome `format --write .` |
-| `lint` | Biome `check .` without fixes, followed by `tsc --project tsconfig.json --noEmit` |
-| `test` | `npm test` with Node JUnit XML and shared summary/per-test output |
-| `cov` | Project-local c8 wrapping `npm test`, with source-mapped LCOV line coverage |
+| Command  | Behavior                                                                          |
+| -------- | --------------------------------------------------------------------------------- |
+| `format` | Project-local Biome `format --write .`                                            |
+| `lint`   | Biome `check .` without fixes, followed by `tsc --project tsconfig.json --noEmit` |
+| `test`   | `npm test` with Node JUnit XML and shared summary/per-test output                 |
+| `cov`    | Project-local c8 wrapping `npm test`, with source-mapped LCOV line coverage       |
 
 Keep compiler settings in `tsconfig.json`, lint/format rules in Biome, and test
 discovery/preloads in the npm test script. Reports use fresh temporary directories.
@@ -843,11 +845,11 @@ Within `dependencies`, `root` defaults to `"."`; `manager` defaults to `"bun"` f
 Bun. Select `"npm"` explicitly to share a TypeScript project's npm dependencies.
 Python dependencies require an explicit `manager: "uv"`. Supported preparations are:
 
-| Manager | Required files in dependency root | Preparation |
-|---|---|---|
-| Bun | `package.json`, `bun.lock` | `bun install --frozen-lockfile --ignore-scripts` |
-| npm | `package.json`, `package-lock.json` | `npm ci --ignore-scripts --no-audit --no-fund` |
-| uv | `pyproject.toml`, `uv.lock` | `uv sync --locked`, then `uv run --project … --no-sync python3` |
+| Manager | Required files in dependency root   | Preparation                                                     |
+| ------- | ----------------------------------- | --------------------------------------------------------------- |
+| Bun     | `package.json`, `bun.lock`          | `bun install --frozen-lockfile --ignore-scripts`                |
+| npm     | `package.json`, `package-lock.json` | `npm ci --ignore-scripts --no-audit --no-fund`                  |
+| uv      | `pyproject.toml`, `uv.lock`         | `uv sync --locked`, then `uv run --project … --no-sync python3` |
 
 Use one JavaScript dependency manager for a shared folder. Separate folders may use
 different managers. Bun e2e uses `bun test` with a fresh validated JUnit report;
@@ -992,14 +994,14 @@ See [local development and checks](CONTRIBUTING.md#local-development) and the [M
 
 ## Language support snapshot
 
-| Language | Build modes | Release artifacts | Developer commands |
-|---|---|---|---|
-| Go | `binary`, `library` | Executables, archives, checksums; library releases have no assets | `test`, `format`, `lint`, `cov` |
-| Dart | `library` | No assets; requires `release.includeArtifacts: false` | `test`, `format`, `lint`, `cov` |
-| Python 3 with uv | `package` | Wheels, source distributions, checksums | `test`, `format`, `lint`, `cov` |
-| Rust with Cargo | `binary`, `library`, `package` | Executables, archives, `.crate` packages, checksums; library releases have no assets | `test`, `format`, `lint`, `cov` |
-| Swift with SwiftPM | `binary`, `library` | Native macOS/Linux executables, archives, checksums; library releases have no assets | `test`, `format`, `lint`, `cov` |
-| Kotlin/JVM with Gradle | `binary` CLI, `library` verification | JVM distribution ZIP and checksums; library releases have no assets | `test`, `format`, `lint`, `cov` |
+| Language                 | Build modes                          | Release artifacts                                                                        | Developer commands              |
+| ------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------- |
+| Go                       | `binary`, `library`                  | Executables, archives, checksums; library releases have no assets                        | `test`, `format`, `lint`, `cov` |
+| Dart                     | `library`                            | No assets; requires `release.includeArtifacts: false`                                    | `test`, `format`, `lint`, `cov` |
+| Python 3 with uv         | `package`                            | Wheels, source distributions, checksums                                                  | `test`, `format`, `lint`, `cov` |
+| Rust with Cargo          | `binary`, `library`, `package`       | Executables, archives, `.crate` packages, checksums; library releases have no assets     | `test`, `format`, `lint`, `cov` |
+| Swift with SwiftPM       | `binary`, `library`                  | Native macOS/Linux executables, archives, checksums; library releases have no assets     | `test`, `format`, `lint`, `cov` |
+| Kotlin/JVM with Gradle   | `binary` CLI, `library` verification | JVM distribution ZIP and checksums; library releases have no assets                      | `test`, `format`, `lint`, `cov` |
 | TypeScript with npm/Node | `binary` CLI, `library` verification | Native macOS/Linux standalone CLIs, archives, checksums; library releases have no assets | `test`, `format`, `lint`, `cov` |
 
 All languages support per-test output and coverage thresholds. Artifact-producing builds

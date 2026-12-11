@@ -7,7 +7,6 @@ import unittest
 
 from . import ROOT
 
-
 PIPELINES = {
     "pipeline-go-maat.thoth.cue": "shared/go/all",
     "pipeline-go-test-maat.thoth.cue": "shared/go/all",

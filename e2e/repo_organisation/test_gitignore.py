@@ -16,6 +16,7 @@ class GitignoreTest(unittest.TestCase):
                  "e2e/repo_organisation/__pycache__/example.pyc", "example.pyc")
         result = subprocess.run(
             ["git", "check-ignore", "--no-index", "--verbose", "-z", "--stdin"],
+            check=False,
             cwd=ROOT, input="\0".join(paths) + "\0", capture_output=True, text=True,
         )
         self.assertIn(result.returncode, (0, 1), result.stderr)

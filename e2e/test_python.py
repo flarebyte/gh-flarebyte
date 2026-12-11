@@ -1,7 +1,7 @@
 from helpers import (
-    CLITestCase,
     FAKE_RELEASE,
     ROOT,
+    CLITestCase,
     read,
     real_integration,
     run_cli,
