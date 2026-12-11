@@ -70,7 +70,10 @@ func runVersion(ctx context.Context, stdout, stderr io.Writer) Result {
 	latest = latestReleaseTag(ctx, cfg.Project.Org+"/"+cfg.Project.Repo)
 	if mainVersion, err = readMainVersion(git); err != nil {
 		mainVersion = "unavailable"
-		return finish(ExitFailure, err)
+		if !errors.Is(err, errMissingMainVersionSource) {
+			return finish(ExitFailure, err)
+		}
+		return finish(ExitOK, nil)
 	}
 	branch, err := git.text("symbolic-ref", "--quiet", "HEAD")
 	var status *exec.ExitError
@@ -104,6 +107,8 @@ func latestReleaseTag(ctx context.Context, repo string) string {
 	return release.TagName
 }
 
+var errMissingMainVersionSource = errors.New("version source is missing from main")
+
 func readMainVersion(git diffGit) (string, error) {
 	commit, err := git.text("rev-parse", "--verify", "refs/heads/main^{commit}")
 	if err != nil {
@@ -120,10 +125,21 @@ func readMainVersion(git diffGit) (string, error) {
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			return nil, fmt.Errorf("main version source %q is outside the repository", source)
 		}
-		return git.run("cat-file", "blob", commit+":"+filepath.ToSlash(rel))
+		path := filepath.ToSlash(rel)
+		data, err := git.run("cat-file", "blob", commit+":"+path)
+		if err != nil {
+			entry, treeErr := git.run("--literal-pathspecs", "ls-tree", "--full-tree", commit, "--", path)
+			if treeErr == nil && len(entry) == 0 {
+				return nil, fmt.Errorf("%w: %q", errMissingMainVersionSource, source)
+			}
+		}
+		return data, err
 	}
 	data, err := read(config.DefaultPath)
 	if err != nil {
+		if errors.Is(err, errMissingMainVersionSource) {
+			return "", fmt.Errorf("main is missing %s", config.DefaultPath)
+		}
 		return "", fmt.Errorf("read main's %s: %w", config.DefaultPath, err)
 	}
 	cfg, err := config.Parse(data)

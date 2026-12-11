@@ -57,15 +57,15 @@ or running the CLI does not require the SDKs for every supported language.
 
 ## Where to make changes
 
-| Path | Responsibility |
-|---|---|
-| [cmd/gh-flarebyte](cmd/gh-flarebyte) | Process entry point and runtime metadata |
-| [internal/config](internal/config) | Literal config parsing, defaults, validation |
-| [internal/cli](internal/cli) | Command wiring, tool execution, reports, repository and release flows |
-| [internal/cli/language_contract_test.go](internal/cli/language_contract_test.go) | Shared output, flag, and coverage policies across languages |
-| [e2e](e2e) and [fixtures](e2e/fixtures) | Repository checks, smoke tests, and opt-in real-toolchain suites |
-| [script](script) | Release preflight and its Python tests |
-| [doc/design-meta](doc/design-meta) | Authored inputs for generated design documentation |
+| Path                                                                             | Responsibility                                                        |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [cmd/gh-flarebyte](cmd/gh-flarebyte)                                             | Process entry point and runtime metadata                              |
+| [internal/config](internal/config)                                               | Literal config parsing, defaults, validation                          |
+| [internal/cli](internal/cli)                                                     | Command wiring, tool execution, reports, repository and release flows |
+| [internal/cli/language_contract_test.go](internal/cli/language_contract_test.go) | Shared output, flag, and coverage policies across languages           |
+| [e2e](e2e) and [fixtures](e2e/fixtures)                                          | Repository checks, smoke tests, and opt-in real-toolchain suites      |
+| [script](script)                                                                 | Release preflight and its Python tests                                |
+| [doc/design-meta](doc/design-meta)                                               | Authored inputs for generated design documentation                    |
 
 Commands enter through `cli.Run` and Cobra, load and validate `.gh-flarebyte.cue`,
 then dispatch to repository operations or a language adapter. The adapters use shared
@@ -93,13 +93,13 @@ Enable any real-toolchain suite by setting its environment variable to `1`.
 GH_FLAREBYTE_SWIFT_E2E=1 gh flarebyte e2e
 ```
 
-| Variable | Prerequisites |
-|---|---|
-| `GH_FLAREBYTE_PYTHON_E2E` | uv and Python 3 |
-| `GH_FLAREBYTE_RUST_E2E` | Cargo, rustfmt, Clippy, cargo-llvm-cov, and llvm-tools-preview |
-| `GH_FLAREBYTE_SWIFT_E2E` | Swift 6+ and its SDK |
-| `GH_FLAREBYTE_TYPESCRIPT_E2E` | Node 24+, npm, and Bun 1.3.6+ |
-| `GH_FLAREBYTE_KOTLIN_E2E` | JDK 21 and the Gradle wrapper's locked dependencies |
+| Variable                      | Prerequisites                                                  |
+| ----------------------------- | -------------------------------------------------------------- |
+| `GH_FLAREBYTE_PYTHON_E2E`     | uv and Python 3                                                |
+| `GH_FLAREBYTE_RUST_E2E`       | Cargo, rustfmt, Clippy, cargo-llvm-cov, and llvm-tools-preview |
+| `GH_FLAREBYTE_SWIFT_E2E`      | Swift 6+ and its SDK                                           |
+| `GH_FLAREBYTE_TYPESCRIPT_E2E` | Node 24+, npm, and Bun 1.3.6+                                  |
+| `GH_FLAREBYTE_KOTLIN_E2E`     | JDK 21 and the Gradle wrapper's locked dependencies            |
 
 ## CI coverage budget
 
@@ -108,13 +108,13 @@ Each PR or push runs **five test jobs** and an aggregate gate on `macos-15`.
 Go tests run once in the core job, including the shared contracts for all seven
 languages. The core job also runs the Python release-preflight unit tests.
 
-| Check | Toolchain |
-|---|---|
-| Swift integration | Runner's default Swift toolchain |
+| Check                       | Toolchain                          |
+| --------------------------- | ---------------------------------- |
+| Swift integration           | Runner's default Swift toolchain   |
 | Rust and Kotlin integration | Stable Rust and JDK 21 with Gradle |
-| Python integration | Python 3.12 with uv |
-| TypeScript integration | npm/tsx library and native Bun CLI |
-| Core Go and default E2E | Go from `go.mod` and the Dart stub |
+| Python integration          | Python 3.12 with uv                |
+| TypeScript integration      | npm/tsx library and native Bun CLI |
+| Core Go and default E2E     | Go from `go.mod` and the Dart stub |
 
 Each integration job enables its fixtures and runs `e2e` with the checkout
 binary. Release scenarios are simulated.

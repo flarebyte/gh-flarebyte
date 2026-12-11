@@ -67,6 +67,28 @@ printf '{"tagName":"v2.9.0"}\n'
 
 	diffTestGit(t, "update-ref", "-d", "refs/remotes/origin/main")
 	check(ExitFailure, `current=3.0.1 main=unavailable latest="unavailable"`, "Fetch origin/main")
+
+	diffTestWrite(t, ".gh-flarebyte.cue", mainConfig)
+	diffTestGit(t, "rm", "versions/main.json")
+	diffTestGit(t, "commit", "-m", "Remove the committed version source")
+	diffTestGit(t, "update-ref", "refs/remotes/origin/main", "HEAD")
+	diffTestWrite(t, ".gh-flarebyte.cue", literal)
+	check(ExitOK, "VERSION PASS", `current=3.0.1 main=unavailable latest="unavailable"`)
+
+	diffTestWrite(t, ".gh-flarebyte.cue", mainConfig)
+	diffTestWrite(t, "versions/main.json", `{"version":"invalid"}`)
+	diffTestGit(t, "add", "versions/main.json")
+	diffTestGit(t, "commit", "-m", "Commit an invalid version source")
+	diffTestGit(t, "update-ref", "refs/remotes/origin/main", "HEAD")
+	diffTestWrite(t, ".gh-flarebyte.cue", literal)
+	check(ExitFailure, `current=3.0.1 main=unavailable latest="unavailable"`, "main release version")
+
+	diffTestGit(t, "add", ".gh-flarebyte.cue")
+	diffTestGit(t, "commit", "-m", "Use a literal version on main")
+	diffTestGit(t, "update-ref", "refs/remotes/origin/main", "HEAD")
+	diffTestWrite(t, ".gh-flarebyte.cue", baseConfig)
+	diffTestWrite(t, "main.project.yaml", "version: 3.0.2\n")
+	check(ExitOK, `current=3.0.2 main=3.0.1 latest="unavailable"`)
 }
 
 func TestVersionReadsCommittedCargoWorkspace(t *testing.T) {
