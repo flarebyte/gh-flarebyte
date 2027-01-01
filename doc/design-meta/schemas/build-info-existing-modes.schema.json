@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Existing build modes by language",
+  "type": "object",
+  "required": [
+    "columns",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "columns": {
+      "const": [
+        "language",
+        "supported_modes"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "language",
+          "supported_modes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "supported_modes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

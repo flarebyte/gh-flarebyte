@@ -74,8 +74,10 @@ change, keep help, config validation, README examples, and the shared contract t
 consistent; add real-toolchain coverage in the corresponding fixture when needed.
 
 [Design notes](doc/design/gh-flarebyte.md) are generated from
-[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. After editing
-the authored inputs, validate the CSV tables against their document schemas and
+[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. Keep design
+tables in `doc/design-meta/examples/` as CSV whenever practical, and reference
+them from the manifest with `filepath` and `format-csv=table`. After editing the
+authored inputs, validate the CSV tables against their document schemas and
 regenerate the report with Flyb installed.
 
 ```sh

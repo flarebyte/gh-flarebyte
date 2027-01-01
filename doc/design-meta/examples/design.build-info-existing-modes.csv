@@ -1,0 +1,8 @@
+language,supported_modes
+Go,Binary builds produce configured target executables and archives. Library mode compiles and optionally tests packages without release assets.
+Rust,Binary builds retain their configured target support and packaging. Package mode produces fresh `.crate` files with Cargo verification. Library mode verifies without release assets.
+TypeScript / Node.js,"Library type verification emits no assets. CLI builds keep the current native macOS/Linux standalone targets, explicit entry point and npm lockfile workflow. Portable npm distribution is a future adapter case."
+Dart,"Library builds run pub get, analysis and optional tests. GitHub releases require `includeArtifacts: false`."
+Python,Package builds produce a wheel and sdist with the existing uv workflow and reject `--target`. Native wheel matrices remain outside existing support.
+Swift,SwiftPM retains native macOS/Linux executable packaging and library verification without release assets.
+Kotlin,"JVM CLI distributions retain launch scripts and dependency JARs. Library verification stays artifact-free, and platform target flags remain unsupported."
