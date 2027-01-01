@@ -5,4 +5,6 @@ meta:
   import_files_list: []
   language: go
   purpose: Define mutable build metadata fields that binaries expose through the version command.
-  responsibilities: Hold default version/build values; provide ldflags override targets for build pipelines.
+  responsibilities:
+    - Hold default version/build values
+    - provide ldflags override targets for build pipelines.

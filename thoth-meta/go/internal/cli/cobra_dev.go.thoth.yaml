@@ -32,4 +32,7 @@ meta:
   method_list:
     - exitCodeErrorError
   purpose: Define Cobra command wiring so CLI flags and subcommands map to the internal command runners consistently.
-  responsibilities: Build root/subcommand trees; validate CLI args/flags; convert command results into Cobra-compatible errors.
+  responsibilities:
+    - Build root/subcommand trees
+    - validate CLI args/flags
+    - convert command results into Cobra-compatible errors.

@@ -10,4 +10,7 @@ meta:
     - runtime
   language: go
   purpose: Provide the gh-flarebyte process entrypoint that initializes runtime build metadata and delegates command execution.
-  responsibilities: Bootstrap runtime defaults; invoke cli.Run with stdio; exit with the returned status code.
+  responsibilities:
+    - Bootstrap runtime defaults
+    - invoke cli.Run with stdio
+    - exit with the returned status code.
