@@ -1,0 +1,22 @@
+locator: e2e/test_version_generate.py
+meta:
+  class_list:
+    - VersionGenerateTest
+  function_list: []
+  import_files_list:
+    - datetime
+    - helpers
+    - json
+    - os
+    - pathlib
+    - sys
+    - tempfile
+    - unittest
+  language: python
+  method_list:
+    - VersionGenerateTest.test_checked_out_commit_generates_stable_go_source
+    - VersionGenerateTest.test_gitless_export_and_unsafe_destination
+    - VersionGenerateTest.write_project
+  testcase_titles_list:
+    - VersionGenerateTest.test_checked_out_commit_generates_stable_go_source
+    - VersionGenerateTest.test_gitless_export_and_unsafe_destination

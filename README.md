@@ -64,6 +64,34 @@ and [license](LICENSE).
 
 ## Commands
 
+### Generate Go build metadata
+
+In a fresh Go binary project checkout, pass the full source commit explicitly.
+When several targets are configured, select one with `--target`.
+
+```sh
+gh flarebyte version generate --commit "$(git rev-parse HEAD)" --target linux-amd64
+```
+
+The command uses `release.version` or `release.versionSource` and defaults the
+date to the selected commit's committer time. Use `--date 2027-01-01T10:00:00Z`
+to reproduce an exact value, or `--github-actions` in place of `--commit` to
+validate the Actions checkout against `GITHUB_SHA`. An exported tree outside
+a Git checkout accepts an explicit commit and date without Git installed.
+
+The default output is `internal/buildinfo/build_info_generated.go`. Override
+it with a repository-relative `build.versionInfo.path` in an existing Go
+package. Ignore the output in Git. Generation rejects dirty checkouts and
+other ignored files because they may feed the build, so run it before creating
+build outputs or caches. It requires a stable checkout and a host with atomic
+file replacement. Use a single writer per destination.
+
+The generated file defines `generatedBuildInfoJSON` under the
+`flarebyte_build_info` Go build tag. A participating package can use that value
+from its authored accessor and provide a fallback under the complementary tag.
+Generation leaves ordinary builds and existing version output on their current
+paths. Compiling a participating program with the tag is a separate step.
+
 ### Repo sync
 
 - `gh flarebyte repo init --repo <owner/name> [--overwrite]` creates or seeds `.gh-flarebyte.cue` for a repository.

@@ -118,6 +118,7 @@ type BuildConfig struct {
 	ChecksumFile         string   `json:"checksumFile"`
 	Targets              []string `json:"targets"`
 	ArtifactTargetSuffix bool     `json:"artifactTargetSuffix"`
+	VersionInfoPath      string   `json:"versionInfoPath,omitempty"`
 }
 
 type ReleaseConfigRaw struct {

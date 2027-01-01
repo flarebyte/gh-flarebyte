@@ -18,7 +18,7 @@ import (
 )
 
 func newVersionCobraCommand(stdout, stderr io.Writer) *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "version",
 		Short: "Compare the configured release version with main and show the latest GitHub release",
 		Args:  noExtraArgs,
@@ -26,6 +26,8 @@ func newVersionCobraCommand(stdout, stderr io.Writer) *cobra.Command {
 			return resultToError(runVersion(cmd.Context(), stdout, stderr))
 		},
 	}
+	cmd.AddCommand(newVersionGenerateCommand(stdout, stderr))
+	return cmd
 }
 
 func runVersion(ctx context.Context, stdout, stderr io.Writer) Result {

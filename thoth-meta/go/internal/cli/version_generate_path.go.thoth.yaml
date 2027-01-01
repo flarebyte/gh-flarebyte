@@ -1,0 +1,26 @@
+locator: internal/cli/version_generate_path.go
+meta:
+  architecture_notes: Generation assumes a stable checkout and requires an ignored destination for Git worktrees.
+  function_list:
+    - goMetadataDestination
+    - validateGenerationCheckout
+    - writeGoMetadata
+  import_files_list:
+    - bytes
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/buildmetadata
+    - go/parser
+    - go/token
+    - io
+    - io/fs
+    - os
+    - path
+    - path/filepath
+    - runtime
+    - strings
+  language: go
+  purpose: Protect authored files while writing generated Go metadata.
+  responsibilities:
+    - Check checkout state and generated file ownership.
+    - Resolve a source package without running the compiler.
+    - Publish complete output with a same-directory rename.

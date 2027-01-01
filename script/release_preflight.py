@@ -29,10 +29,18 @@ def literal(block, field):
 
 
 def config_block(source, name):
-    match = re.search(r'(?m)^' + re.escape(name) + r'\s*:\s*\{([^{}]*)\}', source)
-    if not match:
-        raise PreflightError(f"Config requires a literal {name} block")
-    return match[1]
+    match = re.search(r'(?m)^' + re.escape(name) + r'\s*:\s*\{', source)
+    if match:
+        start = match.end()
+        depth = 1
+        for token in re.finditer(r'"(?:[^"\\]|\\.)*"|//[^\n]*|[{}]', source[start:]):
+            if token[0] == '{':
+                depth += 1
+            elif token[0] == '}':
+                depth -= 1
+                if depth == 0:
+                    return source[start:start + token.start()]
+    raise PreflightError(f"Config requires a literal {name} block")
 
 
 def read_version_source(root, source_path):

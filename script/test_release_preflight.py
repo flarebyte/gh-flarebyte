@@ -160,7 +160,10 @@ release: {
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             output = root / 'github-output'
-            (root / '.gh-flarebyte.cue').write_text('''build: { checksumFile: "build/checksums.txt" }
+            (root / '.gh-flarebyte.cue').write_text('''build: {
+ checksumFile: "build/checksums.txt"
+ versionInfo: { path: "internal/buildinfo/build_info_generated.go" }
+}
 release: {
  versionSource: "main.project.yaml"
  tagPrefix: "v"

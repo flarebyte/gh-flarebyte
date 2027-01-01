@@ -147,8 +147,23 @@ func parseCueConfig(raw string) (Config, error) {
 		"checksumFile":         {},
 		"targets":              {},
 		"artifactTargetSuffix": {},
+		"versionInfo":          {},
 	}); err != nil {
 		return cfg, err
+	}
+	versionInfo, err := parseStringObject(buildBlock, "versionInfo")
+	if err != nil {
+		return cfg, err
+	}
+	for _, key := range toolingKeys(versionInfo) {
+		if key != "path" {
+			return cfg, fmt.Errorf("unknown field %q in build.versionInfo", key)
+		}
+		path, ok := versionInfo[key].(string)
+		if !ok || path == "" {
+			return cfg, fmt.Errorf("build.versionInfo.path must be a non-empty string")
+		}
+		cfg.Build.VersionInfoPath = path
 	}
 	releaseBlock, err := extractObjectBlock(raw, "release")
 	if err != nil {

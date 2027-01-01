@@ -149,6 +149,7 @@ Usage:
   gh flarebyte --help
   gh flarebyte --version [--json]
   gh flarebyte version
+  gh flarebyte version generate (--commit full-id | --github-actions) [--date utc-time] [--target os-arch]
   gh flarebyte build [--target os-arch] [--output-dir path]
   gh flarebyte test
   gh flarebyte e2e

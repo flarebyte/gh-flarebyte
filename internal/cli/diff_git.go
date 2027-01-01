@@ -20,7 +20,12 @@ type diffGit struct {
 
 func (g diffGit) run(args ...string) ([]byte, error) {
 	name := args[0]
-	args = append(append([]string{"--no-pager", "--literal-pathspecs", "-c", "core.quotePath=true", "-c", "core.fsmonitor=false", "-c", "diff.suppressBlankEmpty=false"}, g.config...), args...)
+	global := []string{"--no-pager", "-c", "core.quotePath=true", "-c", "core.fsmonitor=false", "-c", "diff.suppressBlankEmpty=false"}
+	// check-ignore accepts pathnames and rejects literal pathspec magic.
+	if name != "check-ignore" {
+		global = append(global, "--literal-pathspecs")
+	}
+	args = append(append(global, g.config...), args...)
 	cmd := exec.CommandContext(g.ctx, "git", args...)
 	cmd.Dir = g.root
 	cmd.Env = append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "LC_ALL=C", "GIT_TERMINAL_PROMPT=0")

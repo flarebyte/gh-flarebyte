@@ -1,0 +1,23 @@
+locator: internal/cli/version_generate.go
+meta:
+  architecture_notes: Standalone generation shares the existing version resolver and uses read-only Git checks when a checkout is present.
+  function_list:
+    - newVersionGenerateCommand
+    - resolveGenerationSource
+  import_files_list:
+    - context
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/buildmetadata
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - github.com/spf13/cobra
+    - io
+    - os
+    - path/filepath
+    - regexp
+    - time
+  language: go
+  purpose: Provide standalone build metadata generation for Go binary projects.
+  responsibilities:
+    - Parse generation flags and select a configured target.
+    - Resolve the release version, source commit, and timestamp.
+    - Pass resolved metadata to the renderer and the generated file writer.
