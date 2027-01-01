@@ -119,7 +119,10 @@ release: {
 	includeChecksums: true
 }
 
-coverage: { enforceMin: true }
+coverage: {
+	min:        80
+	enforceMin: true
+}
 
 // Tooling runtimes are independent of the Go application.
 e2e: {

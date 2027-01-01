@@ -1,0 +1,22 @@
+locator: internal/cli/build_version_test.go
+meta:
+  function_list:
+    - TestMetadataBuildGraphRejectsUnsafeInputs
+    - TestMetadataBuildPublishesVerifiedArtifacts
+    - TestMetadataCommandRejectsInvalidInputs
+    - TestMetadataSnapshotCopiesOnlySelectedFiles
+    - TestMetadataSourceExportAndUnsafeDestinations
+    - metadataConfig
+    - metadataProject
+    - runMetadataCommand
+  import_files_list:
+    - bytes
+    - encoding/json
+    - github.com/flarebyte/gh-flarebyte/internal/buildmetadata
+    - os
+    - os/exec
+    - path/filepath
+    - runtime
+    - strings
+    - testing
+  language: go
