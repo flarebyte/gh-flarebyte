@@ -11,12 +11,19 @@ run_check() {
     if ! "$@"; then
         printf 'Failed: %s\n' "$*" >&2
         failed=1
+        return 1
     fi
 }
 
 for check in format lint build cov cc complex meta e2e version; do
     run_check gh flarebyte "$check"
 done
+if [[ -d doc && -n $(find doc -type f \( -name '*.flyb.cue' -o -name '*.seer.cue' \) -print -quit) ]]; then
+    if [[ ! -f doc/design-meta/app.flyb.cue ]] ||
+        run_check flyb lint documents --config doc/design-meta/app.flyb.cue; then
+        run_check gh flarebyte doc
+    fi
+fi
 run_check gh flarebyte repo audit
 run_check gh arrow sync check
 run_check gh dependency-pulse list go --check

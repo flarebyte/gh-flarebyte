@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config fields",
+  "type": "object",
+  "required": ["columns", "rows"],
+  "additionalProperties": false,
+  "properties": {
+    "columns": { "const": ["field", "kind", "managed_by", "sync_direction", "notes"] },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["field", "kind", "managed_by", "sync_direction", "notes"],
+        "additionalProperties": false,
+        "properties": {
+          "field": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "minLength": 1, "enum": ["boolean", "enum", "integer", "list", "object", "string"]},
+          "managed_by": {"type": "string", "minLength": 1},
+          "sync_direction": {"type": "string", "minLength": 1, "enum": ["accepted-not-enforced", "local-only", "local-to-remote", "read-only"]},
+          "notes": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

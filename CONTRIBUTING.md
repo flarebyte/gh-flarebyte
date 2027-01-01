@@ -74,9 +74,16 @@ change, keep help, config validation, README examples, and the shared contract t
 consistent; add real-toolchain coverage in the corresponding fixture when needed.
 
 [Design notes](doc/design/gh-flarebyte.md) are generated from
-[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. Change the authored inputs
-and run `gh flarebyte doc` with Flyb installed to regenerate them. Use
-`gh flarebyte meta` to refresh code metadata.
+[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. After editing
+the authored inputs, validate the CSV tables against their document schemas and
+regenerate the report with Flyb installed.
+
+```sh
+flyb lint documents --config doc/design-meta/app.flyb.cue
+gh flarebyte doc
+```
+
+Use `gh flarebyte meta` to refresh code metadata.
 
 ## Makefile shortcuts
 
@@ -200,12 +207,13 @@ API hosts; this repository's manual release workflow targets GitHub.com.
 ## Baldrick Reserve
 
 [The Arrow manifest](sync.gh-arrow.cue) maps the shared repository organisation
-tests, Thoth pipelines, and PR readiness script. Use `make reserve-check` to
+tests, Thoth pipelines, Flyb document schemas, and PR readiness script. Use `make reserve-check` to
 check for drift and `make reserve-sync` to apply updates. Edit shared files
 in Baldrick Reserve. Arrow uses the mapped Reserve checkout when configured,
 or the GitHub default branch otherwise. When shared files are still on a
 Reserve feature branch, map a local checkout of that branch in `~/.gh-arrow`.
 See [Arrow's mapping documentation](https://github.com/flarebyte/gh-arrow#usage).
 
-Run `./ready.sh` from a feature checkout with the Flarebyte extension installed
-and a local `main` or `origin/main` for comparison.
+Run `./ready.sh` from a feature checkout with the Flarebyte extension and Flyb
+installed and a local `main` or `origin/main` for comparison. The readiness script
+lints the design inputs against their schemas before regenerating the report.

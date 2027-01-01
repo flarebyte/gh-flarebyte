@@ -4,6 +4,20 @@ source: "gh-flarebyte"
 name:   "gh-flarebyte"
 modules: ["core"]
 
+schemasByExtension: {
+	".build-artifacts.csv":           "schemas/build-artifacts.schema.json"
+	".command-exit-codes.csv":        "schemas/command-exit-codes.schema.json"
+	".command-feedback.csv":          "schemas/command-feedback.schema.json"
+	".command-flags.csv":             "schemas/command-flags.schema.json"
+	".command-matrix.csv":            "schemas/command-matrix.schema.json"
+	".command-success.csv":           "schemas/command-success.schema.json"
+	".config-fields.csv":             "schemas/config-fields.schema.json"
+	".gh-repo-edit.csv":              "schemas/gh-repo-edit.schema.json"
+	".label-matrix.csv":              "schemas/github-command-matrix.schema.json"
+	".release-matrix.csv":            "schemas/github-command-matrix.schema.json"
+	".release-version-resolution.csv":"schemas/release-version-resolution.schema.json"
+}
+
 reports: [{
 	title:       "gh-flarebyte Design Notes"
 	filepath:    "../design/gh-flarebyte.md"
@@ -247,7 +261,7 @@ notes: [
 	{
 		name:     "repo.config.fields"
 		title:    "Config Sync Field Map"
-		filepath: "examples/config-fields.csv"
+		filepath: "examples/design.config-fields.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "configuration", "sync"]
 	},
@@ -290,7 +304,7 @@ notes: [
 	{
 		name:     "command.matrix"
 		title:    "Extension Command Matrix"
-		filepath: "examples/command-matrix.csv"
+		filepath: "examples/design.command-matrix.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "commands", "spec"]
 	},
@@ -303,7 +317,7 @@ notes: [
 	{
 		name:     "command.flags"
 		title:    "Extension Command Flags"
-		filepath: "examples/command-flags.csv"
+		filepath: "examples/design.command-flags.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "commands", "flags", "spec"]
 	},
@@ -316,28 +330,28 @@ notes: [
 	{
 		name:     "command.feedback"
 		title:    "Guidance And Error Feedback"
-		filepath: "examples/command-feedback.csv"
+		filepath: "examples/design.command-feedback.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "ux", "errors", "spec"]
 	},
 	{
 		name:     "command.success"
 		title:    "Success Output"
-		filepath: "examples/command-success.csv"
+		filepath: "examples/design.command-success.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "ux", "success", "spec"]
 	},
 	{
 		name:     "command.release.version"
 		title:    "Release Version Resolution"
-		filepath: "examples/release-version-resolution.csv"
+		filepath: "examples/design.release-version-resolution.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "release", "version", "spec"]
 	},
 	{
 		name:     "command.exitcodes"
 		title:    "Command Exit Codes"
-		filepath: "examples/command-exit-codes.csv"
+		filepath: "examples/design.command-exit-codes.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "exit-codes", "spec"]
 	},
@@ -368,7 +382,7 @@ notes: [
 	{
 		name:     "command.build.artifacts"
 		title:    "Build Artifact Rules"
-		filepath: "examples/build-artifacts.csv"
+		filepath: "examples/design.build-artifacts.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "build", "artifacts", "spec"]
 	},
@@ -411,14 +425,14 @@ notes: [
 	{
 		name:     "label.matrix"
 		title:    "Existing Label Behaviour"
-		filepath: "examples/label-matrix.csv"
+		filepath: "examples/design.label-matrix.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "labels", "existing-gh"]
 	},
 	{
 		name:     "release.matrix"
 		title:    "Existing Release Behaviour"
-		filepath: "examples/release-matrix.csv"
+		filepath: "examples/design.release-matrix.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "releases", "existing-gh"]
 	},
@@ -431,7 +445,7 @@ notes: [
 	{
 		name:     "gh.repo.edit.flags"
 		title:    "Existing gh Repo Edit Flags"
-		filepath: "examples/gh-repo-edit.csv"
+		filepath: "examples/design.gh-repo-edit.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "github", "existing-gh"]
 	},
