@@ -244,7 +244,13 @@ reports: [{
 	description: "Architectural proposal for embedding and exposing release metadata across language toolchains."
 	sections: [{
 		title: "01 Scope and current behaviour"
-		sections: [{title: "Baseline", notes: ["build-info.scope"]}]
+		sections: [{
+			title: "01 Baseline"
+			notes: ["build-info.scope"]
+		}, {
+			title: "02 Compatibility requirements"
+			notes: ["build-info.compatibility"]
+		}]
 	}, {
 		title: "02 Public contract"
 		sections: [{
@@ -277,6 +283,34 @@ notes: [
 			This proposal covers CLI applications and libraries built with Go, Rust, TypeScript/Node.js, Dart, Python, Swift and Kotlin, including future build adapters that can embed the same contract. The proposed commands, configuration and wire format require implementation and compatibility review.
 
 			The current Go bootstrap defines default build values in `internal/buildinfo` and passes linker flags from the build path. The extension's own `--version` returns text by default and `--version --json` returns the existing Go-oriented object. Bare `gh flarebyte version` compares configured, main-branch and published versions. The build command already dispatches by language and selects targets through each adapter. The CLI release path and the manual GitHub workflow both build artifacts, while the manual workflow already pins the checkout and tag to the preflight commit.
+			"""
+	},
+	{
+		name: "build-info.compatibility"
+		title: "Existing behaviour to preserve"
+		markdown: """
+			Generation is additive. Projects with their current configuration and commands continue to use their existing build and release paths. Omitting `build.versionInfo` keeps artifact releases on their existing path. Turning on the release setting affects artifact releases only. An ordinary `build` still works without provenance flags, including on a dirty development checkout or in an exported tree wherever the current adapter supports it. Apply the stricter metadata checks only to explicit generation and opted-in artifact releases.
+
+			| Surface | Compatibility requirement |
+			| --- | --- |
+			| Extension version output | Keep `gh flarebyte --version` as plain text and `--version --json` with the existing `version`, `commitId`, `date`, `os`, `arch` and `goVersion` fields. Keep existing error handling for `--json` alone. Bare `version` continues comparing the configured version, main and the latest release, with existing success and failure behaviour. Add `version generate` as a child command. |
+			| Go bootstrap and legacy build identity | Preserve the `make build-go` bootstrap, its `VERSION`, `COMMIT`, `BUILD_DATE` and `GO_VERSION` inputs, linker injection, and developer defaults. Ordinary Go builds retain their existing abbreviated commit and build timestamp behaviour. The full commit and preferred commit timestamp are properties of the new contract. |
+			| Configuration and build flags | Keep existing configurations valid, including literal release versions and YAML, JSON and supported TOML version sources. Preserve Cargo workspace version inheritance and the existing rejection of dynamic Python versions. Keep `--target`, `--output-dir`, package and entry-point selection, `runTests`, dependency locks, CGO settings and existing platform restrictions. Metadata generation does not add targets, toolchain support or tests to the selected build. |
+			| Artifact layout | Preserve existing artifact names, target suffix and subdirectory rules, archive formats, checksums and configured output paths. Keep GitHub CLI installable binary names. Keep release assets fresh and preserve the absence of release assets in verification-only library modes. Generation files are confined to staging or explicitly selected ignored output paths. |
+			| CLI release | Keep configured version and tag prefixes, duplicate-tag rejection, draft handling, notes modes, `--notes-file` override, `includeArtifacts`, `includeChecksums` and the existing usage, build and publication exit categories. A metadata-only release still runs its existing build or verification path. It does not need a generated artifact. Use internal digests for verification when required even if the public checksum asset is disabled. |
+			| Manual GitHub release | Keep manual default-branch dispatch, the tested checkout and version preflight, configured asset set, and the separate verification and publication jobs. Opted-in builds reuse the verified commit and existing artifact directory. Retry reuse is limited to verified build artifacts and never relaxes refusal to overwrite an existing tag or release. |
+
+			| Language | Existing build modes and results retained |
+			| --- | --- |
+			| Go | Binary builds produce configured target executables and archives. Library mode compiles and optionally tests packages without release assets. |
+			| Rust | Binary builds retain their configured target support and packaging. Package mode produces fresh `.crate` files with Cargo verification. Library mode verifies without release assets. |
+			| TypeScript / Node.js | Library type verification emits no assets. CLI builds keep the current native macOS/Linux standalone targets, explicit entry point and npm lockfile workflow. Portable npm distribution is a future adapter case. |
+			| Dart | Library builds run pub get, analysis and optional tests. GitHub releases require `includeArtifacts: false`. |
+			| Python | Package builds produce a wheel and sdist with the existing uv workflow and reject `--target`. Native wheel matrices remain outside existing support. |
+			| Swift | SwiftPM retains native macOS/Linux executable packaging and library verification without release assets. |
+			| Kotlin | JVM CLI distributions retain launch scripts and dependency JARs. Library verification stays artifact-free, and platform target flags remain unsupported. |
+
+			Adapters adopt generation independently. An explicit generation request for an unsupported language or mode fails before building or writing files. Other modes of that adapter remain available through the existing command.
 			"""
 	},
 	{
@@ -375,6 +409,7 @@ notes: [
 			- Test the resolver separately for config versions, full commit IDs, timestamp precedence, local and CI inputs, multiple targets and missing values. Test the renderer with fixed inputs, escaped string literals and byte comparisons. Validate the published JSON contract across representative languages. Validate SemVer and actual calendar dates in the resolver as well as checking the document shape.
 			- Verify native binaries and libraries on a matching runner or through an artifact inspection method that proves the compiled value. Install or unpack portable artifacts and check the embedded API without Git, CI environment or the source checkout. Independently verify artifact targets, package file inclusion and matching tag/commit/version. Reject a release when these checks fail.
 			- Compare tracked source before and after builds, including failure and parallel-target cases. Verify rollback or disposal of staging inputs and confirm that a normal development checkout builds without generated files.
+			- Run the existing version, build, release, reconfiguration and language contract tests with no metadata opt-in. Re-run opted-in cases with the same target selection, package inputs, public outputs and artifact layout. Cover a metadata-only release, disabled public checksums and an unsupported generation request. Verify the legacy version outputs independently of the new JSON contract.
 			- Start with one native executable and one portable package to prove the shared resolver and staging contract. Confirm how each adapter identifies its package and output files, protects generation paths, validates the resulting artifact, and detects native compatibility constraints. Treat unrepresentable targets, such as a universal native binary, as unsupported for metadata-required releases until the contract defines them.
 			- Decide the extension's version-output migration before changing its public flags. The JSON schema defines the first shared wire contract. Add fields or target variants only after reviewing compatibility for existing readers and generated library APIs. The proposal does not add a wire format version field.
 			"""
