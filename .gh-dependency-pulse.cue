@@ -1,0 +1,1 @@
+minAgeDays: 10
