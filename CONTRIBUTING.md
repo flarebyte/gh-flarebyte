@@ -207,8 +207,9 @@ API hosts; this repository's manual release workflow targets GitHub.com.
 ## Baldrick Reserve
 
 [The Arrow manifest](sync.gh-arrow.cue) maps the shared repository organisation
-tests, Thoth pipelines, Flyb document schemas, and PR readiness script. Use `make reserve-check` to
-check for drift and `make reserve-sync` to apply updates. Edit shared files
+tests, Thoth pipelines, reusable Flyb schemas, and PR readiness script. The
+gh-flarebyte-specific schemas are maintained in this repository. Use
+`make reserve-check` to check for drift and `make reserve-sync` to apply updates. Edit shared files
 in Baldrick Reserve. Arrow uses the mapped Reserve checkout when configured,
 or the GitHub default branch otherwise. When shared files are still on a
 Reserve feature branch, map a local checkout of that branch in `~/.gh-arrow`.
