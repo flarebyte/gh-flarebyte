@@ -309,6 +309,35 @@ The `go` block configures Go tooling and can be omitted for other languages.
 
 ### Go
 
+For a CLI release, use `build.language: "go"` and `build.mode: "binary"`.
+Set `build.mainPackage` if the entry point differs from `./cmd/<project.repo>`,
+and list the platforms in `build.targets`. Set either `release.version` or
+`release.versionSource`, enable `release.includeArtifacts`, and set
+`release.artifactDir` to `build.outputDir`. Enable `release.includeChecksums`
+to attach the checksum manifest.
+
+From the checkout you intend to ship, run `gh flarebyte config validate`,
+`gh flarebyte test`, and `gh flarebyte build`. Inspect the generated
+`<project.repo>-<os>-<arch>` binary and check its version output using the
+project's version command. With GitHub credentials that can create releases,
+run `gh flarebyte release`. It builds again and creates the GitHub release.
+Use `--draft` to create a draft on GitHub for review.
+
+The configured release version supplies the GitHub tag. In v0.38.0, the Go
+linker flags target Flarebyte's own build-info package. Consumer Go CLIs
+must supply their own version output, and there is no configuration field
+to inject the release version, commit, or date into a consumer's package.
+Use `go version -m <binary>` to inspect Go's embedded build information,
+including the VCS revision when Go records it. This is independent of the
+GitHub release tag and the application's version output.
+
+Flarebyte currently leaves tag creation to GitHub CLI. If the tag is absent,
+GitHub CLI can create it from the current default branch tip. For releases
+that must refer to the build commit, verify that the remote tag already
+points to the checked-out commit before running `gh flarebyte release`.
+The command does not enforce that match. See the
+[GitHub CLI release documentation](https://cli.github.com/manual/gh_release_create).
+
 Library verification:
 
 ```cue
