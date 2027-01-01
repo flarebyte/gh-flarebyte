@@ -628,7 +628,7 @@ assets. Package archives, registry publication, XCFrameworks, Xcode app projects
 signing, and notarization are unsupported.
 
 Swift compatibility checks in `.github/workflows/ci.yml` run on the
-`macos-15` arm64 image with its default Swift toolchain. The job reports
+`ubuntu-24.04` amd64 image with its preinstalled Swift toolchain. The job reports
 the active toolchain and runs the Swift E2E fixture. Hosted results are
 available after the workflow is pushed and run; a local pass validates only the local host.
 The fixture checks both test frameworks, aggregated parameterized test successes and

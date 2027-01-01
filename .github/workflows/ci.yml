@@ -17,11 +17,11 @@ concurrency:
   group: languages-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Five macOS test jobs per PR/push, followed by one aggregate gate.
+# Five Linux test jobs per PR/push, followed by one aggregate gate.
 jobs:
   core:
-    name: Go and Dart stub tests / macOS arm64
-    runs-on: macos-15
+    name: Go and Dart stub tests / Linux amd64
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,8 +43,8 @@ jobs:
           .e2e-bin/gh-flarebyte e2e
 
   python:
-    name: Python 3.12 with uv / macOS arm64
-    runs-on: macos-15
+    name: Python 3.12 with uv / Linux amd64
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       UV_PYTHON_PREFERENCE: only-managed
@@ -77,8 +77,8 @@ jobs:
           .e2e-bin/gh-flarebyte e2e
 
   typescript:
-    name: TypeScript library and CLI / macOS arm64
-    runs-on: macos-15
+    name: TypeScript library and CLI / Linux amd64
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,8 +111,8 @@ jobs:
           .e2e-bin/gh-flarebyte e2e
 
   rust:
-    name: Rust stable and Kotlin JVM / macOS arm64
-    runs-on: macos-15
+    name: Rust stable and Kotlin JVM / Linux amd64
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -158,9 +158,9 @@ jobs:
           make build-go
           .e2e-bin/gh-flarebyte e2e
 
-  swift-macos:
-    name: SwiftPM / macOS arm64
-    runs-on: macos-15
+  swift-linux:
+    name: SwiftPM / Linux amd64
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -188,9 +188,9 @@ jobs:
   # Add every new CI job to needs so CI passed covers the complete workflow.
   ci-passed:
     name: CI passed
-    needs: [core, python, typescript, rust, swift-macos]
+    needs: [core, python, typescript, rust, swift-linux]
     if: ${{ always() }}
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - name: Require every CI job to succeed

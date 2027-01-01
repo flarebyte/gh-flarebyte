@@ -113,7 +113,7 @@ GH_FLAREBYTE_SWIFT_E2E=1 gh flarebyte e2e
 ## CI coverage budget
 
 The compatibility workflow runs on pull requests, pushes to `main`, and manual dispatch.
-Each PR or push runs **five test jobs** and an aggregate gate on `macos-15`.
+Each PR or push runs **five test jobs** and an aggregate gate on `ubuntu-24.04`.
 Go tests run once in the core job, including the shared contracts for all seven
 languages. The core job also runs the Python release-preflight unit tests.
 
@@ -163,6 +163,8 @@ that version through `.gh-flarebyte.cue`'s `release.versionSource`, just like th
 and adds the configured tag prefix automatically.
 The workflow must first be present on the default branch to appear in the Actions UI.
 Release builds use the supported Go patch version pinned in the workflow.
+Both release jobs run on `ubuntu-24.04`. The Go build cross-compiles the
+macOS arm64 binary and builds the Linux amd64 binary on the same runner.
 The module's minimum Go version remains in `go.mod`. The release workflow
 verifies Ruff's wheel against the committed hashes in
 [requirements-release.txt](.github/requirements-release.txt).
