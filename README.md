@@ -86,11 +86,24 @@ other ignored files because they may feed the build, so run it before creating
 build outputs or caches. It requires a stable checkout and a host with atomic
 file replacement. Use a single writer per destination.
 
-The generated file defines `generatedBuildInfoJSON` under the
-`flarebyte_build_info` Go build tag. A participating package can use that value
-from its authored accessor and provide a fallback under the complementary tag.
-Generation leaves ordinary builds and existing version output on their current
-paths. Compiling a participating program with the tag is a separate step.
+The generated file provides `generatedBuildInfo()` under the
+`flarebyte_build_info` Go build tag. Call it from the package's authored version
+API and provide a fallback function under the complementary tag. The standalone
+file also exposes the tagged `generatedBuildInfoJSON` constant.
+
+To build a participating Go binary, opt in at build time.
+
+```sh
+gh flarebyte build --generate-version --commit "$(git rev-parse HEAD)"
+```
+
+The build uses an isolated source snapshot per target. In a Git checkout it
+copies tracked inputs, so ignored outputs and standalone generated files cannot
+feed the build. For a source export, choose an output directory outside the
+source tree. The build verifies each compiled record before publishing archives,
+executables and checksums. The authored API must consume `generatedBuildInfo()`
+so the compiler retains the record. Ordinary builds and the extension's own
+version output retain their existing behaviour.
 
 ### Repo sync
 

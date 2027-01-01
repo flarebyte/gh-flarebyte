@@ -5,6 +5,7 @@ meta:
   function_list: []
   import_files_list:
     - datetime
+    - hashlib
     - helpers
     - json
     - os
@@ -16,7 +17,13 @@ meta:
   method_list:
     - VersionGenerateTest.test_checked_out_commit_generates_stable_go_source
     - VersionGenerateTest.test_gitless_export_and_unsafe_destination
+    - VersionGenerateTest.test_go_build_embeds_native_and_foreign_records
+    - VersionGenerateTest.test_go_build_rejects_an_unused_generated_record
+    - VersionGenerateTest.test_go_build_rejects_output_aliasing_tracked_source
     - VersionGenerateTest.write_project
   testcase_titles_list:
     - VersionGenerateTest.test_checked_out_commit_generates_stable_go_source
     - VersionGenerateTest.test_gitless_export_and_unsafe_destination
+    - VersionGenerateTest.test_go_build_embeds_native_and_foreign_records
+    - VersionGenerateTest.test_go_build_rejects_an_unused_generated_record
+    - VersionGenerateTest.test_go_build_rejects_output_aliasing_tracked_source

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import sys
@@ -118,6 +119,137 @@ class VersionGenerateTest(CLITestCase):
         self.assert_exit(rejected, 1)
         self.assertIn("tracked changes", rejected.stderr)
         self.assertEqual(generated.read_bytes(), previous)
+
+    def test_go_build_embeds_native_and_foreign_records(self):
+        root = self.make_temp_dir()
+        self.write_project(root)
+        native = host_target()
+        foreign = "darwin-arm64" if native == "linux-amd64" else "linux-amd64"
+        config = root / ".gh-flarebyte.cue"
+        write(
+            config,
+            config.read_text().replace(
+                f'targets: ["{native}"]',
+                f'targets: ["{native}", "{foreign}"]\n'
+                '  mainPackage: "."\n  artifactTargetSuffix: false',
+            ),
+        )
+        write(
+            root / ".gitignore",
+            "/build_info_generated.go\n/release assets/\n",
+        )
+        write(
+            root / "main.go",
+            'package main\nimport "fmt"\nfunc main() { fmt.Println(generatedBuildInfo()) }\n',
+        )
+        write(
+            root / "build_info_default.go",
+            "//go:build !flarebyte_build_info\n\npackage main\n"
+            'func generatedBuildInfo() string { return "dev" }\n',
+        )
+        self.init_git(root)
+        head = run_process(["git", "rev-parse", "HEAD"], cwd=root).stdout.strip()
+        args = [
+            "build",
+            "--generate-version",
+            "--commit",
+            head,
+            "--date",
+            "2027-01-01T10:00:00Z",
+            "--output-dir",
+            "release assets",
+        ]
+        env = {"GOCACHE": str(ROOT / ".gocache")}
+        self.assert_exit(run_cli(args, root, env))
+        output = root / "release assets"
+        for target in (native, foreign):
+            os_name, arch = target.split("-", 1)
+            expected = {
+                "version": "1.2.3",
+                "commit": head,
+                "date": "2027-01-01T10:00:00Z",
+                "target": {
+                    "model": "native",
+                    "os": os_name,
+                    "arch": arch,
+                    "runtime": None,
+                },
+            }
+            artifact = output / target / f"gh-flarebyte-{target}"
+            data = artifact.read_bytes()
+            marker = b"\x00gh-flarebyte-build-info-v1:"
+            self.assertIn(marker, data)
+            self.assertEqual(
+                json.loads(data.split(marker, 1)[1].split(b"\x00", 1)[0]), expected
+            )
+            if target == native:
+                executed = run_process(
+                    [artifact, "--version"], cwd=output, env={"PATH": ""}
+                )
+                self.assert_exit(executed)
+                self.assertEqual(json.loads(executed.stdout), expected)
+        checksums = output / "checksums.txt"
+        original = checksums.read_text()
+        self.assertEqual(len(original.splitlines()), 4)
+        for line in original.splitlines():
+            digest, artifact = line.split("  ", 1)
+            self.assertEqual(
+                hashlib.sha256((output / artifact).read_bytes()).hexdigest(), digest
+            )
+        self.assertFalse((root / "build_info_generated.go").exists())
+        self.assertEqual(
+            run_process(["git", "status", "--porcelain"], cwd=root).stdout, ""
+        )
+
+        rejected = run_cli(args, root, env | {"GOFLAGS": "'-overlay=missing.json'"})
+        self.assert_exit(rejected, 6)
+        self.assertIn("quoted GOFLAGS", rejected.stderr)
+        self.assertEqual(checksums.read_text(), original)
+        locked = output / ".flarebyte-build.lock"
+        write(locked, "another build")
+        rejected = run_cli(args, root, env)
+        self.assert_exit(rejected, 6)
+        self.assertIn("reserve generated build output", rejected.stderr)
+        self.assertEqual(locked.read_text(), "another build")
+        self.assertEqual(checksums.read_text(), original)
+        self.assert_exit(run_cli(["build", "--commit", head], root, env), 2)
+
+    def test_go_build_rejects_output_aliasing_tracked_source(self):
+        root = self.make_temp_dir()
+        self.write_project(root)
+        (root / "build").mkdir()
+        authored = root / "build/readme.txt"
+        write(authored, "tracked input")
+        self.init_git(root)
+        head = run_process(["git", "rev-parse", "HEAD"], cwd=root).stdout.strip()
+        result = run_cli(
+            ["build", "--generate-version", "--commit", head, "--output-dir", "BUILD"],
+            root,
+        )
+        self.assert_exit(result, 6)
+        self.assertIn("overlaps tracked source", result.stderr)
+        self.assertEqual(authored.read_text(), "tracked input")
+
+    def test_go_build_rejects_an_unused_generated_record(self):
+        root = self.make_temp_dir()
+        self.write_project(root)
+        cfg = root / ".gh-flarebyte.cue"
+        write(
+            cfg,
+            cfg.read_text().replace(
+                'language: "go"', 'language: "go"\n  mainPackage: "."'
+            ),
+        )
+        self.init_git(root)
+        head = run_process(["git", "rev-parse", "HEAD"], cwd=root).stdout.strip()
+        rejected = run_cli(
+            ["build", "--generate-version", "--commit", head],
+            root,
+            {"GOCACHE": str(ROOT / ".gocache")},
+        )
+        self.assert_exit(rejected, 6)
+        self.assertIn("does not retain generated metadata", rejected.stderr)
+        self.assertFalse((root / "build/checksums.txt").exists())
 
     def test_gitless_export_and_unsafe_destination(self):
         directory = tempfile.TemporaryDirectory(prefix="flarebyte-export-")

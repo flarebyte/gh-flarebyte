@@ -4,6 +4,7 @@ meta:
   function_list:
     - newVersionGenerateCommand
     - resolveGenerationSource
+    - resolveGoGeneration
   import_files_list:
     - context
     - fmt
@@ -16,6 +17,9 @@ meta:
     - regexp
     - time
   language: go
+  method_list:
+    - versionGenerateOptionsbindFlags
+    - versionGenerateOptionsresolveFlags
   purpose: Provide standalone build metadata generation for Go binary projects.
   responsibilities:
     - Parse generation flags and select a configured target.

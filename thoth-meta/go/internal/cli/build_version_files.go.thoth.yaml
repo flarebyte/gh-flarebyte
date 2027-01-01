@@ -1,0 +1,25 @@
+locator: internal/cli/build_version_files.go
+meta:
+  architecture_notes: Git snapshots include tracked files and exclude ignored files and the standalone generated output.
+  function_list:
+    - aliasesSource
+    - checkBuildOutput
+    - lockBuildDestination
+    - overlapsBuildPath
+    - physicalBuildPath
+    - publishVerifiedGoArtifacts
+    - replaceBuildOutput
+    - snapshotGoSource
+    - withinBuildRoot
+  import_files_list:
+    - fmt
+    - io/fs
+    - os
+    - path/filepath
+    - strings
+  language: go
+  purpose: Isolate build sources and promote verified Go artifacts.
+  responsibilities:
+    - Copy source inputs into an isolated tree for compilation.
+    - Validate the final output paths and reserve them for one opted-in build.
+    - Replace completed artifacts and their checksum manifest.

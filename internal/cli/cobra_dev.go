@@ -241,6 +241,8 @@ func newConfigCommand(stdout, stderr io.Writer) *cobra.Command {
 
 func newBuildCobraCommand(stdout, stderr io.Writer) *cobra.Command {
 	var target, outputDir string
+	var generateVersion bool
+	var metadata versionGenerateOptions
 	cmd := &cobra.Command{
 		Use:           "build",
 		Short:         "Build project outputs. Go: binary/library; Dart: library; Python: package; Rust: binary/library/package; Swift: binary/library; TypeScript: library/binary CLI; Kotlin: JVM library/binary CLI.",
@@ -248,11 +250,25 @@ func newBuildCobraCommand(stdout, stderr io.Writer) *cobra.Command {
 		SilenceErrors: true,
 		Args:          noExtraArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if generateVersion {
+				if err := metadata.resolveFlags(cmd); err != nil {
+					fmt.Fprintln(stderr, err)
+					return exitCodeError{code: ExitUsage, err: err}
+				}
+				return resultToError(runBuildWithVersion(cmd.Context(), target, outputDir, metadata, stdout, stderr))
+			}
+			if cmd.Flags().Changed("commit") || cmd.Flags().Changed("date") || cmd.Flags().Changed("github-actions") {
+				err := errors.New("build provenance flags require --generate-version")
+				fmt.Fprintln(stderr, err)
+				return exitCodeError{code: ExitUsage, err: err}
+			}
 			return resultToError(runBuild(target, outputDir, stdout, stderr))
 		},
 	}
 	cmd.Flags().StringVar(&target, "target", "", "Build only one target (os-arch)")
 	cmd.Flags().StringVar(&outputDir, "output-dir", "", "Override build output directory")
+	cmd.Flags().BoolVar(&generateVersion, "generate-version", false, "Embed verified metadata in configured Go binaries")
+	metadata.bindFlags(cmd)
 	return cmd
 }
 

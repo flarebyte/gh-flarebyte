@@ -17,45 +17,48 @@ import (
 	"github.com/flarebyte/gh-flarebyte/internal/buildmetadata"
 )
 
-func validateGenerationCheckout(git diffGit, destination string) error {
+func validateGenerationCheckout(git diffGit, destination string, standalone bool) ([]string, error) {
 	index, err := git.run("ls-files", "-v", "-z")
 	if err != nil {
-		return err
+		return nil, err
 	}
+	var tracked []string
 	for _, entry := range bytes.Split(index, []byte{0}) {
-		if len(entry) > 2 && (entry[0] == 'S' || entry[0] >= 'a' && entry[0] <= 'z') {
-			return fmt.Errorf("cannot verify hidden worktree changes for %q", entry[2:])
+		if len(entry) < 3 {
+			continue
 		}
+		if entry[0] == 'S' || entry[0] >= 'a' && entry[0] <= 'z' {
+			return nil, fmt.Errorf("cannot verify hidden worktree changes for %q", entry[2:])
+		}
+		tracked = append(tracked, string(entry[2:]))
 	}
-	tracked, err := git.run("ls-files", "-z", "--", destination)
-	if err != nil {
-		return err
-	}
-	if len(tracked) > 0 {
-		return fmt.Errorf("generated destination %q is tracked", destination)
-	}
-	if _, err := git.run("check-ignore", "--quiet", "--", destination); err != nil {
-		return fmt.Errorf("generated destination %q must be ignored by Git: %w", destination, err)
+	if contains(tracked, destination) {
+		return nil, fmt.Errorf("generated destination %q is tracked", destination)
 	}
 	state, err := git.state()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if len(state) != 0 {
-		return fmt.Errorf("version generation requires a checkout without tracked changes or untracked files")
+		return nil, fmt.Errorf("version generation requires a checkout without tracked changes or untracked files")
 	}
-	// Until package inputs can be enumerated, ignored files could still affect
-	// the build through embed directives, workspaces, or native compilation.
+	if !standalone {
+		return tracked, nil
+	}
+	if _, err := git.run("check-ignore", "--quiet", "--", destination); err != nil {
+		return nil, fmt.Errorf("generated destination %q must be ignored by Git: %w", destination, err)
+	}
+	// Standalone generation operates on the checkout rather than a snapshot.
 	ignored, err := git.run("ls-files", "--others", "--ignored", "--exclude-standard", "-z")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, file := range strings.Split(string(ignored), "\x00") {
 		if file != "" && file != destination {
-			return fmt.Errorf("version generation requires a fresh checkout; ignored file %q may affect the build", file)
+			return nil, fmt.Errorf("version generation requires a fresh checkout; ignored file %q may affect the build", file)
 		}
 	}
-	return nil
+	return tracked, nil
 }
 
 func goMetadataDestination(root, destination string) (string, error) {

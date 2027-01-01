@@ -151,6 +151,7 @@ Usage:
   gh flarebyte version
   gh flarebyte version generate (--commit full-id | --github-actions) [--date utc-time] [--target os-arch]
   gh flarebyte build [--target os-arch] [--output-dir path]
+  gh flarebyte build --generate-version (--commit full-id | --github-actions) [--date utc-time] [--target os-arch] [--output-dir path]
   gh flarebyte test
   gh flarebyte e2e
   gh flarebyte script <file> -- [args...]

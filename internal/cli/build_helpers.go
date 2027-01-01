@@ -168,8 +168,7 @@ func goBuildTargetBinary(target string, outputPath string, mainPackage string, c
 	args := []string{
 		"build",
 		"-ldflags",
-		fmt.Sprintf("-X github.com/flarebyte/gh-flarebyte/internal/buildinfo.Version=%s -X github.com/flarebyte/gh-flarebyte/internal/buildinfo.CommitID=%s -X github.com/flarebyte/gh-flarebyte/internal/buildinfo.Date=%s -X github.com/flarebyte/gh-flarebyte/internal/buildinfo.GoVersion=%s",
-			buildinfo.Version, buildinfo.CommitID, buildinfo.Date, buildinfo.GoVersion),
+		legacyGoBuildFlags(),
 		"-o",
 		outputPath,
 		mainPackage,
@@ -182,6 +181,15 @@ func goBuildTargetBinary(target string, outputPath string, mainPackage string, c
 		return goBuildError(err, "go "+strings.Join(args, " "), cmd.Env, stderr.String())
 	}
 	return nil
+}
+
+func legacyGoBuildFlags() string {
+	return goLinkBuildFlags(buildinfo.Version, buildinfo.CommitID, buildinfo.Date, buildinfo.GoVersion)
+}
+
+func goLinkBuildFlags(version, commit, date, goVersion string) string {
+	return fmt.Sprintf("-X github.com/flarebyte/gh-flarebyte/internal/buildinfo.Version=%s -X github.com/flarebyte/gh-flarebyte/internal/buildinfo.CommitID=%s -X github.com/flarebyte/gh-flarebyte/internal/buildinfo.Date=%s -X github.com/flarebyte/gh-flarebyte/internal/buildinfo.GoVersion=%s",
+		version, commit, date, goVersion)
 }
 
 func hydrateBuildInfo(release config.ReleaseConfigRaw) {

@@ -1,0 +1,28 @@
+locator: internal/cli/build_version.go
+meta:
+  architecture_notes: Ordinary builds use their existing entry point and only the opted-in path creates snapshots.
+  function_list:
+    - buildVerifiedGoTargets
+    - compileVerifiedGoTarget
+    - goSnapshotCommand
+    - runBuildWithVersion
+    - verifyGoBuildGraph
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/buildmetadata
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - io
+    - os
+    - os/exec
+    - path/filepath
+    - strings
+    - time
+  language: go
+  purpose: Orchestrate opted-in Go builds with verified release metadata.
+  responsibilities:
+    - Resolve a single provenance record and select configured targets.
+    - Compile each selected target in an isolated source snapshot.
+    - Check compiled metadata before packaging and publication.

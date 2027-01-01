@@ -7,7 +7,9 @@ meta:
     - findCGODependencies
     - goBuildError
     - goBuildTargetBinary
+    - goLinkBuildFlags
     - hydrateBuildInfo
+    - legacyGoBuildFlags
     - packageBinaryArchive
     - packageTarGz
     - packageZip

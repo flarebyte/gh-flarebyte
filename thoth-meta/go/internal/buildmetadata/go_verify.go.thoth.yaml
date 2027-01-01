@@ -1,0 +1,16 @@
+locator: internal/buildmetadata/go_verify.go
+meta:
+  architecture_notes: Verification inspects binary bytes and does not execute foreign targets.
+  function_list:
+    - VerifyGoBinary
+  import_files_list:
+    - bytes
+    - debug/buildinfo
+    - encoding/json
+    - fmt
+    - os
+  language: go
+  purpose: Verify a compiled Go executable against the expected build metadata.
+  responsibilities:
+    - Check the Go compiler target for the executable.
+    - Locate the retained metadata envelope and compare the full record.
