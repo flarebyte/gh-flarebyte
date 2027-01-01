@@ -74,9 +74,18 @@ change, keep help, config validation, README examples, and the shared contract t
 consistent; add real-toolchain coverage in the corresponding fixture when needed.
 
 [Design notes](doc/design/gh-flarebyte.md) are generated from
-[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. Change the authored inputs
-and run `gh flarebyte doc` with Flyb installed to regenerate them. Use
-`gh flarebyte meta` to refresh code metadata.
+[app.flyb.cue](doc/design-meta/app.flyb.cue) and its example inputs. Keep design
+tables in `doc/design-meta/examples/` as CSV whenever practical, and reference
+them from the manifest with `filepath` and `format-csv=table`. After editing the
+authored inputs, validate the CSV tables against their document schemas and
+regenerate the report with Flyb installed.
+
+```sh
+flyb lint documents --config doc/design-meta/app.flyb.cue
+gh flarebyte doc
+```
+
+Use `gh flarebyte meta` to refresh code metadata.
 
 ## Makefile shortcuts
 
@@ -104,7 +113,7 @@ GH_FLAREBYTE_SWIFT_E2E=1 gh flarebyte e2e
 ## CI coverage budget
 
 The compatibility workflow runs on pull requests, pushes to `main`, and manual dispatch.
-Each PR or push runs **five test jobs** and an aggregate gate on `macos-15`.
+Each PR or push runs **five test jobs** and an aggregate gate on `ubuntu-24.04`.
 Go tests run once in the core job, including the shared contracts for all seven
 languages. The core job also runs the Python release-preflight unit tests.
 
@@ -154,6 +163,8 @@ that version through `.gh-flarebyte.cue`'s `release.versionSource`, just like th
 and adds the configured tag prefix automatically.
 The workflow must first be present on the default branch to appear in the Actions UI.
 Release builds use the supported Go patch version pinned in the workflow.
+Both release jobs run on `ubuntu-24.04`. The Go build cross-compiles the
+macOS arm64 binary and builds the Linux amd64 binary on the same runner.
 The module's minimum Go version remains in `go.mod`. The release workflow
 verifies Ruff's wheel against the committed hashes in
 [requirements-release.txt](.github/requirements-release.txt).
@@ -200,12 +211,14 @@ API hosts; this repository's manual release workflow targets GitHub.com.
 ## Baldrick Reserve
 
 [The Arrow manifest](sync.gh-arrow.cue) maps the shared repository organisation
-tests, Thoth pipelines, and PR readiness script. Use `make reserve-check` to
-check for drift and `make reserve-sync` to apply updates. Edit shared files
+tests, Thoth pipelines, reusable Flyb schemas, and PR readiness script. The
+gh-flarebyte-specific schemas are maintained in this repository. Use
+`make reserve-check` to check for drift and `make reserve-sync` to apply updates. Edit shared files
 in Baldrick Reserve. Arrow uses the mapped Reserve checkout when configured,
 or the GitHub default branch otherwise. When shared files are still on a
 Reserve feature branch, map a local checkout of that branch in `~/.gh-arrow`.
 See [Arrow's mapping documentation](https://github.com/flarebyte/gh-arrow#usage).
 
-Run `./ready.sh` from a feature checkout with the Flarebyte extension installed
-and a local `main` or `origin/main` for comparison.
+Run `./ready.sh` from a feature checkout with the Flarebyte extension and Flyb
+installed and a local `main` or `origin/main` for comparison. The readiness script
+lints the design inputs against their schemas before regenerating the report.

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Build artifacts",
+  "type": "object",
+  "required": ["columns", "rows"],
+  "additionalProperties": false,
+  "properties": {
+    "columns": { "const": ["target", "binary_name", "package_format", "checksum_algorithm", "notes"] },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["target", "binary_name", "package_format", "checksum_algorithm", "notes"],
+        "additionalProperties": false,
+        "properties": {
+          "target": {"type": "string", "minLength": 1},
+          "binary_name": {"type": "string", "minLength": 1},
+          "package_format": {"type": "string", "minLength": 1},
+          "checksum_algorithm": {"type": "string", "minLength": 1},
+          "notes": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

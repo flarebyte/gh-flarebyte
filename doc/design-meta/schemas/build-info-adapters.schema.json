@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Candidate source paths and packaging checks",
+  "type": "object",
+  "required": [
+    "columns",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "columns": {
+      "const": [
+        "language",
+        "source_path",
+        "verification_and_packaging"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "language",
+          "source_path",
+          "verification_and_packaging"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verification_and_packaging": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

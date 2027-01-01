@@ -17,4 +17,8 @@ meta:
     - time
   language: go
   purpose: Implement developer-oriented commands (test/format/lint/cov) with shared names across languages.
-  responsibilities: Parse command arguments; dispatch by configured build language; run toolchain commands; emit concise summaries.
+  responsibilities:
+    - Parse command arguments
+    - dispatch by configured build language
+    - run toolchain commands
+    - emit concise summaries.

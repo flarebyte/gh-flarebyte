@@ -8,4 +8,9 @@ meta:
     - io
   language: go
   purpose: Implement release publishing by composing build outputs, version resolution, and GitHub release creation.
-  responsibilities: Parse release flags; trigger build; resolve tag/version; collect artifacts; create release with selected notes mode.
+  responsibilities:
+    - Parse release flags
+    - trigger build
+    - resolve tag/version
+    - collect artifacts
+    - create release with selected notes mode.

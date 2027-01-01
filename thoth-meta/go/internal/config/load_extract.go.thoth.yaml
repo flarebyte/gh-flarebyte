@@ -22,4 +22,5 @@ meta:
     - strings
   language: go
   purpose: Provide low-level value extraction helpers for the CUE-like config parser.
-  responsibilities: Read object/string/bool/number/list fields and repository labels from raw config text.
+  responsibilities:
+    - Read object/string/bool/number/list fields and repository labels from raw config text.

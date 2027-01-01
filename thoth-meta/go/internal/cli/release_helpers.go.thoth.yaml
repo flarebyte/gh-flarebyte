@@ -25,4 +25,9 @@ meta:
     - strings
   language: go
   purpose: Provide argument parsing, version extraction, artifact discovery, and GitHub-side primitives for release flows.
-  responsibilities: Parse release flags; read semver from YAML/JSON; collect artifacts/checksums; guard duplicate names; create/check GitHub releases.
+  responsibilities:
+    - Parse release flags
+    - read semver from YAML/JSON
+    - collect artifacts/checksums
+    - guard duplicate names
+    - create/check GitHub releases.

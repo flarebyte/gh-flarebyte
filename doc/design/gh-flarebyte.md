@@ -22,6 +22,8 @@ The operational boundary for the extension.
 
 The extension is centered on repo bootstrap, reconciliation, audit, repository discovery, build, and release. Topics are flat strings, labels are structured objects, repo-edit mutations are applied by `gh flarebyte repo update` rather than by manually repeating `gh repo edit` flags, and build and release automation remain extension-local configuration rather than GitHub repository state.
 
+See the [cross-language build metadata proposal](build-info.md) for the proposed generation and artifact identity contract.
+
 ## 02 Configuration
 
 Canonical repo configuration and the field map used for sync.

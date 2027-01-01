@@ -4,6 +4,25 @@ source: "gh-flarebyte"
 name:   "gh-flarebyte"
 modules: ["core"]
 
+schemasByExtension: {
+	".build-info-compatibility.csv": "schemas/build-info-compatibility.schema.json"
+	".build-info-existing-modes.csv": "schemas/build-info-existing-modes.schema.json"
+	".build-info-fields.csv": "schemas/build-info-fields.schema.json"
+	".build-info-adapters.csv": "schemas/build-info-adapters.schema.json"
+	".build-info.json":              "schemas/build-info.schema.json"
+	".build-artifacts.csv":           "schemas/build-artifacts.schema.json"
+	".command-exit-codes.csv":        "schemas/command-exit-codes.schema.json"
+	".command-feedback.csv":          "schemas/command-feedback.schema.json"
+	".command-flags.csv":             "schemas/command-flags.schema.json"
+	".command-matrix.csv":            "schemas/command-matrix.schema.json"
+	".command-success.csv":           "schemas/command-success.schema.json"
+	".config-fields.csv":             "schemas/config-fields.schema.json"
+	".gh-repo-edit.csv":              "schemas/gh-repo-edit.schema.json"
+	".label-matrix.csv":              "schemas/github-command-matrix.schema.json"
+	".release-matrix.csv":            "schemas/github-command-matrix.schema.json"
+	".release-version-resolution.csv":"schemas/release-version-resolution.schema.json"
+}
+
 reports: [{
 	title:       "gh-flarebyte Design Notes"
 	filepath:    "../design/gh-flarebyte.md"
@@ -223,9 +242,170 @@ reports: [{
 			]
 		}]
 	}]
+}, {
+	title:       "Cross-language build metadata generation"
+	filepath:    "../design/build-info.md"
+	description: "Architectural proposal for embedding and exposing release metadata across language toolchains."
+	sections: [{
+		title: "01 Scope and current behaviour"
+		sections: [{
+			title: "01 Baseline"
+			notes: ["build-info.scope"]
+		}, {
+			title: "02 Compatibility requirements"
+			notes: ["build-info.compatibility", "build-info.table.compatibility", "build-info.table.existing-modes"]
+		}]
+	}, {
+		title: "02 Public contract"
+		sections: [{
+			title: "01 Wire format and types"
+			notes: ["build-info.contract", "build-info.table.fields", "build-info.types"]
+		}, {
+			title: "02 Artifact examples"
+			notes: ["build-info.native", "build-info.runtime", "build-info.source", "build-info.dev"]
+		}]
+	}, {
+		title: "03 Commands and metadata resolution"
+		sections: [{title: "Resolution workflow", notes: ["build-info.resolution"]}]
+	}, {
+		title: "04 Generation and release orchestration"
+		sections: [{title: "Build workflow", notes: ["build-info.generation"]}]
+	}, {
+		title: "05 Ecosystem adoption"
+		sections: [{title: "Language adapters", notes: ["build-info.ecosystems", "build-info.table.adapters"]}]
+	}, {
+		title: "06 Validation and rollout"
+		sections: [{title: "Rollout gates", notes: ["build-info.validation"]}]
+	}]
 }]
 
 notes: [
+	{
+		name: "build-info.scope"
+		title: "Proposal status and baseline"
+		markdown: """
+			This proposal covers CLI applications and libraries built with Go, Rust, TypeScript/Node.js, Dart, Python, Swift and Kotlin, including future build adapters that can embed the same contract. The proposed commands, configuration and wire format require implementation and compatibility review.
+
+			The current Go bootstrap defines default build values in `internal/buildinfo` and passes linker flags from the build path. The extension's own `--version` returns text by default and `--version --json` returns the existing Go-oriented object. Bare `gh flarebyte version` compares configured, main-branch and published versions. The build command already dispatches by language and selects targets through each adapter. The CLI release path and the manual GitHub workflow both build artifacts, while the manual workflow already pins the checkout and tag to the preflight commit.
+			"""
+	},
+	{
+		name: "build-info.compatibility"
+		title: "Existing behaviour to preserve"
+		markdown: """
+			Generation is additive. Projects with their current configuration and commands continue to use their existing build and release paths. Omitting `build.versionInfo` keeps artifact releases on their existing path. Turning on the release setting affects artifact releases only. An ordinary `build` still works without provenance flags, including on a dirty development checkout or in an exported tree wherever the current adapter supports it. Apply the stricter metadata checks only to explicit generation and opted-in artifact releases.
+
+			Adapters adopt generation independently. An explicit generation request for an unsupported language or mode fails before building or writing files. Other modes of that adapter remain available through the existing command.
+			"""
+	},
+	{
+		name: "build-info.contract"
+		title: "One artifact identity"
+		markdown: """
+			Participating CLIs print one JSON object to stdout with `--version` and exit successfully. Libraries expose an equivalent typed value through an idiomatic API such as Go `BuildInfo()`, Python `build_info()` or TypeScript `buildInfo`. Frontends serialize the embedded value without Git, CI access or runtime metadata files. The extension retains its current `--version` and `--version --json` behaviour during adoption. Migration of its own interface requires an explicit compatibility decision.
+
+			The target describes the published artifact. The build host runs the toolchain and the runtime host runs or installs the result. Neither substitutes for the artifact target. A native binary or precompiled native library has exact OS and architecture. A runtime distribution names its execution runtime and constrains OS or architecture only when required by its packaging. A source distribution uses `source` and records ecosystem or platform constraints where applicable. For runtime and source artifacts, null OS or architecture denotes an unconstrained axis. Null runtime denotes no applicable runtime identifier. Use the existing normalized target names where available, such as `linux` and `amd64`.
+
+			A development fallback uses `version: "dev"` and can leave unavailable commit or date values null. If the intended target is unavailable, its model is `unknown` and its other target fields are null. Release validation rejects the development marker, missing commit or date, and unknown targets.
+			"""
+	},
+	{
+		name: "build-info.types"
+		title: "Typed contract"
+		filepath: "examples/build-info.ts"
+	},
+	{
+		name: "build-info.native"
+		title: "Native artifact example"
+		filepath: "examples/native.build-info.json"
+	},
+	{
+		name: "build-info.runtime"
+		title: "Portable runtime artifact example"
+		filepath: "examples/runtime.build-info.json"
+	},
+	{
+		name: "build-info.source"
+		title: "Source distribution example"
+		filepath: "examples/source.build-info.json"
+	},
+	{
+		name: "build-info.dev"
+		title: "Development fallback example"
+		filepath: "examples/dev.build-info.json"
+	},
+	{
+		name: "build-info.resolution"
+		title: "Inputs and precedence"
+		markdown: """
+			```text
+			gh flarebyte version generate --commit <full-id> [--date <utc-time>] [--target <target>]
+			gh flarebyte build --generate-version --commit <full-id> [--date <utc-time>] [--target <target>]
+			```
+
+			- Both commands require one commit source: `--commit` or the proposed opt-in `--github-actions` adapter. Reject supplying both, supplying neither, or using these build options without `--generate-version`. Reject abbreviated IDs and ref names. The manual GitHub release already knows the preflight commit and should pass it via `--commit`. The adapter reads `GITHUB_SHA` and verifies it against the checkout. CI must choose the intended source explicitly when a workflow runs against a synthetic merge commit. Alternative CI providers can pass their verified commit with `--commit`.
+			- With Git available, require the selected commit to match the checkout and reject tracked edits or unversioned files that feed the package. Pass a different commit by first checking out or exporting that revision. Ignore generated output only when the build replaces it in its own staging area. For a source export, accept explicit metadata offline. A release from an export also needs trusted evidence tying the export to that commit. The generator cannot establish this from a full-length ID alone.
+			- `--date` is optional in a checkout with a readable commit timestamp. An explicit UTC date overrides the selected commit's committer timestamp. A standalone generation or local build can fall back to one clock reading per invocation. Release orchestration requires an explicit date when the commit timestamp is unavailable. It records the resolved date with the release inputs so retries and historical rebuilds can reuse it. Reject invalid dates instead of falling back. A future `SOURCE_DATE_EPOCH` adapter can supply the explicit date.
+			- Reuse the existing resolver for exactly one of `release.version` or `release.versionSource` from the selected source tree. Keep the configured prefix plus the resolved version as the release tag. If a package manager also declares a version, verify that it agrees with the resolved version before publication.
+			- The standalone command resolves one artifact and writes its metadata source without building, publishing or changing Git refs. If several targets are eligible, require `--target`. Build uses the adapter's existing target selection and generates a record for every selected artifact. A target selection unsupported by an adapter is a usage error.
+			"""
+	},
+	{
+		name: "build-info.generation"
+		title: "Resolution, rendering and publication"
+		markdown: """
+			1. Resolve and validate a typed record from config, target selection, source identity and date. The generator receives this record and a selected language template. It produces byte-identical output for identical inputs and template versions. It has no Git, clock or provider dependency and escapes string literals through the language adapter.
+			2. Render a dedicated native source file. A proposed `build.versionInfo.path` identifies a repository-relative destination. Otherwise the adapter chooses a path within the selected package or module. Resolve the layout before generation and reject ambiguous package selection, path escapes and symlink escapes. Write atomically and refuse to overwrite authored files.
+			3. Keep the stable API in authored code. Prefer a generated module plus an idiomatic development fallback. Where parallel definitions cannot coexist, replace a compatible default file in the isolated build tree. Independent generation can update a generator-owned ignored file in the checkout. It rejects a tracked destination. Generated release metadata may travel in a published package or archive while Git retains the authored template or fallback.
+			4. The CLI release and the manual GitHub workflow resolve and freeze commit, version and date before building. Use per-artifact staging or an equivalent toolchain overlay. Parallel builds cannot write the same generated file. Verify the embedded record in each fresh artifact, bind the verification to its checksum, and publish only that verified set. The publish job rechecks the transferred checksums and the selected source before creating the tag. A failed verification prevents publication. A retry may reuse verified bytes only if their checksums and frozen inputs still match.
+			5. `--generate-version` enables generation for an individual build. A proposed `build.versionInfo.enabled` setting opts the project into generation for artifact releases, which supply the frozen commit and date internally. Ordinary builds without the flag remain available for local development. Registry workflows call the same generation and verification path before publishing. Metadata-only GitHub releases keep their existing behaviour.
+			"""
+	},
+	{
+		name: "build-info.ecosystems"
+		title: "Candidate source locations and packaging checks"
+		markdown: """
+			Paths below are adapter defaults to validate against real project layouts. Package discovery, fallback mechanics and verification commands belong to the adapter. Each consumes the same resolved record.
+
+			Git-backed source distribution is an explicit rollout gate. Publishing an unmodified source tag alone cannot ship a file deliberately absent from Git. Until an adapter can prove a generated package or equivalent release embedding path, the tagged source uses its development fallback and that path is outside the metadata-required release rollout. A consumer building from a published source archive inherits that archive's source identity. Emitting metadata about a new downstream artifact requires an explicit generation step using the inherited version, commit and date with the new target.
+			"""
+	},
+	{
+		name: "build-info.validation"
+		title: "Acceptance criteria and decisions to confirm"
+		markdown: """
+			- Test the resolver separately for config versions, full commit IDs, timestamp precedence, local and CI inputs, multiple targets and missing values. Test the renderer with fixed inputs, escaped string literals and byte comparisons. Validate the published JSON contract across representative languages. Validate SemVer and actual calendar dates in the resolver as well as checking the document shape.
+			- Verify native binaries and libraries on a matching runner or through an artifact inspection method that proves the compiled value. Install or unpack portable artifacts and check the embedded API without Git, CI environment or the source checkout. Independently verify artifact targets, package file inclusion and matching tag/commit/version. Reject a release when these checks fail.
+			- Compare tracked source before and after builds, including failure and parallel-target cases. Verify rollback or disposal of staging inputs and confirm that a normal development checkout builds without generated files.
+			- Run the existing version, build, release, reconfiguration and language contract tests with no metadata opt-in. Re-run opted-in cases with the same target selection, package inputs, public outputs and artifact layout. Cover a metadata-only release, disabled public checksums and an unsupported generation request. Verify the legacy version outputs independently of the new JSON contract.
+			- Start with one native executable and one portable package to prove the shared resolver and staging contract. Confirm how each adapter identifies its package and output files, protects generation paths, validates the resulting artifact, and detects native compatibility constraints. Treat unrepresentable targets, such as a universal native binary, as unsupported for metadata-required releases until the contract defines them.
+			- Decide the extension's version-output migration before changing its public flags. The JSON schema defines the first shared wire contract. Add fields or target variants only after reviewing compatibility for existing readers and generated library APIs. The proposal does not add a wire format version field.
+			"""
+	},
+	{
+		name: "build-info.table.compatibility"
+		title: "Compatibility by surface"
+		filepath: "examples/design.build-info-compatibility.csv"
+		arguments: ["format-csv=table"]
+	},
+	{
+		name: "build-info.table.existing-modes"
+		title: "Existing build modes by language"
+		filepath: "examples/design.build-info-existing-modes.csv"
+		arguments: ["format-csv=table"]
+	},
+	{
+		name: "build-info.table.fields"
+		title: "Release metadata fields"
+		filepath: "examples/design.build-info-fields.csv"
+		arguments: ["format-csv=table"]
+	},
+	{
+		name: "build-info.table.adapters"
+		title: "Candidate source paths and packaging checks"
+		filepath: "examples/design.build-info-adapters.csv"
+		arguments: ["format-csv=table"]
+	},
 	{
 		name:     "project.summary"
 		title:    "Project Summary"
@@ -235,7 +415,11 @@ notes: [
 	{
 		name:     "project.scope"
 		title:    "Project Scope"
-		markdown: "The extension is centered on repo bootstrap, reconciliation, audit, repository discovery, build, and release. Topics are flat strings, labels are structured objects, repo-edit mutations are applied by `gh flarebyte repo update` rather than by manually repeating `gh repo edit` flags, and build and release automation remain extension-local configuration rather than GitHub repository state."
+		markdown: """
+			The extension is centered on repo bootstrap, reconciliation, audit, repository discovery, build, and release. Topics are flat strings, labels are structured objects, repo-edit mutations are applied by `gh flarebyte repo update` rather than by manually repeating `gh repo edit` flags, and build and release automation remain extension-local configuration rather than GitHub repository state.
+
+			See the [cross-language build metadata proposal](build-info.md) for the proposed generation and artifact identity contract.
+			"""
 		labels:   ["scope", "sync", "config"]
 	},
 	{
@@ -247,7 +431,7 @@ notes: [
 	{
 		name:     "repo.config.fields"
 		title:    "Config Sync Field Map"
-		filepath: "examples/config-fields.csv"
+		filepath: "examples/design.config-fields.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "configuration", "sync"]
 	},
@@ -290,7 +474,7 @@ notes: [
 	{
 		name:     "command.matrix"
 		title:    "Extension Command Matrix"
-		filepath: "examples/command-matrix.csv"
+		filepath: "examples/design.command-matrix.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "commands", "spec"]
 	},
@@ -303,7 +487,7 @@ notes: [
 	{
 		name:     "command.flags"
 		title:    "Extension Command Flags"
-		filepath: "examples/command-flags.csv"
+		filepath: "examples/design.command-flags.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "commands", "flags", "spec"]
 	},
@@ -316,28 +500,28 @@ notes: [
 	{
 		name:     "command.feedback"
 		title:    "Guidance And Error Feedback"
-		filepath: "examples/command-feedback.csv"
+		filepath: "examples/design.command-feedback.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "ux", "errors", "spec"]
 	},
 	{
 		name:     "command.success"
 		title:    "Success Output"
-		filepath: "examples/command-success.csv"
+		filepath: "examples/design.command-success.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "ux", "success", "spec"]
 	},
 	{
 		name:     "command.release.version"
 		title:    "Release Version Resolution"
-		filepath: "examples/release-version-resolution.csv"
+		filepath: "examples/design.release-version-resolution.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "release", "version", "spec"]
 	},
 	{
 		name:     "command.exitcodes"
 		title:    "Command Exit Codes"
-		filepath: "examples/command-exit-codes.csv"
+		filepath: "examples/design.command-exit-codes.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "exit-codes", "spec"]
 	},
@@ -368,7 +552,7 @@ notes: [
 	{
 		name:     "command.build.artifacts"
 		title:    "Build Artifact Rules"
-		filepath: "examples/build-artifacts.csv"
+		filepath: "examples/design.build-artifacts.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["commands", "build", "artifacts", "spec"]
 	},
@@ -411,14 +595,14 @@ notes: [
 	{
 		name:     "label.matrix"
 		title:    "Existing Label Behaviour"
-		filepath: "examples/label-matrix.csv"
+		filepath: "examples/design.label-matrix.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "labels", "existing-gh"]
 	},
 	{
 		name:     "release.matrix"
 		title:    "Existing Release Behaviour"
-		filepath: "examples/release-matrix.csv"
+		filepath: "examples/design.release-matrix.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "releases", "existing-gh"]
 	},
@@ -431,7 +615,7 @@ notes: [
 	{
 		name:     "gh.repo.edit.flags"
 		title:    "Existing gh Repo Edit Flags"
-		filepath: "examples/gh-repo-edit.csv"
+		filepath: "examples/design.gh-repo-edit.csv"
 		arguments: ["format-csv=table"]
 		labels:   ["csv", "github", "existing-gh"]
 	},

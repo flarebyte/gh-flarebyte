@@ -13,7 +13,7 @@ concurrency:
 jobs:
   verify:
     name: Preflight, lint, tests, and release artifacts
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       version: ${{ steps.preflight.outputs.version }}
@@ -71,7 +71,7 @@ jobs:
   publish:
     name: Create GitHub release
     needs: verify
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write

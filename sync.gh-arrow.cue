@@ -38,4 +38,16 @@ files: [{
 }, {
 	source:      "github:flarebyte:baldrick-reserve:shared/python/all/pipeline-python-test-maat.thoth.cue"
 	destination: "pipeline-python-test-maat.thoth.cue"
+}, {
+	source:      "github:flarebyte:baldrick-reserve:shared/common/all/doc/design-meta/schemas/build-artifacts.schema.json"
+	destination: "doc/design-meta/schemas/build-artifacts.schema.json"
+}, {
+	source:      "github:flarebyte:baldrick-reserve:shared/common/all/doc/design-meta/schemas/command-exit-codes.schema.json"
+	destination: "doc/design-meta/schemas/command-exit-codes.schema.json"
+}, {
+	source:      "github:flarebyte:baldrick-reserve:shared/common/all/doc/design-meta/schemas/command-feedback.schema.json"
+	destination: "doc/design-meta/schemas/command-feedback.schema.json"
+}, {
+	source:      "github:flarebyte:baldrick-reserve:shared/common/all/doc/design-meta/schemas/command-success.schema.json"
+	destination: "doc/design-meta/schemas/command-success.schema.json"
 }]

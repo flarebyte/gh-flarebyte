@@ -6,4 +6,5 @@ meta:
     - time
   language: go
   purpose: Define shared dev-command data structures used across parse, execution, and output layers.
-  responsibilities: Model summary payloads, go test events, failure snippets, reports, and coverage detail records.
+  responsibilities:
+    - Model summary payloads, go test events, failure snippets, reports, and coverage detail records.

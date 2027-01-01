@@ -10,4 +10,7 @@ meta:
     - strings
   language: go
   purpose: Parse repo-related CLI arguments into typed values consumed by repo command handlers.
-  responsibilities: Validate repo/audit/update/mine flags; split owner/name repo strings; resolve absolute paths for messages.
+  responsibilities:
+    - Validate repo/audit/update/mine flags
+    - split owner/name repo strings
+    - resolve absolute paths for messages.

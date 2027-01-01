@@ -11,9 +11,11 @@ meta:
   language: python
   method_list:
     - FlarebyteConfigTest.test_config_has_required_go_extension_settings
+    - FlarebyteConfigTest.test_release_version_prefers_flarebyte_config
   purpose: Check the standard configuration for Go GitHub CLI extensions.
   responsibilities:
     - Verify project identity, branch protection, merge policy, and shared topics.
     - Require expected development output, coverage, target, and Python E2E settings.
   testcase_titles_list:
     - FlarebyteConfigTest.test_config_has_required_go_extension_settings
+    - FlarebyteConfigTest.test_release_version_prefers_flarebyte_config

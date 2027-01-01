@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Command matrix",
+  "type": "object",
+  "required": ["columns", "rows"],
+  "additionalProperties": false,
+  "properties": {
+    "columns": { "const": ["command", "purpose", "read_write", "config_touchpoints", "output"] },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["command", "purpose", "read_write", "config_touchpoints", "output"],
+        "additionalProperties": false,
+        "properties": {
+          "command": {"type": "string", "minLength": 1},
+          "purpose": {"type": "string", "minLength": 1},
+          "read_write": {"type": "string", "minLength": 1, "enum": ["read", "write"]},
+          "config_touchpoints": {"type": "string", "minLength": 1},
+          "output": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

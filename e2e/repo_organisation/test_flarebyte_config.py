@@ -6,6 +6,8 @@ import unittest
 
 from . import ROOT, extension_name
 
+SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?"
+
 
 class FlarebyteConfigTest(unittest.TestCase):
     def test_config_has_required_go_extension_settings(self):
@@ -38,3 +40,48 @@ class FlarebyteConfigTest(unittest.TestCase):
         for setting, pattern in settings.items():
             with self.subTest(setting=setting):
                 self.assertTrue(re.search(pattern, config), f"Configure {setting} in {path.name}.")
+
+    def test_release_version_prefers_flarebyte_config(self):
+        path = ROOT / ".gh-flarebyte.cue"
+        config = path.read_text(encoding="utf-8")
+        # Keep string literals intact when stripping CUE line comments.
+        config = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*', r"\1", config)
+        release = re.search(r"(?m)^[ \t]*release\s*:\s*\{([^}]*)\}", config)
+        self.assertIsNotNone(release, "Configure release.version in .gh-flarebyte.cue.")
+        fields = re.findall(
+            r'(?:^|\n|,)\s*(version|versionSource)\s*:\s*"([^"\n]*)"',
+            release[1],
+        )
+        self.assertEqual(len(fields), 1,
+                         "Set exactly one of release.version and release.versionSource.")
+        field, value = fields[0]
+
+        project_file = ROOT / "main.project.yaml"
+        if project_file.exists():
+            project = project_file.read_text(encoding="utf-8")
+            # A mapping whose only leaf is version carries no extra metadata.
+            keys = re.findall(
+                r"""(?m)^[ \t]*(?:-[ \t]+)?([\w.-]+|'[^'\n]+'|"[^"\n]+")[ \t]*:[ \t]*[^ \t\r\n#]""",
+                project,
+            )
+            list_items = re.search(
+                r"""(?m)^[ \t]+-[ \t]+(?!["']?version["']?[ \t]*:)[^ \t#\r\n]""",
+                project,
+            )
+            self.assertTrue(
+                any(key.strip("\"'") != "version" for key in keys) or list_items,
+                "Keep main.project.yaml only when it has metadata beyond version. "
+                "Use release.version in .gh-flarebyte.cue for a standalone release version.",
+            )
+
+        if field == "version":
+            self.assertRegex(value, rf"\A{SEMVER}\Z", "Set release.version to a semantic version.")
+        else:
+            self.assertIn(value, ("main.project.yaml", "./main.project.yaml"),
+                          "Use release.version in .gh-flarebyte.cue for new Go extensions.")
+            self.assertTrue(project_file.is_file(),
+                            "Use release.version or provide the legacy main.project.yaml source.")
+            version = re.search(r"(?m)^[ \t]*version:[ \t]*([^\r\n]+)", project)
+            self.assertIsNotNone(version, "Set a version in main.project.yaml.")
+            self.assertRegex(version[1].strip().strip("\"'"), rf"\A{SEMVER}\Z",
+                             "Set a semantic version in main.project.yaml.")

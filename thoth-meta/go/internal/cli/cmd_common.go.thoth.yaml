@@ -11,4 +11,7 @@ meta:
     - io
   language: go
   purpose: Provide shared command-loading helpers used by multiple CLI workflows.
-  responsibilities: Load and validate config with usage-friendly errors; resolve repo identifiers; fetch remote metadata context.
+  responsibilities:
+    - Load and validate config with usage-friendly errors
+    - resolve repo identifiers
+    - fetch remote metadata context.

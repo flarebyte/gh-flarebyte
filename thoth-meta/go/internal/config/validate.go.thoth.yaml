@@ -8,4 +8,7 @@ meta:
     - fmt
   language: go
   purpose: Enforce semantic and structural validity rules for loaded gh-flarebyte configuration.
-  responsibilities: Validate required fields/enums; enforce cross-field constraints; return user-actionable error messages.
+  responsibilities:
+    - Validate required fields/enums
+    - enforce cross-field constraints
+    - return user-actionable error messages.

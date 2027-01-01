@@ -15,7 +15,7 @@ meta:
   import_files_list:
     - bytes
     - context
-    - gopkg.in/yaml.v3
+    - go.yaml.in/yaml/v3
     - os
     - os/exec
     - path/filepath

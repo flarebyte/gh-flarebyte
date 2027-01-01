@@ -19,4 +19,8 @@ meta:
     - strings
   language: go
   purpose: Provide shared command-execution and environment helpers for dev workflows.
-  responsibilities: Execute allowed toolchain commands; build process env; discover Go files; prepare config/env for dev commands.
+  responsibilities:
+    - Execute allowed toolchain commands
+    - build process env
+    - discover Go files
+    - prepare config/env for dev commands.
