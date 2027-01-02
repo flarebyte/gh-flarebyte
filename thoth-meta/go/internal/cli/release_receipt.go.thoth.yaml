@@ -1,0 +1,24 @@
+locator: internal/cli/release_receipt.go
+meta:
+  architecture_notes: The receipt helper reads local regular files and does not publish releases.
+  function_list:
+    - encodeReleaseReceipt
+    - makeReleaseReceipt
+    - verifyReleaseReceipt
+  import_files_list:
+    - bytes
+    - crypto/sha256
+    - encoding/hex
+    - encoding/json
+    - fmt
+    - io
+    - io/fs
+    - os
+    - path/filepath
+    - sort
+    - strings
+  language: go
+  purpose: Record release asset digests alongside their source identity.
+  responsibilities:
+    - Validate release asset paths and calculate content digests.
+    - Encode a deterministic record of the selected assets.
