@@ -27,8 +27,9 @@ type versionGenerateOptions struct {
 
 func newVersionGenerateCommand(stdout, stderr io.Writer) *cobra.Command {
 	var opts versionGenerateOptions
+	var artifact string
 	cmd := &cobra.Command{
-		Use: "generate", Short: "Generate build metadata source for a Go executable", Args: noExtraArgs,
+		Use: "generate", Short: "Generate build metadata source for a configured artifact", Args: noExtraArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			fail := func(code int, err error) error {
 				fmt.Fprintln(stderr, err)
@@ -52,8 +53,20 @@ func newVersionGenerateCommand(stdout, stderr io.Writer) *cobra.Command {
 			if err != nil {
 				return fail(ExitUsage, err)
 			}
+			if cfg.Build.Language == "python" {
+				if cmd.Flags().Changed("target") || (artifact != "wheel" && artifact != "sdist") {
+					return fail(ExitUsage, fmt.Errorf("Python generation requires --artifact wheel or sdist and does not accept --target"))
+				}
+				if err := generatePythonMetadata(cmd.Context(), cfg, configPath, opts, artifact, stdout); err != nil {
+					return fail(ExitFailure, err)
+				}
+				return nil
+			}
+			if cmd.Flags().Changed("artifact") {
+				return fail(ExitUsage, fmt.Errorf("--artifact is only supported for Python generation"))
+			}
 			if cfg.Build.Language != "go" || cfg.Build.Mode != "binary" {
-				return fail(ExitUsage, fmt.Errorf("version generate currently supports Go binary mode"))
+				return fail(ExitUsage, fmt.Errorf("version generate supports Go binary and Python package modes"))
 			}
 			target := opts.target
 			if !cmd.Flags().Changed("target") && len(cfg.Build.Targets) == 1 {
@@ -71,7 +84,7 @@ func newVersionGenerateCommand(stdout, stderr io.Writer) *cobra.Command {
 				return fail(ExitFailure, err)
 			}
 			record := generation.record
-			record.Target = buildmetadata.Target{Model: "native", OS: goos, Arch: goarch}
+			record.Target = buildmetadata.NativeTarget(goos, goarch)
 			data, err := buildmetadata.RenderGo(generation.packageName, record)
 			if err != nil {
 				return fail(ExitFailure, err)
@@ -85,6 +98,7 @@ func newVersionGenerateCommand(stdout, stderr io.Writer) *cobra.Command {
 	}
 	opts.bindFlags(cmd)
 	cmd.Flags().StringVar(&opts.target, "target", "", "One configured build target")
+	cmd.Flags().StringVar(&artifact, "artifact", "", "Python artifact kind: wheel or sdist")
 	return cmd
 }
 
@@ -116,32 +130,39 @@ func (opts *versionGenerateOptions) resolveFlags(cmd *cobra.Command) error {
 	return nil
 }
 
-type goGeneration struct {
+type metadataGeneration struct {
 	root, path, packageName, source string
+	excludeTree                     string
 	record                          buildmetadata.Record
 	tracked                         []string
 }
 
-func resolveGoGeneration(ctx context.Context, cfg config.Config, configPath string, opts versionGenerateOptions, standalone bool) (goGeneration, error) {
-	var generation goGeneration
-	info, err := os.Lstat(configPath)
-	if err != nil {
-		return generation, err
-	}
-	if !info.Mode().IsRegular() {
-		return generation, fmt.Errorf("version generation requires a regular .gh-flarebyte.cue file")
-	}
+func resolveGoGeneration(ctx context.Context, cfg config.Config, configPath string, opts versionGenerateOptions, standalone bool) (metadataGeneration, error) {
 	path := cfg.Build.VersionInfoPath
 	if path == "" {
 		path = defaultGoMetadataPath
 	}
 	root, err := filepath.EvalSymlinks(filepath.Dir(configPath))
 	if err != nil {
-		return generation, err
+		return metadataGeneration{}, err
 	}
 	packageName, err := goMetadataDestination(root, path)
 	if err != nil {
+		return metadataGeneration{}, err
+	}
+	generation, err := resolveArtifactGeneration(ctx, cfg, configPath, root, path, opts, standalone)
+	generation.packageName = packageName
+	return generation, err
+}
+
+func resolveArtifactGeneration(ctx context.Context, cfg config.Config, configPath, root, path string, opts versionGenerateOptions, standalone bool) (metadataGeneration, error) {
+	var generation metadataGeneration
+	info, err := os.Lstat(configPath)
+	if err != nil {
 		return generation, err
+	}
+	if !info.Mode().IsRegular() {
+		return generation, fmt.Errorf("version generation requires a regular .gh-flarebyte.cue file")
 	}
 	source, date, tracked, err := resolveGenerationSource(ctx, root, path, opts, standalone)
 	if err != nil {
@@ -171,8 +192,8 @@ func resolveGoGeneration(ctx context.Context, cfg config.Config, configPath stri
 	if date == "" {
 		date = time.Now().UTC().Format(metadataDateLayout)
 	}
-	return goGeneration{
-		root: root, path: path, packageName: packageName, source: source, tracked: tracked,
+	return metadataGeneration{
+		root: root, path: path, source: source, tracked: tracked,
 		record: buildmetadata.Record{Version: version, Commit: opts.commit, Date: date},
 	}, nil
 }

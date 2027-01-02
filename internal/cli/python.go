@@ -23,13 +23,25 @@ func uvRun(args []string, env []string) (string, error) {
 }
 
 func preparePython(env []string) error {
+	if err := validatePythonProject("."); err != nil {
+		return err
+	}
+	_, err := uvRun(pythonInterpreterCheck(), env)
+	return err
+}
+
+func pythonInterpreterCheck() []string {
+	return []string{"python", "-c", "import sys; sys.exit(0 if sys.version_info[0] == 3 else 'Python 3 is required')"}
+}
+
+func validatePythonProject(root string) error {
 	for _, name := range []string{"pyproject.toml", "uv.lock"} {
-		info, err := os.Stat(name)
+		info, err := os.Stat(filepath.Join(root, name))
 		if err != nil || !info.Mode().IsRegular() {
 			return fmt.Errorf("Python requires %s in the project directory; initialize the uv project and run uv lock", name)
 		}
 	}
-	data, err := os.ReadFile("pyproject.toml")
+	data, err := os.ReadFile(filepath.Join(root, "pyproject.toml"))
 	if err != nil {
 		return err
 	}
@@ -44,8 +56,7 @@ func preparePython(env []string) error {
 	if metadata.Project.RequiresPython == "" {
 		return fmt.Errorf("pyproject.toml requires [project].requires-python declaring Python 3 support")
 	}
-	_, err = uvRun([]string{"python", "-c", "import sys; sys.exit(0 if sys.version_info[0] == 3 else 'Python 3 is required')"}, env)
-	return err
+	return nil
 }
 
 func pythonFailure(cfg config.Config, kind string, start time.Time, err error, stderr io.Writer) Result {

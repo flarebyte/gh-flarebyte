@@ -2,6 +2,7 @@ locator: internal/buildmetadata/go_source.go
 meta:
   architecture_notes: The renderer accepts resolved data and has no Git, CI, or clock dependencies.
   function_list:
+    - NativeTarget
     - RenderGo
   import_files_list:
     - encoding/json

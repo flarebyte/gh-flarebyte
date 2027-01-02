@@ -5,14 +5,21 @@ meta:
     - PythonIntegrationTest
   function_list:
     - PythonIntegrationTest.test_developer_commands_packaging_and_release.run
+    - PythonIntegrationTest.test_verified_python_build_info.installed_info
   import_files_list:
+    - hashlib
     - helpers
+    - json
+    - os
+    - pathlib
   language: python
   method_list:
     - PythonIntegrationTest.test_developer_commands_packaging_and_release
+    - PythonIntegrationTest.test_verified_python_build_info
   purpose: Exercise the extension's Python workflows using a real uv project.
   responsibilities:
     - Check formatting, linting, pytest outcomes, and coverage enforcement.
     - Verify Python package artifacts, simulated release, stale locks, and missing uv diagnostics.
   testcase_titles_list:
     - PythonIntegrationTest.test_developer_commands_packaging_and_release
+    - PythonIntegrationTest.test_verified_python_build_info

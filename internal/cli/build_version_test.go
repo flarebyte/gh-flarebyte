@@ -79,7 +79,7 @@ func TestMetadataBuildPublishesVerifiedArtifacts(t *testing.T) {
 		t.Fatal(err)
 	}
 	if record.Version != "1.2.3" || record.Commit != commit || record.Date != "2026-11-10T14:00:00Z" ||
-		record.Target.OS != runtime.GOOS || record.Target.Arch != runtime.GOARCH {
+		record.Target.OS == nil || *record.Target.OS != runtime.GOOS || record.Target.Arch == nil || *record.Target.Arch != runtime.GOARCH {
 		t.Fatalf("incorrect compiled metadata: %s", payload)
 	}
 	if err := buildmetadata.VerifyGoBinary(binary, record); err != nil {
@@ -91,7 +91,7 @@ func TestMetadataBuildPublishesVerifiedArtifacts(t *testing.T) {
 		t.Fatalf("expected wrong commit to fail verification, got %v", err)
 	}
 	wrong = record
-	wrong.Target.Arch = "wrong"
+	wrong.Target = buildmetadata.NativeTarget(runtime.GOOS, "wrong")
 	if err := buildmetadata.VerifyGoBinary(binary, wrong); err == nil || !strings.Contains(err.Error(), "executable target") {
 		t.Fatalf("expected wrong target to fail verification, got %v", err)
 	}
@@ -247,8 +247,8 @@ func TestMetadataSnapshotCopiesOnlySelectedFiles(t *testing.T) {
 	if err := os.Symlink("main.go", filepath.Join(source, "alias.go")); err != nil {
 		t.Fatal(err)
 	}
-	generation := goGeneration{root: source, path: testMetadataPath, tracked: []string{"main.go", "alias.go"}}
-	if err := snapshotGoSource(generation, stage, filepath.Join(source, "build"), ""); err != nil {
+	generation := metadataGeneration{root: source, path: testMetadataPath, tracked: []string{"main.go", "alias.go"}}
+	if err := snapshotBuildSource(generation, stage, filepath.Join(source, "build"), ""); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(stage, "ignored.go")); !os.IsNotExist(err) {
@@ -261,11 +261,18 @@ func TestMetadataSnapshotCopiesOnlySelectedFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	generation.tracked = []string{"escape"}
-	if err := snapshotGoSource(generation, stage, filepath.Join(source, "build"), ""); err == nil || !strings.Contains(err.Error(), "escapes") {
+	if err := snapshotBuildSource(generation, stage, filepath.Join(source, "build"), ""); err == nil || !strings.Contains(err.Error(), "escapes") {
 		t.Fatalf("external alias accepted: %v", err)
 	}
+	if err := os.Symlink(filepath.Join("..", filepath.Base(source), "main.go"), filepath.Join(source, "rebased")); err != nil {
+		t.Fatal(err)
+	}
+	generation.tracked = []string{"rebased"}
+	if err := snapshotBuildSource(generation, stage, filepath.Join(source, "build"), ""); err == nil || !strings.Contains(err.Error(), "escapes") {
+		t.Fatalf("relocated alias accepted: %v", err)
+	}
 	generation.tracked = nil
-	if err := snapshotGoSource(generation, stage, filepath.Join(source, "build"), ""); err == nil {
+	if err := snapshotBuildSource(generation, stage, filepath.Join(source, "build"), ""); err == nil {
 		t.Fatal("export snapshot accepted in-tree output")
 	}
 }

@@ -1,0 +1,20 @@
+locator: internal/cli/python_buildinfo_test.go
+meta:
+  function_list:
+    - TestPythonMetadataArchiveVerification
+    - TestPythonMetadataBuildVerifiesBeforePublishing
+    - writePythonTestArchive
+  import_files_list:
+    - archive/tar
+    - archive/zip
+    - bytes
+    - compress/gzip
+    - context
+    - errors
+    - os
+    - path/filepath
+    - runtime
+    - slices
+    - strings
+    - testing
+  language: go

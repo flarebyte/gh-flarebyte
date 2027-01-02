@@ -7,9 +7,10 @@ meta:
     - lockBuildDestination
     - overlapsBuildPath
     - physicalBuildPath
-    - publishVerifiedGoArtifacts
+    - publishVerifiedArtifacts
     - replaceBuildOutput
-    - snapshotGoSource
+    - reserveVerifiedBuildOutput
+    - snapshotBuildSource
     - withinBuildRoot
   import_files_list:
     - fmt

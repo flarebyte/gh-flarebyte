@@ -18,9 +18,12 @@ func VerifyGoBinary(path string, expected Record) error {
 	for _, setting := range info.Settings {
 		settings[setting.Key] = setting.Value
 	}
-	if settings["GOOS"] != expected.Target.OS || settings["GOARCH"] != expected.Target.Arch {
+	if expected.Target.OS == nil || expected.Target.Arch == nil {
+		return fmt.Errorf("expected a concrete Go executable target")
+	}
+	if settings["GOOS"] != *expected.Target.OS || settings["GOARCH"] != *expected.Target.Arch {
 		return fmt.Errorf("executable target %s-%s differs from expected %s-%s",
-			settings["GOOS"], settings["GOARCH"], expected.Target.OS, expected.Target.Arch)
+			settings["GOOS"], settings["GOARCH"], *expected.Target.OS, *expected.Target.Arch)
 	}
 	binary, err := os.ReadFile(path)
 	if err != nil {

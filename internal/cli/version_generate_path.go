@@ -68,22 +68,8 @@ func goMetadataDestination(root, destination string) (string, error) {
 		strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
 		return "", fmt.Errorf("build.versionInfo.path must name a repository-relative Go source file")
 	}
-	parts := strings.Split(destination, "/")
-	for i, part := range parts {
-		if strings.EqualFold(part, ".git") {
-			return "", fmt.Errorf("metadata destination cannot be inside .git")
-		}
-		info, err := os.Lstat(filepath.Join(root, filepath.FromSlash(strings.Join(parts[:i+1], "/"))))
-		if os.IsNotExist(err) {
-			continue
-		}
-		if err != nil {
-			return "", err
-		}
-		last := i == len(parts)-1
-		if (!last && !info.IsDir()) || (last && !info.Mode().IsRegular()) {
-			return "", fmt.Errorf("unsafe metadata destination component %q", part)
-		}
+	if err := checkMetadataPathComponents(root, destination); err != nil {
+		return "", err
 	}
 
 	dir := filepath.Join(root, filepath.FromSlash(path.Dir(destination)))
@@ -119,14 +105,46 @@ func goMetadataDestination(root, destination string) (string, error) {
 	return packageName, nil
 }
 
-func writeGoMetadata(root, destination, packageName string, data []byte) error {
-	if runtime.GOOS == "windows" {
-		return fmt.Errorf("standalone metadata generation requires a host with atomic file replacement")
+func checkMetadataPathComponents(root, destination string) error {
+	if !fs.ValidPath(destination) || destination == "." || strings.ContainsAny(destination, "\\:\x00\r\n") {
+		return fmt.Errorf("invalid repository-relative metadata path %q", destination)
 	}
+	parts := strings.Split(destination, "/")
+	for i, part := range parts {
+		if strings.EqualFold(part, ".git") {
+			return fmt.Errorf("metadata destination cannot be inside .git")
+		}
+		info, err := os.Lstat(filepath.Join(root, filepath.FromSlash(strings.Join(parts[:i+1], "/"))))
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		last := i == len(parts)-1
+		if (!last && !info.IsDir()) || (last && !info.Mode().IsRegular()) {
+			return fmt.Errorf("unsafe metadata destination component %q", part)
+		}
+	}
+
+	return nil
+}
+
+func writeGoMetadata(root, destination, packageName string, data []byte) error {
 	if actual, err := goMetadataDestination(root, destination); err != nil {
 		return err
 	} else if actual != packageName {
 		return fmt.Errorf("metadata destination package changed during generation")
+	}
+	return writeMetadataFile(root, destination, buildmetadata.GoMarker, data)
+}
+
+func writeMetadataFile(root, destination, marker string, data []byte) error {
+	if runtime.GOOS == "windows" {
+		return fmt.Errorf("standalone metadata generation requires a host with atomic file replacement")
+	}
+	if err := checkMetadataPathComponents(root, destination); err != nil {
+		return err
 	}
 	filename := filepath.Join(root, filepath.FromSlash(destination))
 	var previousInfo os.FileInfo
@@ -146,7 +164,7 @@ func writeGoMetadata(root, destination, packageName string, data []byte) error {
 		if closeErr != nil {
 			return closeErr
 		}
-		if !bytes.HasPrefix(previous, []byte(buildmetadata.GoMarker)) {
+		if !bytes.HasPrefix(previous, []byte(marker)) {
 			return fmt.Errorf("refusing to overwrite authored or foreign file %q", destination)
 		}
 		if bytes.Equal(previous, data) {

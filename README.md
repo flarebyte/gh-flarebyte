@@ -105,6 +105,28 @@ executables and checksums. The authored API must consume `generatedBuildInfo()`
 so the compiler retains the record. Ordinary builds and the extension's own
 version output retain their existing behaviour.
 
+### Generate Python package metadata
+
+For a Hatchling package with a static `MAJOR.MINOR.PATCH` version, opt in to
+generate and verify distinct metadata records in a pure `py3-none-any` wheel
+and its source distribution.
+
+```sh
+gh flarebyte build --generate-version --commit "$(git rev-parse HEAD)"
+```
+
+The adapter discovers a package under `src/`. Set `build.versionInfo.path`
+to `src/<package>/_build_info_generated.py` when discovery is ambiguous.
+Include that exact path in Hatchling's `[tool.hatch.build].artifacts`, and
+have the authored package API import `BUILD_INFO` with a development fallback.
+The [Python fixture](e2e/fixtures/python) shows the setup.
+
+Use `gh flarebyte version generate --artifact wheel --commit <full-id>` or
+select `sdist` to generate a record independently under
+`.flarebyte/build-info/python/`. Ignore that directory in Git. The standalone
+output stays outside the package. A downstream wheel built from the published
+sdist retains the sdist's source identity and can expose it without Git.
+
 ### Repo sync
 
 - `gh flarebyte repo init --repo <owner/name> [--overwrite]` creates or seeds `.gh-flarebyte.cue` for a repository.

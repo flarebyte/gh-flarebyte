@@ -27,9 +27,13 @@ type Record struct {
 
 type Target struct {
 	Model   string  `json:"model"`
-	OS      string  `json:"os"`
-	Arch    string  `json:"arch"`
+	OS      *string `json:"os"`
+	Arch    *string `json:"arch"`
 	Runtime *string `json:"runtime"`
+}
+
+func NativeTarget(goos, arch string) Target {
+	return Target{Model: "native", OS: &goos, Arch: &arch}
 }
 
 // RenderGo leaves the package's authored fallback active in ordinary builds.

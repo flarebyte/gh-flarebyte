@@ -1,0 +1,30 @@
+locator: internal/cli/python_buildinfo.go
+meta:
+  architecture_notes: Wheel and source distributions are built independently so each records its own target model.
+  function_list:
+    - buildPythonMetadataArtifact
+    - buildVerifiedPythonPackages
+    - generatePythonMetadata
+    - loadPythonMetadataProject
+    - pythonArtifactSource
+    - pythonSnapshotCommand
+    - resolvePythonGeneration
+  import_files_list:
+    - context
+    - fmt
+    - github.com/flarebyte/gh-flarebyte/internal/buildmetadata
+    - github.com/flarebyte/gh-flarebyte/internal/config
+    - github.com/pelletier/go-toml/v2
+    - io
+    - os
+    - os/exec
+    - path
+    - path/filepath
+    - regexp
+    - strings
+  language: go
+  purpose: Generate and build metadata for Hatchling wheel and source distributions.
+  responsibilities:
+    - Resolve the package layout, static version, and shared source provenance.
+    - Keep standalone output outside the package and build each distribution from an isolated source snapshot.
+    - Publish the verified artifact pair and checksum manifest.

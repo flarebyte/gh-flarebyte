@@ -18,7 +18,7 @@ func overlapsBuildPath(root, candidate string) bool {
 	return withinBuildRoot(strings.ToLower(root), strings.ToLower(candidate))
 }
 
-func snapshotGoSource(generation goGeneration, root, output, checksum string) error {
+func snapshotBuildSource(generation metadataGeneration, root, output, checksum string) error {
 	copySource := func(relative string) error {
 		source := filepath.Join(generation.root, relative)
 		destination := filepath.Join(root, relative)
@@ -38,7 +38,8 @@ func snapshotGoSource(generation goGeneration, root, output, checksum string) er
 				return err
 			}
 			resolved, err := filepath.EvalSymlinks(source)
-			if err != nil || filepath.IsAbs(link) || !withinBuildRoot(generation.root, resolved) {
+			if err != nil || filepath.IsAbs(link) || !withinBuildRoot(generation.root, resolved) ||
+				!withinBuildRoot(root, filepath.Join(filepath.Dir(destination), link)) {
 				return fmt.Errorf("source link %q escapes the build snapshot", relative)
 			}
 			return os.Symlink(link, destination)
@@ -57,12 +58,21 @@ func snapshotGoSource(generation goGeneration, root, output, checksum string) er
 		return fmt.Errorf("generated builds from a source export require outputs outside the source tree")
 	}
 	return filepath.WalkDir(generation.root, func(source string, entry fs.DirEntry, err error) error {
-		if err != nil || entry.IsDir() {
+		if err != nil {
 			return err
 		}
 		relative, err := filepath.Rel(generation.root, source)
-		if err != nil || filepath.ToSlash(relative) == generation.path {
+		if err != nil {
 			return err
+		}
+		if entry.IsDir() {
+			if filepath.ToSlash(relative) == generation.excludeTree {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.ToSlash(relative) == generation.path {
+			return nil
 		}
 		return copySource(relative)
 	})
@@ -86,8 +96,8 @@ func physicalBuildPath(path string) (string, error) {
 	return filepath.EvalSymlinks(path)
 }
 
-func checkBuildOutput(generation goGeneration, output, checksum string) error {
-	for _, item := range []string{output, checksum} {
+func checkBuildOutput(generation metadataGeneration, destinations ...string) error {
+	for _, item := range destinations {
 		if overlapsBuildPath(item, generation.root) {
 			return fmt.Errorf("generated build output %q overlaps the source root", item)
 		}
@@ -132,6 +142,58 @@ func aliasesSource(output fs.FileInfo, source, root string, checked map[string]b
 	return false
 }
 
+func reserveVerifiedBuildOutput(generation metadataGeneration, output, checksum string) (string, string, func(), error) {
+	output, err := filepath.Abs(output)
+	if err != nil {
+		return "", "", nil, err
+	}
+	checksum, err = filepath.Abs(checksum)
+	if err != nil {
+		return "", "", nil, err
+	}
+	output, err = physicalBuildPath(output)
+	if err != nil {
+		return "", "", nil, err
+	}
+	checksum, err = physicalBuildPath(checksum)
+	if err != nil {
+		return "", "", nil, err
+	}
+	if err := checkBuildOutput(generation, output, checksum); err != nil {
+		return "", "", nil, err
+	}
+	if overlapsBuildPath(checksum, output) {
+		return "", "", nil, fmt.Errorf("build checksum path cannot contain the output directory")
+	}
+	if info, err := os.Stat(checksum); err == nil && !info.Mode().IsRegular() {
+		return "", "", nil, fmt.Errorf("build checksum destination is not a regular file")
+	}
+	if generation.tracked == nil && (overlapsBuildPath(generation.root, output) || overlapsBuildPath(generation.root, checksum)) {
+		return "", "", nil, fmt.Errorf("generated builds from a source export require outputs outside the source tree")
+	}
+	outputLock := filepath.Join(output, ".flarebyte-build.lock")
+	checksumLock := checksum + ".flarebyte-build.lock"
+	if overlapsBuildPath(outputLock, checksum) || overlapsBuildPath(checksumLock, output) {
+		return "", "", nil, fmt.Errorf("build output conflicts with a reserved lock path")
+	}
+	if err := checkBuildOutput(generation, outputLock, checksumLock); err != nil {
+		return "", "", nil, err
+	}
+	releaseOutput, err := lockBuildDestination(outputLock)
+	if err != nil {
+		return "", "", nil, err
+	}
+	releaseChecksum, err := lockBuildDestination(checksumLock)
+	if err != nil {
+		releaseOutput()
+		return "", "", nil, err
+	}
+	return output, checksum, func() {
+		releaseChecksum()
+		releaseOutput()
+	}, nil
+}
+
 func lockBuildDestination(path string) (func(), error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
@@ -146,7 +208,7 @@ func lockBuildDestination(path string) (func(), error) {
 	}, nil
 }
 
-func publishVerifiedGoArtifacts(generation goGeneration, artifacts []string, stagedDir, stagedChecksum, output, checksum string) error {
+func publishVerifiedArtifacts(generation metadataGeneration, artifacts []string, stagedDir, stagedChecksum, output, checksum string) error {
 	type outputFile struct{ source, destination string }
 	files := make([]outputFile, 0, len(artifacts)+1)
 	for _, artifact := range artifacts {

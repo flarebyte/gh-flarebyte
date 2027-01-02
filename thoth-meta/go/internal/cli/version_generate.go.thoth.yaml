@@ -3,6 +3,7 @@ meta:
   architecture_notes: Standalone generation shares the existing version resolver and uses read-only Git checks when a checkout is present.
   function_list:
     - newVersionGenerateCommand
+    - resolveArtifactGeneration
     - resolveGenerationSource
     - resolveGoGeneration
   import_files_list:

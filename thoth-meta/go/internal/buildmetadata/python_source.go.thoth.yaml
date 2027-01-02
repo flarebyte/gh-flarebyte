@@ -1,0 +1,14 @@
+locator: internal/buildmetadata/python_source.go
+meta:
+  architecture_notes: The generated module uses the standard library and requires no Git or runtime metadata file.
+  function_list:
+    - PythonTarget
+    - RenderPython
+  import_files_list:
+    - encoding/json
+    - strconv
+  language: go
+  purpose: Render the shared release record as an importable Python module.
+  responsibilities:
+    - Describe a portable Python artifact target.
+    - Encode build metadata as an embedded JSON object.

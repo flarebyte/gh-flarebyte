@@ -5,10 +5,12 @@ meta:
     - buildPythonPackage
     - preparePython
     - pythonFailure
+    - pythonInterpreterCheck
     - runPythonCov
     - runPythonTest
     - runPythonTool
     - uvRun
+    - validatePythonProject
   import_files_list:
     - fmt
     - github.com/flarebyte/gh-flarebyte/internal/config

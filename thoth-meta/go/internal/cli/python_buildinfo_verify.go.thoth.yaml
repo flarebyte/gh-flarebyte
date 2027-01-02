@@ -1,0 +1,32 @@
+locator: internal/cli/python_buildinfo_verify.go
+meta:
+  architecture_notes: The verifier reads bounded archive members without extracting or executing package code.
+  function_list:
+    - expectedPackageMetadata
+    - normalizedPythonName
+    - onePythonHeader
+    - readPythonHeaders
+    - readSDistMetadata
+    - readWheelMetadata
+    - requirePackageMetadata
+    - safePackageMember
+    - savePackageMetadata
+    - stagePythonMetadataArtifact
+  import_files_list:
+    - archive/tar
+    - archive/zip
+    - bytes
+    - compress/gzip
+    - fmt
+    - io
+    - net/mail
+    - os
+    - path
+    - path/filepath
+    - regexp
+    - strings
+  language: go
+  purpose: Verify metadata bytes and package identity in fresh Python archives.
+  responsibilities:
+    - Locate and validate generated metadata and distribution headers in wheel and sdist members.
+    - Check package version and portable wheel compatibility before staging.

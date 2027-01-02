@@ -28,8 +28,27 @@ func runBuildWithVersion(ctx context.Context, target, outputOverride string, opt
 		fmt.Fprintln(stderr, err)
 		return Result{ExitCode: code, Err: err}
 	}
+	if cfg.Build.Language == "python" {
+		if target != "" {
+			return fail(ExitUsage, fmt.Errorf(`--target is not supported for build.language "python"`))
+		}
+		configPath, err := config.ResolvePath("")
+		if err != nil {
+			return fail(ExitFailure, err)
+		}
+		generation, project, err := resolvePythonGeneration(ctx, cfg, configPath, opts)
+		if err != nil {
+			return fail(ExitUsage, err)
+		}
+		output, checksum, err := buildVerifiedPythonPackages(ctx, cfg, generation, project, outputOverride, stderr)
+		if err != nil {
+			return fail(ExitBuildFailure, err)
+		}
+		fmt.Fprintf(stdout, "Build complete: verified Python wheel and source distribution written to %s with checksums in %s.\n", output, checksum)
+		return Result{ExitCode: ExitOK}
+	}
 	if cfg.Build.Language != "go" || cfg.Build.Mode != "binary" {
-		return fail(ExitUsage, fmt.Errorf("--generate-version currently supports Go binary mode"))
+		return fail(ExitUsage, fmt.Errorf("--generate-version supports Go binary and Python package modes"))
 	}
 	targets := cfg.Build.Targets
 	if target != "" {
@@ -68,53 +87,12 @@ func runBuildWithVersion(ctx context.Context, target, outputOverride string, opt
 	return Result{ExitCode: ExitOK}
 }
 
-func buildVerifiedGoTargets(ctx context.Context, cfg config.Config, generation goGeneration, targets []string, output, checksum string) error {
-	output, err := filepath.Abs(output)
+func buildVerifiedGoTargets(ctx context.Context, cfg config.Config, generation metadataGeneration, targets []string, output, checksum string) error {
+	output, checksum, release, err := reserveVerifiedBuildOutput(generation, output, checksum)
 	if err != nil {
 		return err
 	}
-	checksum, err = filepath.Abs(checksum)
-	if err != nil {
-		return err
-	}
-	output, err = physicalBuildPath(output)
-	if err != nil {
-		return err
-	}
-	checksum, err = physicalBuildPath(checksum)
-	if err != nil {
-		return err
-	}
-	if err := checkBuildOutput(generation, output, checksum); err != nil {
-		return err
-	}
-	if overlapsBuildPath(checksum, output) {
-		return fmt.Errorf("build checksum path cannot contain the output directory")
-	}
-	if info, err := os.Stat(checksum); err == nil && !info.Mode().IsRegular() {
-		return fmt.Errorf("build checksum destination is not a regular file")
-	}
-	if generation.tracked == nil && (overlapsBuildPath(generation.root, output) || overlapsBuildPath(generation.root, checksum)) {
-		return fmt.Errorf("generated builds from a source export require outputs outside the source tree")
-	}
-	outputLock := filepath.Join(output, ".flarebyte-build.lock")
-	checksumLock := checksum + ".flarebyte-build.lock"
-	if overlapsBuildPath(outputLock, checksum) || overlapsBuildPath(checksumLock, output) {
-		return fmt.Errorf("build output conflicts with a reserved lock path")
-	}
-	if err := checkBuildOutput(generation, outputLock, checksumLock); err != nil {
-		return err
-	}
-	releaseOutput, err := lockBuildDestination(outputLock)
-	if err != nil {
-		return err
-	}
-	defer releaseOutput()
-	releaseChecksum, err := lockBuildDestination(checksumLock)
-	if err != nil {
-		return err
-	}
-	defer releaseChecksum()
+	defer release()
 	scratch, err := os.MkdirTemp("", "flarebyte-version-build-")
 	if err != nil {
 		return err
@@ -133,7 +111,7 @@ func buildVerifiedGoTargets(ctx context.Context, cfg config.Config, generation g
 		currentTimeUTC().Format(time.RFC3339), currentGoVersion())
 	for index, target := range targets {
 		root := filepath.Join(scratch, fmt.Sprintf("source-%d", index))
-		if err := snapshotGoSource(generation, root, output, checksum); err != nil {
+		if err := snapshotBuildSource(generation, root, output, checksum); err != nil {
 			return err
 		}
 		binary := filepath.Join(scratch, fmt.Sprintf("executable-%d", index))
@@ -150,16 +128,16 @@ func buildVerifiedGoTargets(ctx context.Context, cfg config.Config, generation g
 	if _, err := writeArtifactChecksums(artifacts, artifactsDir, stagedChecksum); err != nil {
 		return err
 	}
-	return publishVerifiedGoArtifacts(generation, artifacts, artifactsDir, stagedChecksum, output, checksum)
+	return publishVerifiedArtifacts(generation, artifacts, artifactsDir, stagedChecksum, output, checksum)
 }
 
-func compileVerifiedGoTarget(ctx context.Context, cfg config.Config, generation goGeneration, root, target, binary, legacyFlags string) error {
+func compileVerifiedGoTarget(ctx context.Context, cfg config.Config, generation metadataGeneration, root, target, binary, legacyFlags string) error {
 	goos, arch, err := splitTarget(target)
 	if err != nil {
 		return err
 	}
 	record := generation.record
-	record.Target = buildmetadata.Target{Model: "native", OS: goos, Arch: arch}
+	record.Target = buildmetadata.NativeTarget(goos, arch)
 	data, err := buildmetadata.RenderGo(generation.packageName, record)
 	if err != nil {
 		return err
